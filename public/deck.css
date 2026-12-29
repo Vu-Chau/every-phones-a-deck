@@ -40,6 +40,21 @@ body {
 }
 @media (orientation: landscape) { #deck { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
+/* The deck lies sideways. Until the browser lets the page turn itself, which takes a tap, the page
+   is drawn turned: the same way round as after the tap, so nothing moves when it happens. */
+@media (orientation: portrait) and (pointer: coarse) {
+  body {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100dvh;
+    height: 100dvw;
+    transform-origin: top left;
+    transform: translateX(100dvw) rotate(90deg);
+  }
+  #deck { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+}
+
 .button {
   display: grid;
   align-content: center;
