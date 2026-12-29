@@ -2,33 +2,39 @@
 
 An old Android phone becomes a control panel for the PC: a screen full of our own buttons, like a stream controller but without fixed keys.
 
-**Now:** the page opens on the phone (Android 11) through the cable and pairs by itself. It turns sideways and full screen on the first tap. Its five buttons mute or unmute all microphones, switch the microphone, open a new Claude chat, go to Dota 2 if it's open, and turn the PC screen off or on. The buttons for the microphones and the screen show how things are, also when that changes on the PC.
+**Now:** twelve equal buttons with icons. Microphones, PC screen, Dota 2, Remote Desktop, previous, play or pause, next, show desktop, quieter, louder, sound, screenshot. The ones for the microphones, the screen and the sound show how things are, also when that changes on the PC. The phone (Android 11) connects through the USB cable.
 
-## Start it
+## Use it
 
-1. In this folder, run `node src/start.js`. Keep that window open.
-2. Plug the phone into the PC with a data cable. USB debugging must be on: Settings, About phone, tap Build number seven times, then Developer options, USB debugging.
-3. The first time, the phone asks whether to allow this PC. Accept it.
+The deck starts with Windows: a small icon near the clock, with "Restart the deck", "Pause the deck" and "Open the log". It opens the page on the phone when the phone is connected. In Chrome, the first tap makes the page full screen and sideways.
 
-The page should then open on the phone by itself, already paired. The first tap makes it full screen.
+- **It isn't running:** open `E:\Tools\phone-deck\phone-deck.ahk`.
+- **The phone is new or was reset:** turn on USB debugging (Settings, About phone, tap Build number seven times, then Developer options), plug it in with a data cable, and accept the question on the phone. Pairing happens by itself.
+- **No longer start with Windows:** Settings, Apps, Startup, or `tools/startup.ps1 -Remove`.
 
-To stop it, close the window. The phone tool keeps running until `E:\Tools\platform-tools-37.0.3\adb.exe kill-server`.
+## Change it
+
+1. Change something here. `node src/start.js --preview` shows it on the PC, next to the running deck, and follows every change. Open the link it prints.
+2. Commit it.
+3. `node tools/release.js` tests it, copies it to `E:\Tools\phone-deck\releases` and hands it to the startup app, which restarts the deck. The phone takes it over without reloading the page. If the new version doesn't start, the last good one comes back.
+
+On another PC: make a release, then run `tools/startup.ps1` once.
 
 ## How it works
 
-- `src/actions.js` is the complete list of what the phone may trigger. The phone sends only a name from that list.
-- `pc/` holds the small AutoHotkey scripts that act on the PC. Muting, the screen and Dota 2 press F16, F15 and F14, so the user's own shortcut script (`switch_apps.ahk`) does the work and must be running. `watch-pc.ahk` only looks at the microphones and the screen, and stops when the deck stops.
-- `settings.local.json` says which microphones to switch between. It stays out of git. `match` is a part of the name in the Windows sound settings: `{ "microphones": [{ "name": "Headset", "match": "..." }, { "name": "Desk", "match": "..." }] }`
-- Switching the microphone changes the Windows default. A Claude call that is already running keeps the microphone it started with.
-- `src/server.js` serves the page. It listens only on this PC, so the phone reaches it through the cable and nothing on the network can.
+- `src/actions.js` is the complete list of what the phone may trigger, in the order of the screen. The phone sends only a name from that list. Finished buttons that are off the phone for now are at the end, such as Switch microphone.
+- `pc/` holds the small AutoHotkey scripts that act on the PC. Muting, the screen, Dota 2 and Remote Desktop press F16, F15, F14 and F13, so the user's own shortcut script (`switch_apps.ahk`) does the work and must be running. `watch-pc.ahk` only looks at the PC, and stops when the deck stops.
+- `src/server.js` serves the page. It listens only on this PC. The phone reaches it through Google's phone tool, so nothing else on the network can.
 - `src/phone.js` notices the phone, on the cable or through Android's Wireless debugging, and opens the page on it with a pairing code that works once. If the page is already open, it leaves it alone.
-- `public/` is what the phone shows. Saving a change there reloads the phone.
-- `secrets/` holds who is paired and stays out of git. Delete it to unpair everything.
+- `public/` is what the phone shows. `shell.js` stays while the rest is swapped for a new version, because a reload would end full screen.
+- `tools/phone-deck.ahk` is the startup app.
+- Only on this PC and never in git: `secrets/` (who is paired), `settings.local.json`, and `pictures/` (icons taken from the installed programs by `tools/program-icons.ps1`). The startup app has its own copies in `E:\Tools\phone-deck\data`.
+- `settings.local.json` says which microphones Switch microphone goes between. `match` is a part of the name in the Windows sound settings: `{ "microphones": [{ "name": "Headset", "match": "..." }, { "name": "Desk", "match": "..." }] }`
+- Switching the microphone changes the Windows default. A Claude call that is already running keeps the microphone it started with.
 
-`npm test` checks the safety rules. To look at the page on the PC, add `--preview` to the start command and open the link it prints.
+`npm test` checks the safety rules and the startup app.
 
 ## Later
 
-- Wi-Fi instead of the cable, only for the home network.
-- Starting by itself with Windows.
+- Wi-Fi instead of the cable, through Android's Wireless debugging.
 - A way to start Claude's voice mode. No documented shortcut for it was found (December 2026).
