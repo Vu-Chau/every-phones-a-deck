@@ -3,6 +3,8 @@ const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`)
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
 const ANSWER_MS = 2500;
 const RETRY_MS = 3000;
+const DARK_AFTER_MS = 5 * 60 * 1000; // without a touch
+const SECOND_TAP_MS = 400;
 
 const deck = document.querySelector('#deck');
 const notice = document.querySelector('#notice');
@@ -67,12 +69,48 @@ function makeButton(id) {
   };
 }
 
+// The phone itself only wakes with a double tap or its power button. So it stays on, and the page
+// goes black instead, which on this kind of screen (AMOLED) means the pixels are off. One tap brings
+// the buttons back without pressing one, and neither does the second tap of a double tap.
+function goDarkWhenIdle() {
+  const dark = Object.assign(document.createElement('div'), { id: 'dark', hidden: true });
+  document.body.append(dark);
+  let idle;
+  let clear;
+
+  function touched() {
+    clearTimeout(clear);
+    dark.classList.add('lifted');
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      dark.classList.remove('lifted');
+      dark.hidden = false;
+    }, DARK_AFTER_MS);
+  }
+  function released() {
+    fillScreen();
+    clear = setTimeout(() => { dark.hidden = true; }, SECOND_TAP_MS);
+  }
+  document.addEventListener('pointerdown', touched, true);
+  dark.addEventListener('pointerup', released);
+  dark.addEventListener('pointercancel', released);
+  touched();
+
+  return () => {
+    document.removeEventListener('pointerdown', touched, true);
+    clearTimeout(idle);
+    clearTimeout(clear);
+    dark.remove();
+  };
+}
+
 export function start({ version, update }) {
   const buttons = new Map();
   let events;
   let silence;
   let again;
   let stopped = false;
+  const stopDarkening = goDarkWhenIdle();
 
   async function press(id) {
     navigator.vibrate?.(15);
@@ -177,6 +215,7 @@ export function start({ version, update }) {
   return {
     stop() {
       stopped = true;
+      stopDarkening();
       document.removeEventListener('visibilitychange', seen);
       rest();
     },

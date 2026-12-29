@@ -92,4 +92,11 @@ body {
 #notice p { max-width: 26rem; font-size: 1.2rem; line-height: 1.4; }
 body:has(#notice:not([hidden])) #deck { filter: grayscale(1); }
 
-@media (prefers-reduced-motion: reduce) { #deck { transition: none; } }
+#dark { position: fixed; inset: 0; z-index: 1; background: #000; animation: nightfall 1s; touch-action: none; }
+#dark.lifted { opacity: 0; animation: none; }
+@keyframes nightfall { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #deck { transition: none; }
+  #dark { animation: none; }
+}

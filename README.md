@@ -6,7 +6,7 @@ An old Android phone becomes a control panel for the PC: a screen full of our ow
 
 ## Use it
 
-The deck starts with Windows: a small icon near the clock, with "Restart the deck", "Pause the deck" and "Open the log". It opens the page on the phone when the phone is connected. In Chrome, the first tap makes the page full screen and sideways.
+The deck starts with Windows: a small icon near the clock, with "Restart the deck", "Pause the deck" and "Open the log". It opens the page on the phone when the phone is connected. In Chrome, the first tap makes the page full screen and sideways. After five minutes without a touch the page goes black; one tap brings it back without pressing a button (`DARK_AFTER_MS` in `public/deck.js`).
 
 - **It isn't running:** open `E:\Tools\phone-deck\phone-deck.ahk`.
 - **The phone is new or was reset:** turn on USB debugging (Settings, About phone, tap Build number seven times, then Developer options), plug it in with a data cable, and accept the question on the phone. Pairing happens by itself.
