@@ -1,0 +1,280 @@
+# How the phone deck works
+
+For whoever maintains it. To only set it up, follow [setup.md](setup.md).
+
+**In one paragraph:** a small web server on the PC serves a page with buttons. The phone shows that page through its USB cable. A tap sends the *name* of a function to the PC. If that name is on a fixed list, the PC runs the script that belongs to it. A second page, only for the PC, decides which function is on which button. A startup app keeps the server running and changes to new versions.
+
+Keep the diagrams in step with the code: when a part, a port, a file or the order of things changes, change it here in the same commit.
+
+## The parts
+
+```mermaid
+flowchart TB
+  subgraph PHONE["Android phone"]
+    PAGE["The page with the buttons: public/<br/>shown by our app (android/) or by Chrome"]
+  end
+
+  subgraph PC["Windows PC"]
+    ADB["Google's phone tool<br/>adb, port 5037"]
+    EDGE["App to change the buttons<br/>setup/, in an Edge window"]
+    TRAY["Startup app near the clock<br/>tools/phone-deck.ahk"]
+
+    subgraph DECK["The deck: one Node.js process, src/start.js"]
+      PHONEJS["Finds the phone<br/>src/phone.js"]
+      SERVER["Server for the phone<br/>src/server.js, port 8484"]
+      SETUP["Server for the PC<br/>src/setup-server.js, port 8486"]
+      LIST["Fixed list of functions<br/>src/actions.js"]
+      LAYOUT["Which button does what<br/>src/layout.js"]
+      PCJS["Runs scripts, follows the PC<br/>src/pc.js"]
+    end
+
+    SCRIPTS["AutoHotkey scripts<br/>pc/"]
+    WINDOWS["Windows: sound, screen, programs"]
+    DATA[("layout.json")]
+  end
+
+  PAGE <-- "USB cable" --> ADB
+  ADB <--> SERVER
+  PHONEJS -- "opens the page" --> ADB
+  EDGE <--> SETUP
+  TRAY -- opens --> EDGE
+  TRAY -- "starts, watches, updates" --> DECK
+  SERVER --> LIST
+  SERVER --> LAYOUT
+  SETUP --> LAYOUT
+  LIST --> PCJS
+  PCJS <-- "do this / this changed" --> SCRIPTS
+  SCRIPTS <--> WINDOWS
+  LAYOUT <--> DATA
+```
+
+The phone opens `http://localhost:8484`. That works because of `adb reverse`: the phone tool passes that port on the phone through the cable to the same port on the PC. Port 8486 is never passed on, so the phone can't reach the page that changes the buttons.
+
+## One tap
+
+This is the button Microphones. The other buttons go the same way; most of them don't have to wait for a report.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor You
+  participant Page as Page on the phone
+  participant Server as src/server.js
+  participant Pc as src/pc.js
+  participant Do as pc/do.ahk
+  participant Watch as pc/watch-pc.ahk
+  participant Windows
+
+  Note over Watch: runs as long as the deck does
+  You->>Page: tap
+  Page->>Server: POST /api/press with id "mute"
+  Note over Server: Known address? Paired?<br/>On the list, and on the phone now?
+  alt something is wrong
+    Server-->>Page: 401, 403, 404 or 409
+  else all good
+    Server->>Pc: toggleMicrophones()
+    Pc->>Do: start with "mics"
+    Do->>Windows: mute every microphone
+    Watch->>Windows: looks every 0.4 seconds
+    Watch-->>Pc: "mics muted"
+    Pc-->>Server: the new look of the button
+    Server-->>Page: event "look": dark, Mics muted
+    Pc-->>Server: done, or failed after 5 seconds
+    Server-->>Page: 200, or 500 "Didn't work on the PC"
+  end
+```
+
+The button always shows what `watch-pc.ahk` sees, never what a tap was supposed to do. That is why it is also right after you mute with the keyboard.
+
+## The phone connects
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Phone
+  participant Adb as adb
+  participant Js as src/phone.js
+  participant Server as src/server.js
+
+  Js->>Adb: tell me about every change (track-devices)
+  Phone->>Adb: cable in, and this PC is allowed
+  Adb-->>Js: a phone is ready
+  Js->>Adb: adb reverse, port 8484 to 8484
+  Js->>Adb: is our app installed?
+  loop up to 8 seconds
+    Js->>Server: is the page open on the phone again?
+  end
+  alt the page came back by itself
+    Note over Js: nothing to do
+  else it isn't open
+    Js->>Server: make a code
+    Js->>Adb: open our app, or Chrome, with that code
+    Adb->>Phone: open
+    Phone->>Server: GET /pair with the code
+    Server-->>Phone: cookie "deck", then the page
+    Phone->>Server: GET /api/deck, then /api/events
+    Server-->>Phone: the buttons, and from then on every change
+  end
+```
+
+A code works once and for two minutes. The cookie works for a year. The PC keeps only a hash of it, so the file with paired phones is of no use to someone who copies it.
+
+## From a change to the running deck
+
+```mermaid
+flowchart LR
+  A["Commit a change,<br/>or extract a newer ZIP"] --> B["node tools/release.js"]
+  B --> C{"Committed?<br/>Tests pass?"}
+  C -- no --> D["Stops and<br/>says why"]
+  C -- yes --> E["Copies it to<br/>releases/, names it<br/>in current.txt"]
+```
+
+The startup app looks at `current.txt` every second, and takes it from there:
+
+```mermaid
+flowchart TD
+  E["New version in current.txt"] --> F["Stop the old deck,<br/>start this version"]
+  F --> G{"Right answer<br/>in 15 seconds?"}
+  G -- yes --> H["Note it in good.txt.<br/>The phone swaps the page<br/>without reloading"]
+  G -- no --> I{"Another version<br/>in good.txt?"}
+  H -- "it stops" --> J["Start it again"]
+  J --> G
+  J -- "3 quick stops" --> I
+  I -- yes --> K["Put that one<br/>in current.txt"]
+  K --> F
+  I -- no --> L["Wait for a<br/>new release"]
+  L --> E
+```
+
+A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, which checks the programs, downloads the phone tool (`tools/download.ps1`), makes the first release, starts the startup app (`tools/startup.ps1`) and waits for the phone.
+
+## Changing it
+
+1. Change something. `node src/start.js --preview` shows it on the PC at port 8485, next to the running deck, and follows every change to the page. Open the link it prints.
+2. Run the tests with `npm test`.
+3. Commit it, then run `node tools/release.js`. In a folder without Git, it takes the files as they are.
+
+| To do this | Change this |
+|---|---|
+| Add a function | A line in `src/actions.js`, and what it does in `pc/do.ahk`, or in `pc/open.ahk` for a program. It then shows up in the app to change the buttons. |
+| Add a drawn icon | `public/icons.js` |
+| Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js` |
+| Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
+| How long until the phone goes black | `DARK_AFTER_MS` in `public/deck.js` |
+| Other sizes to choose from | `SIZES` in `src/layout.js` |
+| The buttons someone starts with | `STANDARD` in `src/actions.js` |
+| The Android app | `android/`, then `node tools/app.js`. It is only a frame around the page, so this is rare. |
+
+### An example: a button that opens the calculator
+
+In `src/actions.js`, in the list `ACTIONS`:
+
+```js
+{ id: 'calculator', label: 'Calculator', about: 'Opens the calculator', icon: 'grid', colour: 'moss', run: () => simple('calculator') },
+```
+
+In `pc/do.ahk`, above `default:`:
+
+```ahk
+case "calculator": Run "calc.exe"
+```
+
+## Rules that keep it safe
+
+These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
+
+- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404.
+- **Only what is on the phone right now works.** A function that you took off the phone is refused.
+- **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through the cable.
+- **Only a paired phone works,** and only the PC can start the pairing.
+- **Other websites are kept out.** The server refuses other host names, and requests that come from another page. Its own page may not load anything from elsewhere.
+- **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know.
+
+## Ports
+
+| Port | What | Reached by |
+|---|---|---|
+| 8484 | The page with the buttons | The phone through the cable, and this PC |
+| 8486 | The app to change the buttons, always the first port plus 2 | This PC |
+| 8485, 8487 | The same two for `--preview` | This PC |
+| 5037 | Google's phone tool | This PC |
+| 8491 to 8499 | The tests, while they run | This PC |
+
+8484 is also in `android/src/local/phonedeck/MainActivity.java` and in `tools/phone-deck.ahk`.
+
+## Files
+
+| Folder | What is in it |
+|---|---|
+| `src/` | The deck itself. No packages from outside, only what Node.js brings. |
+| `public/` | The page on the phone. `shell.js` stays when a new version is swapped in; `deck.js` is the rest. |
+| `setup/` | The app on the PC to change the buttons |
+| `pc/` | The scripts that act on Windows. `watch-pc.ahk` only looks. |
+| `android/` | The Android app |
+| `tools/` | Setting up, releasing, building the app, checking |
+| `test/` | The tests |
+
+These stay out of Git, because they belong to one PC only:
+
+| What | Where | If it is lost |
+|---|---|---|
+| Key of the Android app | `secrets/app-key.p12` and `app-key.txt` | Remove the app from the phone and build it again |
+| Settings, written by hand | `settings.local.json`, see `settings.example.json` | Write them again |
+| Google's tools | `downloads/` | `tools/download.ps1` gets them again |
+| The running deck | `installed/` | `tools/release.js` makes it again |
+| Which button does what | `installed/data/layout.json` | The standard buttons come back |
+| Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself |
+| Icons of programs | `installed/data/pictures/` | The next release takes them again |
+| What happened | `installed/data/deck.log` | It starts a new one |
+
+### Other places
+
+Someone who keeps programs elsewhere can say so in `settings.local.json`. All of these are optional:
+
+```json
+{
+  "places": {
+    "deck": "E:\\Tools\\phone-deck",
+    "adb": "E:\\Tools\\platform-tools\\adb.exe",
+    "android": "E:\\Tools\\android-sdk",
+    "ahk": "E:\\Tools\\AutoHotkey\\v2\\AutoHotkey64.exe"
+  }
+}
+```
+
+`deck` takes the place of `installed`. `src/config.js` finds everything, and `tools/places.js` tells the PowerShell scripts. A release writes the places down for the running deck in `data/places.json`.
+
+The startup app gives the deck its version, port and data folder as `DECK_VERSION`, `DECK_PORT` and `DECK_DATA`. For a trial next to the real one, set `DECK_HOME` to another folder and `DECK_PORT` to another port, and leave the phone unplugged: the Android app only knows port 8484.
+
+## Versions it was made with
+
+| What | Version | Where from |
+|---|---|---|
+| Windows | 11 | |
+| Node.js | 20.11.1. The tests also pass with 24.24.0. | [nodejs.org](https://nodejs.org/dist/) |
+| AutoHotkey | 2.0.21 | [autohotkey.com](https://www.autohotkey.com/download/2.0/) |
+| Android platform-tools | 37.0.3 | `tools/download.ps1` |
+| Android build-tools | 37.0.0 | `tools/download.ps1` |
+| Android platform | 30 (Android 11), revision 3 | `tools/download.ps1` |
+| Java JDK | Eclipse Temurin 25.0.5 | [adoptium.net](https://adoptium.net/temurin/releases/) |
+| Phone | Samsung Galaxy A70, Android 11 | |
+
+`tools/download.ps1` holds the exact address and checksum of each Google file, and refuses any other. To use a newer one, change both there. The build-tools version is also in `tools/app.js`.
+
+## When something is wrong
+
+1. `node tools/check.js` shows what is ready and what is missing.
+2. `deck.log` says what the deck did. "Open the log" at the icon near the clock opens it.
+3. To see an error directly, choose "Pause the deck" at that icon and run `node src/start.js` in the project.
+
+| In the log | Means |
+|---|---|
+| `Another deck is already running` | Something else uses port 8484, usually a second copy of the deck |
+| `Google's phone tool did not start` | `adb` isn't where `src/config.js` looks for it |
+| `The phone is asking whether to allow this PC` | Someone has to tap Allow on the phone |
+| `Failed: …: do.ahk changed nothing` | The script ran, but Windows didn't change within 5 seconds |
+
+Two things that are easy to forget:
+
+- **`127.0.0.1` in scripts, not `localhost`.** Windows first tries another address for `localhost`, and PowerShell and AutoHotkey then wait too long.
+- **Shortcuts made from inside a packaged app** can end up in a private copy of the Startup folder, where they do nothing. Run `tools/startup.ps1` from a normal window.

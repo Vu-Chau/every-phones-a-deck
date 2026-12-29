@@ -1,0 +1,196 @@
+# Set up the phone deck, step by step
+
+This guide takes you from nothing to a phone full of buttons that control your PC. You don't need to know how to program. Follow the steps in order; each one says what you should see before you go on.
+
+You do steps 1 to 5 once. After that, the deck starts by itself.
+
+**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Two microphones](#7-two-microphones-optional) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
+
+## What you need
+
+- **A PC with Windows 11.** Windows 10 probably works too, but nobody has tried it yet.
+- **An Android phone.** Any phone with Android 11 or newer. It was made with a Samsung Galaxy A70. An iPhone doesn't work.
+- **A USB cable that carries data.** Many cheap cables only charge. The one that came with the phone is a good choice.
+- **An internet connection** for the downloads. The deck itself doesn't need one, and you need no account anywhere.
+
+## 1. Install two programs on the PC
+
+Both are free.
+
+**Node.js** runs the deck.
+
+1. Open [nodejs.org](https://nodejs.org/en/download).
+2. Download the **Windows Installer (.msi)** of the version marked **LTS**.
+3. Open the file you downloaded and click Next until it is done. If it offers "Tools for Native Modules", leave that box empty.
+
+**AutoHotkey** presses the keys and moves the windows on your PC.
+
+1. Open [autohotkey.com](https://www.autohotkey.com/).
+2. Click Download and choose **version 2**. Version 1 doesn't work.
+3. Open the file you downloaded and click Install.
+
+## 2. Get this project
+
+1. On the project's page on GitHub, click the green **Code** button, then **Download ZIP**.
+2. Open your Downloads folder. Click the ZIP file with the **right** mouse button and choose **Properties**. At the bottom, tick **Unblock** if you see it, then click OK. Windows is careful with files from the internet, and this tells it that you trust this one.
+3. Click the ZIP file with the right mouse button again and choose **Extract All**. As the place, type `C:\phone-deck` and click Extract.
+
+**You should see** a folder with files such as `Set up` and `README`. If there is only one folder inside, open that one.
+
+Leave this folder where it is from now on. The deck runs from it.
+
+## 3. Prepare the phone
+
+The PC talks to the phone through a setting called **USB debugging**. It lets a PC that you approve send commands to the phone over the cable. It is hidden, so first you make it visible.
+
+1. On the phone, open **Settings**, then **About phone**.
+2. Find **Build number**. On a Samsung it is one step further, under **Software information**.
+3. Tap **Build number seven times**. The phone may ask for your PIN. Then it says that you are a developer now.
+4. Go back to Settings and open **Developer options**. On a Samsung it is at the very bottom; on many other phones it is under **System**.
+5. Turn on **USB debugging** and confirm.
+
+Don't connect the phone yet. That comes in the next step.
+
+> Only allow your own PC. If you stop using the deck, turn USB debugging off again.
+
+## 4. Set it up
+
+1. In the project's folder on the PC, double-click **Set up**. A window with text opens. It checks everything and tells you what to do.
+2. It asks whether it may download **Google's phone tool** (8 MB), and shows a link to Google's licence. Type `y` and press Enter to accept.
+3. It tests the deck, which takes a moment. If Windows asks about access to the network, you can click Cancel: the deck only uses the cable.
+4. It asks whether the deck should **start whenever you sign in to Windows**. Type `y` or `n` and press Enter.
+5. It asks for the phone. **Connect the phone with the cable now.**
+6. The phone asks **"Allow USB debugging?"**. Tick **Always allow from this computer**, then tap **Allow**.
+
+**You should see** the buttons on the phone within about ten seconds:
+
+![The buttons on the phone: three rows of five, each with an icon and a name](phone.png)
+
+If the browser asks something the first time it opens, answer it, and the buttons come after that. Tap once and the page fills the screen.
+
+**Try it:** tap Louder or Quieter. The sound on your PC changes, and the Sound button shows the new number.
+
+If a step goes wrong, the window says what to do. You can double-click **Set up** again as often as you like.
+
+## 5. Choose your buttons
+
+Click the icon with four coloured squares near the clock on your PC. You may have to click the small arrow (**^**) there first. You can also open **Phone deck buttons** in the Start menu.
+
+![The app on the PC: the buttons as they are on the phone, and a list of everything they can do](app.png)
+
+- **Move a button:** drag it to another place.
+- **Give a button something else to do:** drag a function from the list on the right onto it.
+- **Remove a button, or change how many there are:** click it, or choose another size.
+
+The phone changes right away. There is nothing to save.
+
+**You have a working deck now.** Everything below is optional.
+
+## 6. The Android app (optional)
+
+Without the app, the buttons are a page in Chrome. The app does the same, but opens straight in full screen, always lies on its side and keeps the screen on.
+
+You build it yourself, on your own PC. That sounds harder than it is.
+
+1. **Install Java.** Open [adoptium.net](https://adoptium.net/temurin/releases/?os=windows&arch=x64&package=jdk), download the **.msi** file of the newest **LTS** version for Windows x64, open it, and click Next until it is done. Leave its choices as they are.
+2. Connect the phone.
+3. In the project's folder, double-click **Make the Android app**.
+4. It asks whether it may download **Google's build tools** (108 MB). Type `y` and press Enter.
+
+**You should see** "It is on the phone" in the window, and the app opens on the phone within about ten seconds. From now on, the PC opens the app instead of Chrome.
+
+### Your own signing key
+
+Android only accepts an app that is signed with a key, and it only accepts an **update** that is signed with the **same** key. Everyone who builds this app has their own key.
+
+**You don't have to do anything for this.** The first time you build the app, a new key is made for you, in the folder `secrets` inside the project:
+
+| File | What it is |
+|---|---|
+| `app-key.p12` | The key |
+| `app-key.txt` | The password of the key, a long random text |
+
+- **Never share these two files**, and never put them on the internet. Someone who has them could make a false update for your app. Git leaves the folder out by itself.
+- **Keep a copy** if you like, for example on a USB stick.
+- **If you lose them,** remove the app "Phone deck" from the phone and do step 3 again. You get a new key, and your buttons stay as they were.
+
+## 7. Two microphones (optional)
+
+The button **Switch microphone** changes between two microphones, for example a headset and one on your desk. It needs to know their names.
+
+1. In Windows, open **Settings, System, Sound**. Under **Input** you see your microphones. Write down a part of each name that the other one doesn't have.
+2. In the project's folder, copy `settings.example.json` and name the copy `settings.local.json`.
+3. Open the copy with Notepad. `name` is what the button shows, and `match` is the part you wrote down:
+
+   ```json
+   {
+     "microphones": [
+       { "name": "Headset", "match": "Arctis" },
+       { "name": "Desk", "match": "Yeti" }
+     ]
+   }
+   ```
+
+4. Save it, double-click **Set up** again, then click the icon near the clock with the right mouse button and choose **Restart the deck**.
+
+Switching changes the microphone that Windows uses. A call that is already running usually keeps the one it started with.
+
+## When something doesn't work
+
+First have a look at what is ready and what is missing. Open the project's folder, click the address bar at the top, type `cmd` and press Enter. A black window opens. Type this and press Enter:
+
+```powershell
+node tools/check.js
+```
+
+It changes nothing. Every line says `ready`, `optional` or `missing`, and what to do about it.
+
+| What you see | What to do |
+|---|---|
+| "Windows protected your PC" | Click **More info**, then **Run anyway**. It appears when step 2.2 was skipped. |
+| "Node.js is missing", but you installed it | Close the window and double-click **Set up** again. If that doesn't help, restart the PC. |
+| Set up keeps asking for the phone | Try another cable first; this is the usual reason. Then try another USB port on the PC, and check that USB debugging is still on. |
+| Still nothing with a good cable | Some phones need a driver from their maker. Google has [a list with links](https://developer.android.com/studio/run/oem-usb). |
+| USB debugging can't be turned on (newer Samsung phones) | Turn off **Auto Blocker** in Settings, Security and privacy. It blocks commands over USB. |
+| The phone never asks "Allow USB debugging?" | In Developer options, tap **Revoke USB debugging authorisations**, then unplug the phone and connect it again. |
+| "Waiting for the PC" on the phone | Is the PC on, and is the cable in? Is the icon with four squares near the clock? If not, open **Set up** again. |
+| "Not paired yet" on the phone | Click the icon near the clock with the right mouse button and choose **Restart the deck**. |
+| "Another key" while building the app | An app with another key is on the phone. Remove "Phone deck" from the phone and try again. |
+| The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Try another port, a USB hub with its own power supply, or a less bright screen. |
+| One button says "Didn't work on the PC" | Click the icon near the clock with the right mouse button and choose **Open the log**. The last lines say what went wrong. |
+| "Dota 2 isn't open" or "Remote Desktop isn't open" | These two buttons go to a program that is already open. They don't start it. |
+| The antivirus program complains about AutoHotkey | Some do, because AutoHotkey can press keys. Allow it only if you got it from autohotkey.com. |
+
+## Later
+
+**A new version of this project.** Download the ZIP again and extract it over the same folder, then double-click **Set up**. Your buttons, your key and your settings stay. If the new version doesn't start, the last one that worked comes back by itself.
+
+**Another place for the folder.** Click the icon near the clock with the right mouse button and choose **Close until the next sign-in**. Move the folder, then double-click **Set up** in the new place.
+
+**The phone's lock screen.** The deck keeps the phone awake, so you rarely see it. To get rid of it, choose **None** in Settings, Lock screen, Screen lock type. Some Samsung phones don't offer None. If you use no PIN or pattern, this line in the black window from above does the same. `false` instead of `true` brings it back:
+
+```powershell
+downloads\platform-tools\adb shell locksettings set-disabled true
+```
+
+Anyone who picks up the phone can then use it, so do this only with a phone that has nothing private on it.
+
+**What to keep a copy of.** Everything that is only yours is in these places. The deck also works without them; you would only have to set those things up again.
+
+| What | Where in the project's folder |
+|---|---|
+| Your buttons | `installed\data\layout.json` |
+| Your microphones | `settings.local.json` |
+| The key of your Android app | `secrets` |
+
+**Remove it all.**
+
+1. In the black window from above, type `powershell -ExecutionPolicy Bypass -File tools\startup.ps1 -Remove` and press Enter. The deck no longer starts with Windows.
+2. Click the icon near the clock with the right mouse button and choose **Close until the next sign-in**.
+3. Type `downloads\platform-tools\adb kill-server` and press Enter. It stops Google's phone tool.
+4. Delete the project's folder.
+5. On the phone, remove the app "Phone deck" and turn off USB debugging.
+
+---
+
+How it all works inside, exact versions, and how to change it: [architecture.md](architecture.md).
