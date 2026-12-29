@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { ACTIONS } from './actions.js';
 import { ADB, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, VERSION } from './config.js';
 import { createPairing } from './pairing.js';
-import { openOnPhone, watchPhones } from './phone.js';
+import { openOnPhone, tapPhone, watchPhones } from './phone.js';
 import { createDeckServer } from './server.js';
 
 // A preview is only for looking at the page on this PC, next to a deck that is already running.
@@ -20,8 +20,9 @@ function stop(error) {
 }
 process.on('uncaughtException', stop);
 
+let phone; // the connected phone, as Google's tool calls it
 const pairing = createPairing(PAIRED_FILE);
-const deck = createDeckServer({ port, version: VERSION, pairing, actions: ACTIONS, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR, log });
+const deck = createDeckServer({ port, version: VERSION, pairing, actions: ACTIONS, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), log });
 deck.server.on('error', stop);
 
 // 127.0.0.1 means: only this PC, and a phone connected through the phone tool. Nothing else on the
@@ -33,7 +34,10 @@ deck.server.listen(port, '127.0.0.1', () => {
   return watchPhones({
     adb: ADB,
     log,
-    onReady: (serial) => openOnPhone({ adb: ADB, serial, port, newCode: pairing.newCode, pageIsOpen: deck.phoneIsWatching }),
+    onReady: (serial) => {
+      phone = serial;
+      return openOnPhone({ adb: ADB, serial, port, newCode: pairing.newCode, pageIsOpen: deck.phoneIsWatching });
+    },
   });
 });
 

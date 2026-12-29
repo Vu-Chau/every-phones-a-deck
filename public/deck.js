@@ -18,10 +18,11 @@ const showWaiting = () => showNotice('Waiting for the PC', 'The deck comes back 
 const showUnpaired = () => showNotice('Not paired yet', 'Connect the phone to the PC with the cable. The PC then pairs it by itself.');
 
 // A browser only allows full screen after a tap, and turning the page only in full screen.
-// So the first tap on any button does both. Opened from the home screen, neither is needed.
+// So any tap does both when needed. Opened from the home screen, neither is.
+const canFill = () => matchMedia('(pointer: coarse)').matches && !document.fullscreenElement
+  && !matchMedia('(display-mode: fullscreen)').matches;
 async function fillScreen() {
-  if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return;
-  if (matchMedia('(display-mode: fullscreen)').matches) return;
+  if (!canFill()) return;
   try {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     await screen.orientation.lock('landscape');
@@ -69,38 +70,61 @@ function makeButton(id) {
   };
 }
 
-// The phone itself only wakes with a double tap or its power button. So it stays on, and the page
-// goes black instead, which on this kind of screen (AMOLED) means the pixels are off. One tap brings
-// the buttons back without pressing one, and neither does the second tap of a double tap.
-function goDarkWhenIdle() {
-  const dark = Object.assign(document.createElement('div'), { id: 'dark', hidden: true });
-  document.body.append(dark);
+// A layer over the buttons, for two things:
+// - The phone itself only wakes with a double tap or its power button. So it stays on, and the page
+//   goes black instead, which on this kind of screen (AMOLED) means the pixels are off. One tap
+//   brings the buttons back.
+// - When the page comes into view, the PC taps the phone once, so it goes full screen by itself.
+// The layer catches those taps, and the second tap of a double tap, so none of them press a button.
+function makeLayer() {
+  const layer = Object.assign(document.createElement('div'), { id: 'dark', hidden: true });
+  document.body.append(layer);
   let idle;
   let clear;
+  let expectingTap = false;
 
-  function touched() {
+  function light() {
     clearTimeout(clear);
-    dark.classList.add('lifted');
+    layer.classList.add('lifted');
     clearTimeout(idle);
     idle = setTimeout(() => {
-      dark.classList.remove('lifted');
-      dark.hidden = false;
+      layer.classList.remove('lifted');
+      layer.hidden = false;
     }, DARK_AFTER_MS);
+  }
+  function hideSoon() {
+    clearTimeout(clear);
+    clear = setTimeout(() => { layer.hidden = !expectingTap; }, SECOND_TAP_MS);
   }
   function released() {
     fillScreen();
-    clear = setTimeout(() => { dark.hidden = true; }, SECOND_TAP_MS);
+    hideSoon();
   }
-  document.addEventListener('pointerdown', touched, true);
-  dark.addEventListener('pointerup', released);
-  dark.addEventListener('pointercancel', released);
-  touched();
+  document.addEventListener('pointerdown', light, true);
+  layer.addEventListener('pointerup', released);
+  layer.addEventListener('pointercancel', hideSoon);
 
-  return () => {
-    document.removeEventListener('pointerdown', touched, true);
-    clearTimeout(idle);
-    clearTimeout(clear);
-    dark.remove();
+  return {
+    wake() {
+      light();
+      hideSoon();
+    },
+    async fill() {
+      if (!canFill() || expectingTap) return;
+      expectingTap = true;
+      layer.hidden = false;
+      try {
+        await fetch('/api/tap', { method: 'POST', signal: AbortSignal.timeout(5000) });
+      } catch { /* then the first real tap does it */ }
+      expectingTap = false;
+      hideSoon();
+    },
+    remove() {
+      document.removeEventListener('pointerdown', light, true);
+      clearTimeout(idle);
+      clearTimeout(clear);
+      layer.remove();
+    },
   };
 }
 
@@ -110,7 +134,8 @@ export function start({ version, update }) {
   let silence;
   let again;
   let stopped = false;
-  const stopDarkening = goDarkWhenIdle();
+  let justSeen = false;
+  const layer = makeLayer();
 
   async function press(id) {
     navigator.vibrate?.(15);
@@ -188,7 +213,10 @@ export function start({ version, update }) {
 
   async function load() {
     try {
-      if (await draw()) listen();
+      if (!await draw()) return;
+      listen();
+      if (justSeen) layer.fill();
+      justSeen = false;
     } catch {
       if (stopped) return;
       showWaiting();
@@ -207,6 +235,8 @@ export function start({ version, update }) {
     rest();
     if (document.visibilityState !== 'visible') return;
     keepAwake();
+    layer.wake();
+    justSeen = true;
     load();
   }
   document.addEventListener('visibilitychange', seen);
@@ -215,7 +245,7 @@ export function start({ version, update }) {
   return {
     stop() {
       stopped = true;
-      stopDarkening();
+      layer.remove();
       document.removeEventListener('visibilitychange', seen);
       rest();
     },

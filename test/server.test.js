@@ -15,6 +15,7 @@ const pairing = createPairing(pairedFile);
 let presses = 0;
 let slowRuns = 0;
 let quickRuns = 0;
+let taps = 0;
 let finishSlow;
 const actions = [
   { id: 'real', label: 'Real', icon: 'mic', run: async () => { presses += 1; } },
@@ -23,7 +24,7 @@ const actions = [
   { id: 'slow', label: 'Slow', run: () => new Promise((resolve) => { slowRuns += 1; finishSlow = resolve; }) },
   { id: 'later', label: 'Later', would: 'Would do it' },
 ];
-const { server, show } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, log() {} });
+const { server, show } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, tapPhone: async () => { taps += 1; }, log() {} });
 
 function ask(method, url, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
@@ -123,4 +124,13 @@ test('quick buttons count every tap', async () => {
 
 test('the version can be asked without pairing', async () => {
   assert.equal((await ask('GET', '/version')).text, 'dev');
+});
+
+test('only the paired page can ask for the tap that makes it full screen', async () => {
+  const Cookie = await pair();
+  assert.equal((await ask('POST', '/api/tap', { headers: { Origin: HOME } })).status, 401);
+  assert.equal((await ask('POST', '/api/tap', { headers: { Origin: 'https://example.com', Cookie } })).status, 403);
+  assert.equal(taps, 0);
+  assert.equal((await ask('POST', '/api/tap', { headers: { Origin: HOME, Cookie } })).status, 200);
+  assert.equal(taps, 1);
 });

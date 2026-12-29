@@ -28,7 +28,7 @@ function readBody(req) {
   });
 }
 
-export function createDeckServer({ port, version = 'dev', pairing, actions, publicDir, picturesDir = '', log = console.log }) {
+export function createDeckServer({ port, version = 'dev', pairing, actions, publicDir, picturesDir = '', tapPhone = async () => {}, log = console.log }) {
   const byId = new Map(actions.map((action) => [action.id, action]));
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const listeners = new Set();
@@ -127,10 +127,17 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, publ
       req.on('close', () => listeners.delete(res));
       return undefined;
     }
-    if (route === 'POST /api/press') {
-      // A page from anywhere else can't press buttons, even in a paired browser.
-      if (req.headers.origin !== `http://${req.headers.host}`) return send(res, 403, { message: 'Not allowed' });
-      return press(req, res);
+    // A page from anywhere else can't press buttons, even in a paired browser.
+    if (req.method === 'POST' && req.headers.origin !== `http://${req.headers.host}`) return send(res, 403, { message: 'Not allowed' });
+    if (route === 'POST /api/press') return press(req, res);
+    if (route === 'POST /api/tap') {
+      try {
+        await tapPhone();
+        return send(res, 200, {});
+      } catch (error) {
+        log(`Could not tap the phone for full screen: ${error.message.split('\n')[0]}`);
+        return send(res, 500, {});
+      }
     }
     return send(res, 404, { message: 'Not found' });
   });

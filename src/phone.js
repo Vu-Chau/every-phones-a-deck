@@ -76,6 +76,15 @@ export function watchPhones({ adb, onReady, log }) {
   follow();
 }
 
+// One tap on the phone, always at the same place and only while Chrome is in front.
+const TAP = [
+  'dumpsys window | grep mCurrentFocus | grep -q com.android.chrome || exit 0',
+  's=$(wm size | tail -n 1); s=${s##* }; a=${s%x*}; b=${s#*x}',
+  '[ $a -lt $b ] && m=$((a / 2)) || m=$((b / 2))', // on the page, upright and sideways
+  'input tap $m $m',
+].join('; ');
+export const tapPhone = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', TAP], { windowsHide: true, timeout: 3000 });
+
 const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
 
 // Lets the phone reach this PC's page through that connection. If the page is already open there,
