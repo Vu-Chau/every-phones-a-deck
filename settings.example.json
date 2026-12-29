@@ -1,0 +1,12 @@
+{
+  "microphones": [
+    {
+      "name": "Headset",
+      "match": "part of its name in the Windows sound settings"
+    },
+    {
+      "name": "Desk",
+      "match": "part of its name in the Windows sound settings"
+    }
+  ]
+}

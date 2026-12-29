@@ -23,6 +23,8 @@ function setUp(port, versions) {
     fs.writeFileSync(path.join(home, 'releases', name, 'src', 'start.js'), code);
   }
   fs.copyFileSync(path.join(ROOT, 'tools', 'phone-deck.ahk'), path.join(home, 'phone-deck.ahk'));
+  fs.mkdirSync(path.join(home, 'data'));
+  fs.writeFileSync(path.join(home, 'data', 'node.txt'), process.execPath);
   const release = (name) => fs.writeFileSync(path.join(home, 'current.txt'), name);
   const read = (name) => { try { return fs.readFileSync(path.join(home, name), 'utf8'); } catch { return ''; } };
   const ask = (url) => fetch(`http://127.0.0.1:${port}${url}`).then((res) => res.text(), () => '');

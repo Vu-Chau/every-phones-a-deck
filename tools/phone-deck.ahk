@@ -9,7 +9,7 @@
 ; back to the last good version when a new one doesn't start.
 Persistent
 SetWorkingDir A_ScriptDir
-node := "C:\Program Files\nodejs\node.exe"
+node := FileExist("data\node.txt") ? Trim(FileRead("data\node.txt", "UTF-8"), " `t`r`n") : A_ProgramFiles "\nodejs\node.exe"
 port := EnvGet("DECK_PORT") || "8484"
 quiet := EnvGet("DECK_QUIET") != ""      ; for the tests: no messages on the screen
 patience := 15000                        ; how long a version may take to answer, in ms

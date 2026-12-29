@@ -63,12 +63,12 @@ async function actAndWait(what, name, ...args) {
 
 export async function toggleMicrophones() {
   if (now.get('mics') === 'none') return 'No microphone found';
-  await actAndWait('mics', 'press-key.ahk', 'F16');
+  await actAndWait('mics', 'do.ahk', 'mics');
   return '';
 }
 
 export async function toggleScreen() {
-  await actAndWait('screen', 'press-key.ahk', 'F15');
+  await actAndWait('screen', 'do.ahk', now.get('screen') === 'off' ? 'screen-on' : 'screen-off');
   return '';
 }
 
@@ -83,11 +83,10 @@ async function orSay(work, whenNotThere) {
   }
 }
 
-export const goTo = (program, whenClosed) => orSay(act('go-to.ahk', program), whenClosed);
-export const open = (program) => orSay(act('open.ahk', program));
+export const open = (program, whenClosed) => orSay(act('open.ahk', program), whenClosed);
 export const simple = (name, whenNotThere) => orSay(act('do.ahk', name), whenNotThere);
 
 export async function switchMicrophone() {
-  if (MICROPHONES.length < 2) return 'Not set up, see README';
+  if (MICROPHONES.length < 2) return 'Not set up, see the guide';
   return orSay(actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match)), "The other one isn't connected");
 }

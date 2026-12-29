@@ -29,7 +29,18 @@ const layout = createLayout({ file: LAYOUT_FILE, ids: ACTIONS.map(({ id }) => id
 const shared = { version: VERSION, actions: ACTIONS, layout, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR };
 const deck = createDeckServer({ ...shared, port, pairing, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), log });
 deck.server.on('error', stop);
-const setup = createSetupServer({ ...shared, port: setupPort, setupDir: SETUP_DIR, phoneIsWatching: deck.phoneIsWatching, onChange: deck.layoutChanged });
+const openPage = () => openOnPhone({ adb: ADB, serial: phone, port, newCode: pairing.newCode, pageIsOpen: deck.phoneIsWatching });
+const setup = createSetupServer({
+  ...shared,
+  port: setupPort,
+  setupDir: SETUP_DIR,
+  phoneIsWatching: deck.phoneIsWatching,
+  onChange: deck.layoutChanged,
+  openPhone() {
+    if (phone) openPage().catch((error) => log(`Could not open the page on the phone: ${error.message}`));
+    return Boolean(phone);
+  },
+});
 setup.on('error', (error) => log(`The app to change the buttons did not start: ${error.message}`));
 setup.listen(setupPort, '127.0.0.1');
 
@@ -44,7 +55,7 @@ deck.server.listen(port, '127.0.0.1', () => {
     log,
     onReady: (serial) => {
       phone = serial;
-      return openOnPhone({ adb: ADB, serial, port, newCode: pairing.newCode, pageIsOpen: deck.phoneIsWatching });
+      return openPage();
     },
   });
 });

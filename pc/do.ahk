@@ -1,8 +1,12 @@
 #Requires AutoHotkey v2.0
 #NoTrayIcon
 #SingleInstance Off
+#Include audio.ahk
 ; Small actions. Exit codes: 0 = done, 2 = not on the list, 3 = there is nothing to do it with.
 switch A_Args.Length ? A_Args[1] : "" {
+    case "mics": ToggleMicrophones()
+    case "screen-off": SendMessage(0x0112, 0xF170, 2, , "Program Manager")   ; SC_MONITORPOWER
+    case "screen-on": WakeScreen()
     case "previous": Send "{Media_Prev}"
     case "play": Send "{Media_Play_Pause}"
     case "next": Send "{Media_Next}"
@@ -37,4 +41,19 @@ MinimizeFront() {
         return false
     WinMinimize
     return true
+}
+
+; Mutes every microphone, or turns them all back on when none was left on.
+ToggleMicrophones() {
+    microphones := ActiveMicrophones(), mute := false
+    for microphone in microphones
+        mute := mute || !IsMuted(microphone)
+    for microphone in microphones
+        SetMuted(microphone, mute)
+}
+
+WakeScreen() {
+    SendMessage(0x0112, 0xF170, -1, , "Program Manager")
+    MouseMove 1, 0, 0, "R"      ; some screens only wake when something moves
+    MouseMove -1, 0, 0, "R"
 }

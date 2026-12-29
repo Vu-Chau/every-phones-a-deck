@@ -24,8 +24,10 @@ const open = () => createLayout({ file, ids, standard, log: (text) => notes.push
 const layout = open();
 const pairing = createPairing(path.join(folder, 'paired.json'));
 let changes = 0;
-const deck = createDeckServer({ port: DECK, pairing, actions, layout, publicDir: folder, log() {} }).server;
-const setup = createSetupServer({ port: SETUP, actions, layout, setupDir: folder, publicDir: folder, onChange: () => { changes += 1; } });
+let opened = 0;
+const deckServer = createDeckServer({ port: DECK, pairing, actions, layout, publicDir: folder, log() {} });
+const deck = deckServer.server;
+const setup = createSetupServer({ port: SETUP, actions, layout, setupDir: folder, publicDir: folder, onChange: () => { changes += 1; }, openPhone: () => { opened += 1; return true; } });
 
 function ask(port, method, url, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
@@ -90,4 +92,22 @@ test('other websites and wrong layouts change nothing, and the phone has no way 
   assert.equal((await ask(DECK, 'POST', '/api/layout', { headers: { Cookie }, body: standard })).status, 404);
   assert.equal((await ask(DECK, 'GET', '/api/setup', { headers: { Cookie } })).status, 404);
   assert.equal(JSON.stringify(layout.get()), before);
+});
+
+test('only the PC can ask to open the page on the phone, and a page in Chrome does not count as our app', async () => {
+  assert.deepEqual(JSON.parse((await ask(SETUP, 'POST', '/api/open')).text), { connected: true });
+  assert.equal((await ask(SETUP, 'POST', '/api/open', { headers: { Origin: 'https://example.com' } })).status, 403);
+  const Cookie = (await ask(DECK, 'GET', `/pair?code=${pairing.newCode()}`)).headers['set-cookie'][0].split(';')[0];
+  assert.equal((await ask(DECK, 'POST', '/api/open', { headers: { Cookie } })).status, 404);
+  assert.equal(opened, 1);
+
+  const watching = (name) => new Promise((resolve) => {
+    const req = http.get({ host: '127.0.0.1', port: DECK, path: '/api/events', headers: { Host: `localhost:${DECK}`, Cookie, 'User-Agent': name } }, () => resolve(req));
+  });
+  const chrome = await watching('Mozilla/5.0 (Linux; Android 11) Chrome');
+  assert.deepEqual([deckServer.phoneIsWatching(), deckServer.phoneIsWatching(true)], [true, false]);
+  const app = await watching('Mozilla/5.0 (Linux; Android 11) Chrome PhoneDeckApp');
+  assert.equal(deckServer.phoneIsWatching(true), true);
+  chrome.destroy();
+  app.destroy();
 });

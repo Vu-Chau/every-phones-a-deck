@@ -1,5 +1,5 @@
 import { MICROPHONES } from './config.js';
-import { goTo, open, simple, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
+import { open, simple, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
 
 const MUTE = {
   on: { state: 'on', label: 'Mics on', icon: 'mic' },
@@ -29,8 +29,8 @@ export const ACTIONS = [
   { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
 
-  { id: 'dota', label: 'Dota 2', about: "Goes to the game when it's open", icon: 'game', picture: 'dota', colour: 'paper', run: () => goTo('dota', "Dota 2 isn't open") },
-  { id: 'remote', label: 'Remote Desktop', about: "Goes to it when it's open", icon: 'remote', picture: 'remote', colour: 'paper', run: () => goTo('remote', "Remote Desktop isn't open") },
+  { id: 'dota', label: 'Dota 2', about: "Goes to the game when it's open", icon: 'game', picture: 'dota', colour: 'paper', run: () => open('dota', "Dota 2 isn't open") },
+  { id: 'remote', label: 'Remote Desktop', about: "Goes to it when it's open", icon: 'remote', picture: 'remote', colour: 'paper', run: () => open('remote', "Remote Desktop isn't open") },
   { id: 'edge', label: 'Edge', about: 'Goes to the browser, or starts it', icon: 'globe', picture: 'edge', colour: 'paper', run: () => open('edge') },
   { id: 'chrome', label: 'Chrome', about: 'Goes to the browser, or starts it', icon: 'globe', picture: 'chrome', colour: 'paper', run: () => open('chrome') },
   { id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder', picture: 'files', colour: 'paper', run: () => open('files') },

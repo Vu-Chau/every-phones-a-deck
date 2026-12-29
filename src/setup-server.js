@@ -7,7 +7,7 @@ const MAX_BODY = 4096;
 
 // The app on the PC that decides which button does what. It has a port of its own, which is never
 // passed on to the phone, so the phone can't open it or change anything.
-export function createSetupServer({ port, version = 'dev', actions, layout, setupDir, publicDir, picturesDir = '', phoneIsWatching = () => false, onChange = () => {} }) {
+export function createSetupServer({ port, version = 'dev', actions, layout, setupDir, publicDir, picturesDir = '', phoneIsWatching = () => false, onChange = () => {}, openPhone = () => false }) {
   const files = new Map([
     ['/', path.join(setupDir, 'index.html')],
     ...['setup.js', 'setup.css'].map((name) => [`/${name}`, path.join(setupDir, name)]),
@@ -33,6 +33,8 @@ export function createSetupServer({ port, version = 'dev', actions, layout, setu
       onChange();
       return send(res, 200, { onPhone: phoneIsWatching() });
     }
+    // tools/app.js asks this when it has put the app on the phone, so that it is paired right away.
+    if (route === 'POST /api/open') return send(res, 200, { connected: openPhone() });
     return send(res, 404, { message: 'Not found' });
   });
 }

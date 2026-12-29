@@ -1,9 +1,12 @@
 # Makes the deck start with Windows, puts the app to change the buttons in the Start menu, and
-# starts the deck when it isn't running. With -Remove, both are taken away again.
+# starts the deck when it isn't running.
+#   -NotWithWindows   everything except starting with Windows
+#   -Remove           takes both away again
 # Settings > Apps > Startup can also switch the first one off.
-param([switch]$Remove)
+param([switch]$Remove, [switch]$NotWithWindows)
 $ErrorActionPreference = 'Stop'
-$folder = 'E:\Tools\phone-deck'
+$places = node "$PSScriptRoot\places.js" | ConvertFrom-Json
+$folder = $places.deck
 $startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Phone deck.lnk'
 $app = Join-Path ([Environment]::GetFolderPath('Programs')) 'Phone deck buttons.lnk'
 if ($Remove) {
@@ -22,14 +25,20 @@ function Save-Shortcut([string]$Link, [string]$Program, [string]$Arguments, [str
   $shortcut.Description = $Description
   $shortcut.Save()
 }
-Save-Shortcut $startup 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' "`"$folder\phone-deck.ahk`"" 'Phone deck'
-Save-Shortcut $app "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" '--app=http://localhost:8486/' 'Choose what the buttons on the phone do'
-"The phone deck starts with Windows, and 'Phone deck buttons' is in the Start menu."
+$deck = $startup
+if ($NotWithWindows) {
+  if (Test-Path $startup) { Remove-Item $startup }
+  $deck = "$folder\Start the deck.lnk"
+}
+Save-Shortcut $deck $places.ahk "`"$folder\phone-deck.ahk`"" 'Phone deck'
+Save-Shortcut $app "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" "--app=http://localhost:$($places.port + 2)/" 'Choose what the buttons on the phone do'
+if ($NotWithWindows) { "To start the deck, open 'Start the deck' in $folder." } else { 'The phone deck starts with Windows.' }
+"'Phone deck buttons' is in the Start menu."
 
 # 127.0.0.1 and not localhost: Windows first tries another address for that name, which takes too long.
-try { $running = (Invoke-WebRequest 'http://127.0.0.1:8484/version' -UseBasicParsing -TimeoutSec 2).Content } catch { $running = '' }
+try { $running = (Invoke-WebRequest "http://127.0.0.1:$($places.port)/version" -UseBasicParsing -TimeoutSec 2).Content } catch { $running = '' }
 if ($running) { "It is already running ($running)." }
 else {
-  Start-Process explorer.exe "`"$startup`""   # opened by Windows itself, so it doesn't end with this window
+  Start-Process explorer.exe "`"$deck`""   # opened by Windows itself, so it doesn't end with this window
   'It is starting now.'
 }

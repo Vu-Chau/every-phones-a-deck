@@ -5,11 +5,8 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { ADB } from '../src/config.js';
+import { ADB, PORT, ROOT, SDK } from '../src/config.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SDK = process.env.ANDROID_HOME || 'E:\\Tools\\android-sdk';
 const TOOLS = path.join(SDK, 'build-tools', '37.0.0');
 const ANDROID = path.join(SDK, 'platforms', 'android-30', 'android.jar'); // Android 11, as on the phone
 const SOURCE = path.join(ROOT, 'android');
@@ -18,22 +15,27 @@ const KEY = path.join(ROOT, 'secrets', 'app-key.p12'); // Android only updates a
 const KEY_WORD = path.join(ROOT, 'secrets', 'app-key.txt');
 
 const run = (program, ...args) => execFileSync(program, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-const git = (...args) => run('git', '-C', ROOT, ...args).trim();
 const out = (...parts) => path.join(OUT, ...parts);
 const filesIn = (folder, ending) => fs.readdirSync(folder, { recursive: true }).filter((name) => name.endsWith(ending)).map((name) => path.join(folder, name));
 
-// The newest Java here; an old one may come first on the PATH.
-const javac = run('where.exe', 'javac').split(/\r?\n/)[0];
+const stop = (text) => { console.error(text); process.exit(1); };
+
+let javac;
+try {
+  javac = run('where.exe', 'javac').split(/\r?\n/)[0]; // next to it is the right java, even when an old one comes first
+} catch {
+  stop('There is no Java JDK yet. Install it from https://adoptium.net, then open a new window and try again.');
+}
+if (!fs.existsSync(ANDROID) || !fs.existsSync(TOOLS)) stop('The Android build tools are not here yet. Get them with: powershell -ExecutionPolicy Bypass -File tools\\download.ps1 app-tools');
 const java = (name) => path.join(path.dirname(javac), name);
 
 function build() {
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const folder of ['gen', 'classes', 'dex']) fs.mkdirSync(out(folder), { recursive: true });
 
-  const count = git('rev-list', '--count', 'HEAD', '--', 'android');
   run(path.join(TOOLS, 'aapt2.exe'), 'compile', '--dir', path.join(SOURCE, 'res'), '-o', out('res.zip'));
   run(path.join(TOOLS, 'aapt2.exe'), 'link', '-I', ANDROID, '--manifest', path.join(SOURCE, 'AndroidManifest.xml'),
-    '--min-sdk-version', '30', '--target-sdk-version', '30', '--version-code', String(Number(count) + 1), '--version-name', `1.${count}`,
+    '--min-sdk-version', '30', '--target-sdk-version', '30', '--version-code', String(Math.floor(Date.now() / 60000)), '--version-name', new Date().toISOString().slice(0, 10),
     '--java', out('gen'), '-o', out('plain.apk'), out('res.zip'));
   run(java('javac.exe'), '--release', '11', '-Xlint:-options', '-encoding', 'UTF-8', '-classpath', ANDROID, '-d', out('classes'),
     ...filesIn(path.join(SOURCE, 'src'), '.java'), ...filesIn(out('gen'), '.java'));
@@ -51,13 +53,23 @@ function build() {
   const signer = path.join(TOOLS, 'lib', 'apksigner.jar');
   run(java('java.exe'), '-jar', signer, 'sign', '--ks', KEY, '--ks-pass', `file:${KEY_WORD}`, out('phone-deck.apk'));
   run(java('java.exe'), '-jar', signer, 'verify', out('phone-deck.apk'));
-  console.log(`Built version 1.${count}: ${out('phone-deck.apk')} (${Math.ceil(fs.statSync(out('phone-deck.apk')).size / 1024)} KB)`);
+  console.log(`Built the app: ${out('phone-deck.apk')} (${Math.ceil(fs.statSync(out('phone-deck.apk')).size / 1024)} KB)`);
 }
 
 try {
   build();
-  if (!process.argv.includes('--build')) console.log(`On the phone: ${run(ADB, 'install', '-r', out('phone-deck.apk')).trim().split(/\r?\n/).at(-1)}`);
+  if (!process.argv.includes('--build')) {
+    run(ADB, 'install', '-r', out('phone-deck.apk'));
+    console.log('It is on the phone.');
+    // Let the running deck open it, because only the deck can pair it.
+    const deck = `http://127.0.0.1:${PORT + 2}`;
+    const opened = await fetch(`${deck}/api/open`, { method: 'POST', headers: { Origin: deck } }).then((res) => res.json(), () => ({}));
+    console.log(opened.connected ? 'The deck opens it within about ten seconds.' : 'It opens by itself when the deck runs and the phone is connected.');
+  }
 } catch (error) {
-  console.error(error.stderr || error.stdout || error.message);
+  const text = error.stderr || error.stdout || error.message;
+  console.error(/UPDATE_INCOMPATIBLE/.test(text)
+    ? 'The app on the phone was signed with another key. Remove "Phone deck" from the phone, then try again.'
+    : text);
   process.exit(1);
 }

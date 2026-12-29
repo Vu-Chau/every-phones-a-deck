@@ -84,6 +84,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       res.write(': connected\n\n');
       res.onPhone = /Android/.test(req.headers['user-agent']);
+      res.inApp = /PhoneDeckApp/.test(req.headers['user-agent']);
       listeners.add(res);
       req.on('close', () => listeners.delete(res));
       return undefined;
@@ -112,7 +113,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     server,
     reloadPages: () => tell('reload'),
     layoutChanged: () => tell('layout'),
-    phoneIsWatching: () => [...listeners].some((res) => res.onPhone),
+    phoneIsWatching: (onlyInApp = false) => [...listeners].some((res) => (onlyInApp ? res.inApp : res.onPhone)),
     show(id, look) {
       looks.set(id, look);
       tell('look', lookOf(byId.get(id)));

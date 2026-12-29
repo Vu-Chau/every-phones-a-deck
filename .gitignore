@@ -7,3 +7,6 @@ settings.local.json
 pictures/
 layout.json
 build/
+downloads/
+installed/
+places.json

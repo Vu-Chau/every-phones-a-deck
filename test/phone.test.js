@@ -23,6 +23,6 @@ test('it keeps the current connection and falls back to the other one', () => {
 });
 
 test('the PC opens our own app, and Chrome only without it', () => {
-  const command = openCommand(8484, 'abc123');
-  assert.match(command, /^if pm path local\.phonedeck .*; then am start -n local\.phonedeck\/\.MainActivity --es code abc123; else am start .*localhost:8484\/pair\?code=abc123.*; fi$/);
+  assert.equal(openCommand(8484, 'abc123', true), 'am start -n local.phonedeck/.MainActivity --es code abc123');
+  assert.match(openCommand(8484, 'abc123', false), /^am start .*'http:\/\/localhost:8484\/pair\?code=abc123'/);
 });

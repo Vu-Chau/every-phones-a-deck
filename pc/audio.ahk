@@ -46,11 +46,17 @@ DeviceName(device) {
 }
 
 IsMuted(device) {
+    ComCall(15, VolumeOf(device), "Int*", &muted := 0)
+    return muted
+}
+
+SetMuted(device, muted) => ComCall(14, VolumeOf(device), "Int", muted, "Ptr", 0)
+
+VolumeOf(device) {
     iid := Buffer(16)
     DllCall("ole32\CLSIDFromString", "Str", "{5CDF2C82-841E-4546-9722-0CF74078229A}", "Ptr", iid)
     ComCall(3, device, "Ptr", iid, "UInt", 23, "Ptr", 0, "Ptr*", &v := 0)
-    ComCall(15, ComValue(13, v), "Int*", &muted := 0)
-    return muted
+    return ComValue(13, v)
 }
 
 ; Which of the given name parts the default microphone matches: 1, 2, ... or 0 for none
