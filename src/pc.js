@@ -6,33 +6,64 @@ import { AHK, ROOT } from './config.js';
 const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
 
-export const pressKey = (key) => run(AHK, [script('press-key.ahk'), key], { windowsHide: true, timeout: 5000 });
-
+const now = new Map(); // 'mics' or 'screen' -> its state, once known
+const followers = new Map(); // the same names -> functions to call on each change
 const waiters = new Set();
-let microphones; // 'on', 'muted' or 'none', once known
+let watching = false;
 
-export function watchMicrophones(onChange) {
-  const child = spawn(AHK, [script('watch-microphones.ahk'), String(process.pid)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
-  child.stdout.setEncoding('utf8');
-  child.stdout.on('data', (text) => {
-    microphones = text.replace(/\uFEFF/g, '').trim().split(/\s+/).at(-1);
-    onChange(microphones);
-    for (const wake of waiters) wake();
-  });
-  child.on('error', () => onChange(undefined));
-  child.on('exit', () => { microphones = undefined; onChange(undefined); });
+function changed(what, state) {
+  now.set(what, state);
+  followers.get(what)?.(state);
+  for (const waiter of [...waiters]) waiter(what);
 }
 
-// Uses the shortcut the keyboard already has, then waits until the microphones really changed.
-export async function toggleMicrophones() {
-  if (microphones === 'none') return 'No microphone found';
-  const changed = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { waiters.delete(done); reject(new Error('the microphones did not change')); }, 3000);
-    const done = () => { clearTimeout(timer); waiters.delete(done); resolve(); };
-    waiters.add(done);
+// One small watcher on the PC reports both, as lines like "mics muted" or "screen off".
+function startWatching() {
+  if (watching) return;
+  watching = true;
+  const child = spawn(AHK, [script('watch-pc.ahk'), String(process.pid)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  let rest = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (text) => {
+    const lines = (rest + text.replace(/\uFEFF/g, '')).split('\n');
+    rest = lines.pop();
+    for (const line of lines) changed(...line.trim().split(' '));
   });
-  changed.catch(() => {});
-  await pressKey('F16');
-  await changed;
-  return microphones === 'muted' ? 'All muted' : 'All on';
+  const lost = () => { for (const what of now.keys()) changed(what, undefined); };
+  child.on('error', lost);
+  child.on('exit', lost);
+}
+
+export function watch(what, onChange) {
+  followers.set(what, onChange);
+  startWatching();
+}
+
+// Presses a shortcut the keyboard already has, then waits until the PC really changed.
+async function pressAndWait(key, what) {
+  let waiter;
+  let timer;
+  const done = new Promise((resolve, reject) => {
+    waiter = (name) => { if (name === what) resolve(); };
+    waiters.add(waiter);
+    timer = setTimeout(() => reject(new Error(`${key} changed nothing`)), 5000);
+  });
+  done.catch(() => {});
+  try {
+    await run(AHK, [script('press-key.ahk'), key], { windowsHide: true, timeout: 5000 });
+    await done;
+  } finally {
+    clearTimeout(timer);
+    waiters.delete(waiter);
+  }
+  return now.get(what);
+}
+
+export async function toggleMicrophones() {
+  if (now.get('mics') === 'none') return 'No microphone found';
+  return (await pressAndWait('F16', 'mics')) === 'muted' ? 'All muted' : 'All on';
+}
+
+export async function toggleScreen() {
+  return (await pressAndWait('F15', 'screen')) === 'off' ? 'Turned off' : 'Turned on';
 }

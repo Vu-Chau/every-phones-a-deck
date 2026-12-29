@@ -2,7 +2,7 @@
 
 An old Android phone becomes a control panel for the PC: a screen full of our own buttons, like a stream controller but without fixed keys.
 
-**Now:** the page opens on the phone (Android 11) through the cable and pairs by itself. It turns sideways and full screen on the first tap. The microphone button is real: it mutes or unmutes all microphones and shows how they are, also when that changes on the PC. The other four only say what they would do.
+**Now:** the page opens on the phone (Android 11) through the cable and pairs by itself. It turns sideways and full screen on the first tap. Two buttons are real: one mutes or unmutes all microphones, the other turns the PC screen off or on. Both show how things are, also when that changes on the PC. The other three only say what they would do.
 
 ## Start it
 
@@ -17,7 +17,7 @@ To stop it, close the window. The phone tool keeps running until `E:\Tools\platf
 ## How it works
 
 - `src/actions.js` is the complete list of what the phone may trigger. The phone sends only a name from that list.
-- `pc/` holds the two small AutoHotkey scripts that act on the PC. `press-key.ahk` presses F14, F15 or F16, so the user's own shortcut script (`switch_apps.ahk`) does the work and must be running. `watch-microphones.ahk` only looks, and stops when the deck stops.
+- `pc/` holds the two small AutoHotkey scripts that act on the PC. `press-key.ahk` presses F14, F15 or F16, so the user's own shortcut script (`switch_apps.ahk`) does the work and must be running. `watch-pc.ahk` only looks at the microphones and the screen, and stops when the deck stops.
 - `src/server.js` serves the page. It listens only on this PC, so the phone reaches it through the cable and nothing on the network can.
 - `src/phone.js` notices the phone on the cable and opens the page on it with a pairing code that works once.
 - `public/` is what the phone shows. Saving a change there reloads the phone.

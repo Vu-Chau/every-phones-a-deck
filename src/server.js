@@ -27,6 +27,7 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
   const byId = new Map(actions.map((action) => [action.id, action]));
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const listeners = new Set();
+  const busy = new Set(); // ids of buttons whose action is still running
   const looks = new Map(); // id -> how the button looks right now, when that can change
   const lookOf = ({ id, label, hint }) => ({ id, label, hint, ...looks.get(id) });
 
@@ -49,6 +50,8 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
       log(`Test: ${action.label}`);
       return send(res, 200, { test: true, message: action.would });
     }
+    if (busy.has(id)) return send(res, 409, { message: 'Still working on it' });
+    busy.add(id);
     try {
       const message = await action.run();
       log(`Done: ${action.label}`);
@@ -56,6 +59,8 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
     } catch (error) {
       log(`Failed: ${action.label}: ${error.message}`);
       return send(res, 500, { message: "Didn't work on the PC" });
+    } finally {
+      busy.delete(id);
     }
   }
 

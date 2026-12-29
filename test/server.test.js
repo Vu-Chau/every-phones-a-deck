@@ -13,9 +13,12 @@ const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'deck-'));
 const pairedFile = path.join(folder, 'paired.json');
 const pairing = createPairing(pairedFile);
 let presses = 0;
+let slowRuns = 0;
+let finishSlow;
 const actions = [
   { id: 'real', label: 'Real', hint: '', run: async () => { presses += 1; } },
   { id: 'broken', label: 'Broken', hint: '', run: async () => { throw new Error('secret detail'); } },
+  { id: 'slow', label: 'Slow', hint: '', run: () => new Promise((resolve) => { slowRuns += 1; finishSlow = resolve; }) },
   { id: 'later', label: 'Later', hint: '', would: 'Would do it' },
 ];
 const { server, show } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, log() {} });
@@ -97,4 +100,14 @@ test('a button shows how things are on the PC', async () => {
   assert.deepEqual(await real(), { id: 'real', state: 'muted', label: 'Muted', hint: 'Tap' });
   show('real', {});
   assert.deepEqual(await real(), { id: 'real', label: 'Real', hint: '' });
+});
+
+test('extra taps are ignored while an action is still running', async () => {
+  const Cookie = await pair();
+  const first = press('slow', { Cookie });
+  while (!finishSlow) await new Promise((resolve) => { setTimeout(resolve, 5); });
+  assert.equal((await press('slow', { Cookie })).status, 409);
+  finishSlow('Finished');
+  assert.equal((await first).status, 200);
+  assert.equal(slowRuns, 1);
 });

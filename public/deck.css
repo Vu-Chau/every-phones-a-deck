@@ -6,6 +6,7 @@
   --unlit: #33291a;
   --petrol: #24586a;
   --wine: #74303f;
+  --steel: #3a5261;
   --slate: #1d2a33;
   --paper: #f7f1e3;
   --ink: #1f1a10;
@@ -66,6 +67,7 @@ body {
 .button[data-id="claude"] { grid-area: claude; background: var(--petrol); }
 .button[data-id="dota"] { grid-area: dota; background: var(--wine); }
 .button[data-id="screen"] { grid-area: screen; }
+.button[data-id="screen"][data-state="on"] { background: var(--steel); }
 
 #test { padding: .5rem 1.25rem max(.5rem, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); font-size: 1rem; }
 

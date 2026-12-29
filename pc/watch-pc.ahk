@@ -1,13 +1,38 @@
 #Requires AutoHotkey v2.0
 #NoTrayIcon
 #SingleInstance Off
-; Only looks: writes "on", "muted" or "none" each time the microphones change.
+; Only looks: writes "mics on", "mics muted" or "mics none" each time the microphones change,
+; and "screen on" or "screen off" each time Windows turns the screen on or off.
 ; Stops by itself when the deck (its process id is the first argument) is gone.
 Persistent
 deckPid := A_Args.Length ? Integer(A_Args[1]) : 0
 last := ""
 Look()
 SetTimer(Look, 400)
+
+; Windows reports the screen itself, and once right away with how it is now.
+guid := Buffer(16)
+DllCall("ole32\CLSIDFromString", "Str", "{6FE69556-704A-47A0-8F24-C28D936FDA47}", "Ptr", guid)   ; GUID_CONSOLE_DISPLAY_STATE
+OnMessage(0x218, OnPower)   ; WM_POWERBROADCAST
+DllCall("RegisterPowerSettingNotification", "Ptr", A_ScriptHwnd, "Ptr", guid, "UInt", 0, "Ptr")
+
+OnPower(wParam, lParam, *) {
+    static lastScreen := ""
+    if (wParam != 0x8013)                        ; PBT_POWERSETTINGCHANGE
+        return
+    screen := NumGet(lParam, 20, "UInt") = 0 ? "off" : "on"   ; 0 = off, 1 = on, 2 = dimmed
+    if (screen = lastScreen)
+        return
+    lastScreen := screen
+    Report("screen " screen)
+}
+
+Report(line) {
+    try
+        FileAppend(line "`n", "*")
+    catch
+        ExitApp
+}
 
 Look() {
     global last
@@ -20,10 +45,7 @@ Look() {
     if (state = last)
         return
     last := state
-    try
-        FileAppend(state "`n", "*")
-    catch
-        ExitApp
+    Report("mics " state)
 }
 
 MicrophoneState() {
