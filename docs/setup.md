@@ -31,7 +31,7 @@ Both are free.
 
 ## 2. Get this project
 
-1. On the project's page on GitHub, click the green **Code** button, then **Download ZIP**.
+1. Open [the project's page](https://github.com/Vu-Chau/every-phones-a-deck) and click the green **Code** button, then **Download ZIP**.
 2. Open your Downloads folder. Click the ZIP file with the **right** mouse button and choose **Properties**. At the bottom, tick **Unblock** if you see it, then click OK. Windows is careful with files from the internet, and this tells it that you trust this one.
 3. Click the ZIP file with the right mouse button again and choose **Extract All**. As the place, type `C:\phone-deck` and click Extract.
 

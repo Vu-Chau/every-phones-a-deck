@@ -33,3 +33,15 @@ Click the icon with four coloured squares near the clock to **choose what each b
 
 - Wi-Fi instead of the cable.
 - iPhones, and PCs with macOS or Linux.
+
+## Licence
+
+This project is source-available, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). It covers the code, the Android app, the icons, the pictures and the documents.
+
+**You're welcome to** study it, use it, change it, and share your version, for hobby, study, teaching or other noncommercial use. Pass on the licence and the notice in [NOTICE.md](NOTICE.md) with it.
+
+**You need permission first** for commercial use, such as selling it or changed versions of it, or using it in a paid product or service.
+
+To ask, [open an issue](https://github.com/Vu-Chau/every-phones-a-deck/issues/new?title=Commercial%20permission%20request) titled "Commercial permission request" and say briefly what you'd like to do. Issues are public, so leave out personal and confidential details. Permission only counts when the owner gives it in writing.
+
+This is a summary. If it differs from the licence, the licence applies. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
