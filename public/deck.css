@@ -38,7 +38,7 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   transition: filter .3s;
 }
-@media (orientation: landscape) { #deck { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (orientation: landscape) { #deck { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
 /* The deck lies sideways. Until the browser lets the page turn itself, which takes a tap, the page
    is drawn turned: the same way round as after the tap, so nothing moves when it happens. */
@@ -52,7 +52,7 @@ body {
     transform-origin: top left;
     transform: translateX(100dvw) rotate(90deg);
   }
-  #deck { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+  #deck { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; }
 }
 
 .button {
@@ -81,11 +81,11 @@ body {
 .button[data-id="mute"][data-state="off"] { background: var(--unlit); color: var(--paper); }
 .button[data-id="screen"] { background: var(--steel); }
 .button[data-id="screen"][data-state="off"] { background: var(--slate); }
-.button[data-id="dota"], .button[data-id="remote"] { background: var(--paper); color: var(--ink); }
+.button[data-id="dota"], .button[data-id="remote"], .button[data-id="edge"], .button[data-id="files"] { background: var(--paper); color: var(--ink); }
 .button[data-id="previous"], .button[data-id="play"], .button[data-id="next"] { background: var(--petrol); }
 .button[data-id="quieter"], .button[data-id="louder"], .button[data-id="sound"] { background: var(--wine); }
 .button[data-id="sound"][data-state="off"] { background: var(--slate); }
-.button[data-id="desktop"], .button[data-id="screenshot"] { background: var(--moss); }
+.button[data-id="last-window"], .button[data-id="desktop"], .button[data-id="screenshot"] { background: var(--moss); }
 
 #notice { position: fixed; inset: 0; display: grid; align-content: center; gap: .75rem; padding: 2rem max(2rem, env(safe-area-inset-left)); background: rgb(15 23 28 / .88); }
 #notice h1 { font-size: 2.2rem; line-height: 1.05; }

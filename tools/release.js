@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ACTIONS } from '../src/actions.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOME = process.env.DECK_HOME || 'E:\\Tools\\phone-deck';
@@ -36,7 +37,7 @@ fs.mkdirSync(at('data', 'secrets'), { recursive: true });
 for (const [from, to] of [['settings.local.json', 'settings.local.json'], ['secrets/paired.json', 'secrets/paired.json']]) {
   if (fs.existsSync(path.join(ROOT, from)) && !fs.existsSync(at('data', to))) fs.copyFileSync(path.join(ROOT, from), at('data', to));
 }
-if (!fs.existsSync(at('data', 'pictures'))) {
+if (ACTIONS.some(({ picture }) => picture && !fs.existsSync(at('data', 'pictures', `${picture}.png`)))) {
   execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'tools', 'program-icons.ps1'), '-Folder', at('data', 'pictures')], { stdio: 'pipe' });
 }
 

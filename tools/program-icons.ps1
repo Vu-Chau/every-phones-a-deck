@@ -24,6 +24,8 @@ function Save-ProgramIcon([string]$Program, [string]$Name) {
 
 New-Item -ItemType Directory -Force $Folder | Out-Null
 Save-ProgramIcon "$env:SystemRoot\System32\mstsc.exe" 'remote'
+Save-ProgramIcon "$env:SystemRoot\explorer.exe" 'files'
+Save-ProgramIcon "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" 'edge'
 
 $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
 $list = if ($steam) { Join-Path $steam 'steamapps\libraryfolders.vdf' }

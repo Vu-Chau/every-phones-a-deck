@@ -2,7 +2,7 @@
 
 An old Android phone becomes a control panel for the PC: a screen full of our own buttons, like a stream controller but without fixed keys.
 
-**Now:** twelve equal buttons with icons. Microphones, PC screen, Dota 2, Remote Desktop, previous, play or pause, next, show desktop, quieter, louder, sound, screenshot. The ones for the microphones, the screen and the sound show how things are, also when that changes on the PC. The phone (Android 11) connects through the USB cable.
+**Now:** fifteen equal buttons with icons. Microphones, PC screen, Dota 2, Remote Desktop, Edge, previous, play or pause, next, files, last window, quieter, louder, sound, show desktop, screenshot. The ones for the microphones, the screen and the sound show how things are, also when that changes on the PC. The phone (Android 11) connects through the USB cable.
 
 ## Use it
 

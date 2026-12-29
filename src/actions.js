@@ -1,5 +1,5 @@
 import { MICROPHONES } from './config.js';
-import { goTo, simple, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
+import { goTo, open, simple, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
 
 const MUTE = {
   on: { state: 'on', label: 'Mics on', icon: 'mic' },
@@ -26,15 +26,18 @@ export const ACTIONS = [
   { id: 'screen', label: 'PC screen', icon: 'screen', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
   { id: 'dota', label: 'Dota 2', icon: 'game', picture: 'dota', run: () => goTo('dota', "Dota 2 isn't open") },
   { id: 'remote', label: 'Remote Desktop', icon: 'remote', picture: 'remote', run: () => goTo('remote', "Remote Desktop isn't open") },
+  { id: 'edge', label: 'Edge', icon: 'globe', picture: 'edge', run: () => open('edge') },
 
   { id: 'previous', label: 'Previous', icon: 'previous', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', icon: 'play', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', icon: 'next', quick: true, run: () => simple('next') },
-  { id: 'desktop', label: 'Show desktop', icon: 'desktop', run: () => simple('desktop') },
+  { id: 'files', label: 'Files', icon: 'folder', picture: 'files', run: () => open('files') },
+  { id: 'last-window', label: 'Last window', icon: 'windows', run: () => simple('last-window', 'No other window') },
 
   { id: 'quieter', label: 'Quieter', icon: 'quieter', quick: true, run: () => simple('quieter') },
   { id: 'louder', label: 'Louder', icon: 'louder', quick: true, run: () => simple('louder') },
   { id: 'sound', label: 'Sound', icon: 'sound', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
+  { id: 'desktop', label: 'Show desktop', icon: 'desktop', run: () => simple('desktop') },
   { id: 'screenshot', label: 'Screenshot', icon: 'screenshot', run: () => simple('screenshot') },
 ];
 

@@ -73,29 +73,21 @@ export async function toggleScreen() {
 }
 
 const NOT_THERE = 3; // exit code of the scripts when what they need isn't there
+async function orSay(work, whenNotThere) {
+  try {
+    await work;
+    return '';
+  } catch (error) {
+    if (error.code === NOT_THERE) return whenNotThere;
+    throw error;
+  }
+}
+
+export const goTo = (program, whenClosed) => orSay(act('go-to.ahk', program), whenClosed);
+export const open = (program) => orSay(act('open.ahk', program));
+export const simple = (name, whenNotThere) => orSay(act('do.ahk', name), whenNotThere);
 
 export async function switchMicrophone() {
   if (MICROPHONES.length < 2) return 'Not set up, see README';
-  try {
-    await actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match));
-    return '';
-  } catch (error) {
-    if (error.code === NOT_THERE) return "The other one isn't connected";
-    throw error;
-  }
-}
-
-export async function goTo(program, whenClosed) {
-  try {
-    await act('go-to.ahk', program);
-    return '';
-  } catch (error) {
-    if (error.code === NOT_THERE) return whenClosed;
-    throw error;
-  }
-}
-
-export async function simple(name) {
-  await act('do.ahk', name);
-  return '';
+  return orSay(actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match)), "The other one isn't connected");
 }
