@@ -41,11 +41,14 @@ function makeButton({ id, label, hint }) {
   return button;
 }
 
-// A browser only allows full screen after a tap, so the first tap on any button does it.
-function fillScreen() {
-  if (matchMedia('(pointer: coarse)').matches && !document.fullscreenElement) {
-    document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
-  }
+// A browser only allows full screen after a tap, and turning the page only in full screen.
+// So the first tap on any button does both.
+async function fillScreen() {
+  if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return;
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    await screen.orientation.lock('landscape');
+  } catch { /* the deck also works upright and with the browser bar */ }
 }
 
 async function keepAwake() {

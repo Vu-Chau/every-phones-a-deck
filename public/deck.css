@@ -79,5 +79,7 @@ body:has(#notice:not([hidden])) #deck { filter: grayscale(1); }
       "mute dota   screen" 1.2fr / 1.5fr 1fr 1fr;
   }
   .button[data-id="mute"] .label { font-size: clamp(2rem, 12.5vmin, 4.5rem); }
+  /* Sideways, the camera notch is on the left or right. */
+  .button[data-id="mute"], #test { padding-left: max(1.25rem, calc(env(safe-area-inset-left) + .5rem)); }
 }
 @media (prefers-reduced-motion: reduce) { #deck { transition: none; } }
