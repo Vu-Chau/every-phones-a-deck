@@ -1,13 +1,16 @@
 import fs from 'node:fs';
-import { ACTIONS } from './actions.js';
-import { ADB, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, VERSION } from './config.js';
+import { ACTIONS, STANDARD } from './actions.js';
+import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION } from './config.js';
+import { createLayout } from './layout.js';
 import { createPairing } from './pairing.js';
 import { openOnPhone, tapPhone, watchPhones } from './phone.js';
 import { createDeckServer } from './server.js';
+import { createSetupServer } from './setup-server.js';
 
 // A preview is only for looking at the page on this PC, next to a deck that is already running.
 const preview = process.argv.includes('--preview');
 const port = preview ? 8485 : PORT;
+const setupPort = port + 2; // the startup app opens this one
 
 if (LOG_FILE && fs.statSync(LOG_FILE, { throwIfNoEntry: false })?.size > 200_000) fs.rmSync(LOG_FILE);
 function log(text) {
@@ -22,15 +25,20 @@ process.on('uncaughtException', stop);
 
 let phone; // the connected phone, as Google's tool calls it
 const pairing = createPairing(PAIRED_FILE);
-const deck = createDeckServer({ port, version: VERSION, pairing, actions: ACTIONS, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), log });
+const layout = createLayout({ file: LAYOUT_FILE, ids: ACTIONS.map(({ id }) => id), standard: STANDARD, log });
+const shared = { version: VERSION, actions: ACTIONS, layout, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR };
+const deck = createDeckServer({ ...shared, port, pairing, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), log });
 deck.server.on('error', stop);
+const setup = createSetupServer({ ...shared, port: setupPort, setupDir: SETUP_DIR, phoneIsWatching: deck.phoneIsWatching, onChange: deck.layoutChanged });
+setup.on('error', (error) => log(`The app to change the buttons did not start: ${error.message}`));
+setup.listen(setupPort, '127.0.0.1');
 
 // 127.0.0.1 means: only this PC, and a phone connected through the phone tool. Nothing else on the
 // network can reach it.
 deck.server.listen(port, '127.0.0.1', () => {
   log(`The deck (${VERSION}) is running on http://localhost:${port}`);
   for (const { id, watch } of ACTIONS) watch?.((look) => deck.show(id, look));
-  if (preview) return log(`Open this once to look at the page: http://localhost:${port}/pair?code=${pairing.newCode()}`);
+  if (preview) return log(`Open this once to look at the page: http://localhost:${port}/pair?code=${pairing.newCode()}\nChange the buttons: http://localhost:${setupPort}`);
   return watchPhones({
     adb: ADB,
     log,

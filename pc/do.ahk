@@ -11,6 +11,9 @@ switch A_Args.Length ? A_Args[1] : "" {
     case "sound": SoundSetMute -1                      ; -1 = the other way round
     case "desktop": ComObject("Shell.Application").ToggleDesktop()
     case "screenshot": Run "ms-screenclip:"
+    case "all-windows": ComObject("Shell.Application").WindowSwitcher()
+    case "minimize": ExitApp MinimizeFront() ? 0 : 3
+    case "lock": DllCall("LockWorkStation")
     case "last-window": ExitApp GoToLastWindow() ? 0 : 3
     default: ExitApp 2
 }
@@ -27,4 +30,11 @@ GoToLastWindow() {
         return true
     }
     return false
+}
+
+MinimizeFront() {
+    if !WinExist("A") || WinGetClass() ~= "^(Progman|WorkerW|Shell_TrayWnd)$"
+        return false
+    WinMinimize
+    return true
 }

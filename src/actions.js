@@ -14,38 +14,49 @@ const soundLook = (now) => {
   if (now === undefined) return {};
   return now === 'muted' ? { state: 'off', label: 'Sound muted', icon: 'sound-off' } : { state: 'on', label: `Sound ${now}%` };
 };
-
-// The complete list of things the phone may trigger, in the order of the screen. The phone only
-// ever sends an id from here.
-// - `run` does the real work on the PC. Without it, a button only says what it `would` do.
-// - `watch` keeps the button in step with the PC by calling `show` with a new look.
-// - `quick` buttons count every tap, also while the last one is still running.
-// - `picture` is the program's own icon, if this PC has it. Otherwise the phone draws `icon`.
-export const ACTIONS = [
-  { id: 'mute', label: 'Microphones', icon: 'mic', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
-  { id: 'screen', label: 'PC screen', icon: 'screen', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
-  { id: 'dota', label: 'Dota 2', icon: 'game', picture: 'dota', run: () => goTo('dota', "Dota 2 isn't open") },
-  { id: 'remote', label: 'Remote Desktop', icon: 'remote', picture: 'remote', run: () => goTo('remote', "Remote Desktop isn't open") },
-  { id: 'edge', label: 'Edge', icon: 'globe', picture: 'edge', run: () => open('edge') },
-
-  { id: 'previous', label: 'Previous', icon: 'previous', quick: true, run: () => simple('previous') },
-  { id: 'play', label: 'Play or pause', icon: 'play', quick: true, run: () => simple('play') },
-  { id: 'next', label: 'Next', icon: 'next', quick: true, run: () => simple('next') },
-  { id: 'files', label: 'Files', icon: 'folder', picture: 'files', run: () => open('files') },
-  { id: 'last-window', label: 'Last window', icon: 'windows', run: () => simple('last-window', 'No other window') },
-
-  { id: 'quieter', label: 'Quieter', icon: 'quieter', quick: true, run: () => simple('quieter') },
-  { id: 'louder', label: 'Louder', icon: 'louder', quick: true, run: () => simple('louder') },
-  { id: 'sound', label: 'Sound', icon: 'sound', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
-  { id: 'desktop', label: 'Show desktop', icon: 'desktop', run: () => simple('desktop') },
-  { id: 'screenshot', label: 'Screenshot', icon: 'screenshot', run: () => simple('screenshot') },
-];
-
 // number: 1 for the first microphone in the settings, 2 for the second, 0 for any other
 const microphoneLook = (number) => ({ label: MICROPHONES[number - 1] ? `${MICROPHONES[number - 1].name} mic` : 'Other mic' });
 
-// Finished buttons that are not on the phone right now, so the phone can't trigger them.
-// To use one, move it into the list above.
-export const SPARE = [
-  { id: 'switch-mic', label: 'Switch microphone', icon: 'mic', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
+// The complete list of things the phone may trigger. Which of them are on the phone, and where, is
+// chosen in the app on the PC. The phone only ever sends an id, and only one that is on it works.
+// - `run` does the real work on the PC. Without it, a button only says what it `would` do.
+// - `watch` keeps the button in step with the PC by calling `show` with a new look.
+// - `quick` buttons count every tap, also while the last one is still running.
+// - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
+export const ACTIONS = [
+  { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
+  { id: 'switch-mic', label: 'Switch microphone', about: 'Changes to your other microphone', icon: 'mic', colour: 'ochre', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
+  { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
+  { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
+
+  { id: 'dota', label: 'Dota 2', about: "Goes to the game when it's open", icon: 'game', picture: 'dota', colour: 'paper', run: () => goTo('dota', "Dota 2 isn't open") },
+  { id: 'remote', label: 'Remote Desktop', about: "Goes to it when it's open", icon: 'remote', picture: 'remote', colour: 'paper', run: () => goTo('remote', "Remote Desktop isn't open") },
+  { id: 'edge', label: 'Edge', about: 'Goes to the browser, or starts it', icon: 'globe', picture: 'edge', colour: 'paper', run: () => open('edge') },
+  { id: 'chrome', label: 'Chrome', about: 'Goes to the browser, or starts it', icon: 'globe', picture: 'chrome', colour: 'paper', run: () => open('chrome') },
+  { id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder', picture: 'files', colour: 'paper', run: () => open('files') },
+
+  { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
+  { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
+  { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },
+
+  { id: 'quieter', label: 'Quieter', about: 'Turns the sound down a little', icon: 'quieter', colour: 'wine', quick: true, run: () => simple('quieter') },
+  { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, run: () => simple('louder') },
+  { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
+
+  { id: 'last-window', label: 'Last window', about: 'Goes back to the one before', icon: 'windows', colour: 'moss', run: () => simple('last-window', 'No other window') },
+  { id: 'all-windows', label: 'All windows', about: 'Shows everything that is open', icon: 'grid', colour: 'moss', run: () => simple('all-windows') },
+  { id: 'minimize', label: 'Minimize', about: 'Hides the window in front', icon: 'minimize', colour: 'moss', run: () => simple('minimize', 'No window in front') },
+  { id: 'desktop', label: 'Show desktop', about: 'Hides all windows, or shows them', icon: 'desktop', colour: 'moss', run: () => simple('desktop') },
+  { id: 'screenshot', label: 'Screenshot', about: 'You pick a part of the screen', icon: 'screenshot', colour: 'moss', run: () => simple('screenshot') },
 ];
+
+// How the phone looks until something else is chosen in the app.
+export const STANDARD = {
+  columns: 5,
+  rows: 3,
+  buttons: [
+    'mute', 'screen', 'dota', 'remote', 'edge',
+    'previous', 'play', 'next', 'files', 'last-window',
+    'quieter', 'louder', 'sound', 'desktop', 'screenshot',
+  ].map((id) => ({ id, on: true })),
+};

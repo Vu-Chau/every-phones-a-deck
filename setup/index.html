@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f171c">
+  <title>Phone deck buttons</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/setup.css">
+  <script type="module" src="/setup.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Your phone's buttons</h1>
+      <p id="status" role="status">Drag a button to move it. The phone changes right away.</p>
+    </header>
+
+    <div id="deck" role="group" aria-label="The buttons on the phone"></div>
+
+    <section id="chosen" aria-label="The chosen button">
+      <span class="picture" aria-hidden="true"></span>
+      <div class="words">
+        <h2></h2>
+        <p></p>
+      </div>
+      <label class="switch"><input type="checkbox" role="switch"><span>Show on the phone</span></label>
+      <button type="button" id="clear">Empty this spot</button>
+    </section>
+
+    <footer>
+      <label>Size <select id="size"></select></label>
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" id="standard">Standard layout</button>
+    </footer>
+  </main>
+
+  <aside aria-label="Functions">
+    <h2>Not on the phone</h2>
+    <p class="hint">Drag one onto a button, or choose a button first and then click a function.</p>
+    <ul id="unused"></ul>
+    <h2>On the phone</h2>
+    <ul id="used"></ul>
+  </aside>
+</body>
+</html>

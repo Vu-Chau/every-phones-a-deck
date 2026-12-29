@@ -1,18 +1,4 @@
-/* Equal buttons, edge to edge, so there is little to miss when tapping without looking.
-   Buttons that belong together share a colour. A light goes out when something is off. */
-:root {
-  --night: #0f171c;
-  --amber: #f0b53c;
-  --unlit: #33291a;
-  --steel: #3a5261;
-  --slate: #1d2a33;
-  --petrol: #24586a;
-  --wine: #74303f;
-  --moss: #38533f;
-  --paper: #f1e7d0;
-  --ink: #1f1a10;
-  font-family: "sans-serif-condensed", "Roboto Condensed", Bahnschrift, "Arial Narrow", sans-serif;
-}
+@import url("/tiles.css");
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -32,13 +18,12 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--columns, 5), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr));
   gap: 3px;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   transition: filter .3s;
 }
-@media (orientation: landscape) { #deck { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
 /* The deck lies sideways. Until the browser lets the page turn itself, which takes a tap, the page
    is drawn turned: the same way round as after the tap, so nothing moves when it happens. */
@@ -52,40 +37,8 @@ body {
     transform-origin: top left;
     transform: translateX(100dvw) rotate(90deg);
   }
-  #deck { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; }
+  #deck { padding: 0; }
 }
-
-.button {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: .5rem;
-  min-width: 0;
-  padding: .5rem;
-  border: 0;
-  background: var(--slate);
-  color: var(--paper);
-  font: inherit;
-  text-align: center;
-  touch-action: manipulation;
-  cursor: pointer;
-}
-.button .icon { display: grid; }
-.button svg, .button img { width: clamp(2.25rem, 13vmin, 4rem); height: clamp(2.25rem, 13vmin, 4rem); }
-.button svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.button .label { font-size: clamp(1rem, 4.9vmin, 1.5rem); font-weight: 700; line-height: 1.1; }
-.button:active { box-shadow: inset 0 0 0 .5rem currentColor; }
-.button:focus-visible { outline: .25rem solid currentColor; outline-offset: -.5rem; }
-
-.button[data-id="mute"] { background: var(--amber); color: var(--ink); }
-.button[data-id="mute"][data-state="off"] { background: var(--unlit); color: var(--paper); }
-.button[data-id="screen"] { background: var(--steel); }
-.button[data-id="screen"][data-state="off"] { background: var(--slate); }
-.button[data-id="dota"], .button[data-id="remote"], .button[data-id="edge"], .button[data-id="files"] { background: var(--paper); color: var(--ink); }
-.button[data-id="previous"], .button[data-id="play"], .button[data-id="next"] { background: var(--petrol); }
-.button[data-id="quieter"], .button[data-id="louder"], .button[data-id="sound"] { background: var(--wine); }
-.button[data-id="sound"][data-state="off"] { background: var(--slate); }
-.button[data-id="last-window"], .button[data-id="desktop"], .button[data-id="screenshot"] { background: var(--moss); }
 
 #notice { position: fixed; inset: 0; display: grid; align-content: center; gap: .75rem; padding: 2rem max(2rem, env(safe-area-inset-left)); background: rgb(15 23 28 / .88); }
 #notice h1 { font-size: 2.2rem; line-height: 1.05; }

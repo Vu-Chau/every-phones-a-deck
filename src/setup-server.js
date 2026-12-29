@@ -1,0 +1,38 @@
+import http from 'node:http';
+import path from 'node:path';
+import { SIZES } from './layout.js';
+import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
+
+const MAX_BODY = 4096;
+
+// The app on the PC that decides which button does what. It has a port of its own, which is never
+// passed on to the phone, so the phone can't open it or change anything.
+export function createSetupServer({ port, version = 'dev', actions, layout, setupDir, publicDir, picturesDir = '', phoneIsWatching = () => false, onChange = () => {} }) {
+  const files = new Map([
+    ['/', path.join(setupDir, 'index.html')],
+    ...['setup.js', 'setup.css'].map((name) => [`/${name}`, path.join(setupDir, name)]),
+    ...['tile.js', 'tiles.css', 'icons.js', 'icon.svg'].map((name) => [`/${name}`, path.join(publicDir, name)]),
+    ...pictureFiles(actions, picturesDir),
+  ]);
+  const functions = actions.map(({ id, label, about, icon, picture, colour }) => ({ id, label, about, icon, picture, colour }));
+
+  return http.createServer(async (req, res) => {
+    const url = letIn(req, res, port);
+    if (!url) return undefined;
+    const route = `${req.method} ${url.pathname}`;
+    if (req.method === 'GET' && files.has(url.pathname)) return sendFile(res, files.get(url.pathname));
+    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, functions, layout: layout.get(), standard: layout.standard });
+    if (route === 'POST /api/layout') {
+      let next;
+      try {
+        next = JSON.parse(await readBody(req, MAX_BODY));
+      } catch {
+        return send(res, 400, { message: 'Unreadable request' });
+      }
+      if (!layout.set(next)) return send(res, 400, { message: 'This layout is not possible' });
+      onChange();
+      return send(res, 200, { onPhone: phoneIsWatching() });
+    }
+    return send(res, 404, { message: 'Not found' });
+  });
+}

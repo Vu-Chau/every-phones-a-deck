@@ -11,7 +11,9 @@ const DATA = process.env.DECK_DATA || ROOT; // what belongs to this PC only and 
 export const ADB = process.env.DECK_ADB || 'E:\\Tools\\platform-tools-37.0.3\\adb.exe';
 export const AHK = 'C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey64.exe';
 export const PUBLIC_DIR = path.join(ROOT, 'public');
+export const SETUP_DIR = path.join(ROOT, 'setup');
 export const PAIRED_FILE = path.join(DATA, 'secrets', 'paired.json');
+export const LAYOUT_FILE = path.join(DATA, 'layout.json'); // which button does what
 export const PICTURES_DIR = path.join(DATA, 'pictures'); // icons taken from installed programs
 export const LOG_FILE = process.env.DECK_DATA && path.join(DATA, 'deck.log');
 

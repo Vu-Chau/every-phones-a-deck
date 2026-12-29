@@ -1,15 +1,23 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { ACTIONS } from '../src/actions.js';
+import { ACTIONS, STANDARD } from '../src/actions.js';
+import { checkLayout, shown } from '../src/layout.js';
 
 const icons = fs.readFileSync(new URL('../public/icons.js', import.meta.url), 'utf8');
+const tiles = fs.readFileSync(new URL('../public/tiles.css', import.meta.url), 'utf8');
 
-test('fifteen different buttons fill the screen, and each has an icon that exists', () => {
-  assert.equal(ACTIONS.length, 15);
-  assert.equal(new Set(ACTIONS.map(({ id }) => id)).size, 15);
-  for (const { id, icon, run } of ACTIONS) {
+test('every function is complete, with an icon and a colour that exist', () => {
+  assert.equal(new Set(ACTIONS.map(({ id }) => id)).size, ACTIONS.length);
+  for (const { id, label, about, icon, colour, run } of ACTIONS) {
+    assert.ok(label && about, id);
     assert.match(icons, new RegExp(`^  '?${icon}'?: `, 'm'), `the icon of ${id}`);
+    assert.ok(tiles.includes(`[data-colour="${colour}"] {`), `the colour of ${id}`);
     assert.equal(typeof run, 'function', id);
   }
+});
+
+test('the standard layout fills fifteen buttons', () => {
+  const layout = checkLayout(STANDARD, ACTIONS.map(({ id }) => id));
+  assert.equal(shown(layout).filter(Boolean).length, 15);
 });

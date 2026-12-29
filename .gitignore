@@ -5,3 +5,4 @@ node_modules/
 secrets/
 settings.local.json
 pictures/
+layout.json

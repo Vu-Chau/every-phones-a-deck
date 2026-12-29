@@ -4,7 +4,7 @@
 ;   current.txt   the version that should run; tools/release.js writes it
 ;   good.txt      the last version that really started
 ;   releases\     one folder for each version
-;   data\         settings, paired phones, program icons and the log
+;   data\         the layout, settings, paired phones, program icons and the log
 ; It starts the deck, starts it again when it stops, changes to a new release by itself, and goes
 ; back to the last good version when a new one doesn't start.
 Persistent
@@ -26,6 +26,9 @@ A_TrayMenu.Delete
 A_TrayMenu.Add "Phone deck", (*) => 0
 A_TrayMenu.Disable "Phone deck"
 A_TrayMenu.Add
+A_TrayMenu.Add "Change the buttons", (*) => ChangeButtons()
+A_TrayMenu.Default := "Change the buttons"
+A_TrayMenu.ClickCount := 1                ; one click on the icon opens it
 A_TrayMenu.Add "Restart the deck", (*) => Restart()
 A_TrayMenu.Add "Pause the deck", (*) => TogglePause()
 A_TrayMenu.Add "Open the log", (*) => Run('notepad.exe "' A_ScriptDir '\data\deck.log"')
@@ -103,6 +106,11 @@ WaitForRelease() {
         return
     SetTimer WaitForRelease, 0
     Restart()
+}
+
+; The app to choose what each button does: a page of the deck, in a window of its own.
+ChangeButtons() {
+    Run "msedge.exe --app=http://localhost:" (port + 2) "/"
 }
 
 Restart() {

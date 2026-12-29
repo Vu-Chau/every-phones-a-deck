@@ -1,0 +1,50 @@
+/* The buttons, as the phone and the app on the PC both show them. Equal in size and edge to edge, so
+   there is little to miss when tapping without looking. Buttons that belong together share a colour,
+   and a light goes out when something is off. */
+:root {
+  --night: #0f171c;
+  --amber: #f0b53c;
+  --unlit: #33291a;
+  --ochre: #855513;
+  --steel: #3a5261;
+  --slate: #1d2a33;
+  --petrol: #24586a;
+  --wine: #74303f;
+  --moss: #38533f;
+  --paper: #f1e7d0;
+  --ink: #1f1a10;
+  font-family: "sans-serif-condensed", "Roboto Condensed", Bahnschrift, "Arial Narrow", sans-serif;
+}
+
+.button {
+  container-type: size; /* icon and label follow the size of the button */
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .5rem;
+  min-width: 0;
+  padding: .5rem;
+  border: 0;
+  background: var(--slate);
+  color: var(--paper);
+  font: inherit;
+  text-align: center;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.button .icon { display: grid; }
+.button svg, .button img { width: min(40cqh, 34cqw); height: min(40cqh, 34cqw); }
+svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.button .label { font-size: clamp(.8rem, min(15cqh, 11.5cqw), 2rem); font-weight: 700; line-height: 1.1; }
+.button:active { box-shadow: inset 0 0 0 .5rem currentColor; }
+.button:focus-visible { outline: .25rem solid currentColor; outline-offset: -.5rem; }
+
+[data-colour="amber"] { background: var(--amber); color: var(--ink); }
+[data-colour="amber"][data-state="off"] { background: var(--unlit); color: var(--paper); }
+[data-colour="ochre"] { background: var(--ochre); color: var(--paper); }
+[data-colour="steel"] { background: var(--steel); color: var(--paper); }
+[data-colour="paper"] { background: var(--paper); color: var(--ink); }
+[data-colour="petrol"] { background: var(--petrol); color: var(--paper); }
+[data-colour="wine"] { background: var(--wine); color: var(--paper); }
+[data-colour="moss"] { background: var(--moss); color: var(--paper); }
+[data-colour="steel"][data-state="off"], [data-colour="wine"][data-state="off"] { background: var(--slate); }

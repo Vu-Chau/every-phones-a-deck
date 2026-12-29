@@ -1,7 +1,6 @@
-const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
+const { makeTile } = await import(`/tile.js${new URL(import.meta.url).search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
-const ANSWER_MS = 2500;
 const RETRY_MS = 3000;
 const DARK_AFTER_MS = 5 * 60 * 1000; // without a touch
 const SECOND_TAP_MS = 400;
@@ -33,41 +32,6 @@ async function keepAwake() {
   try {
     await navigator.wakeLock?.request('screen');
   } catch { /* battery saver can refuse this; the deck still works */ }
-}
-
-// The program's own icon, or our drawing when this PC doesn't have it.
-function picture({ picture: name, icon }) {
-  const image = Object.assign(new Image(), { src: `/pictures/${name}.png`, alt: '' });
-  image.onerror = () => image.replaceWith(drawIcon(icon));
-  return image;
-}
-
-function makeButton(id) {
-  const element = document.createElement('button');
-  element.className = 'button';
-  element.dataset.id = id;
-  const icon = Object.assign(document.createElement('span'), { className: 'icon' });
-  const label = Object.assign(document.createElement('span'), { className: 'label' });
-  label.setAttribute('aria-live', 'polite');
-  element.append(icon, label);
-
-  let usual = '';
-  let answering;
-  return {
-    element,
-    look(now) {
-      element.dataset.state = now.state || '';
-      icon.replaceChildren(now.picture ? picture(now) : drawIcon(now.icon));
-      usual = now.label;
-      if (!answering) label.textContent = usual;
-    },
-    answer(message) {
-      if (!message) return;
-      label.textContent = message;
-      clearTimeout(answering);
-      answering = setTimeout(() => { answering = undefined; label.textContent = usual; }, ANSWER_MS);
-    },
-  };
 }
 
 // A layer over the buttons, for two things:
@@ -173,19 +137,22 @@ export function start({ version, update }) {
       showUnpaired();
       return false;
     }
-    const { buttons: list, version: newest } = await response.json();
+    const { buttons: list, columns, rows, version: newest } = await response.json();
     if (newest !== version && !version.startsWith(`${newest}-`)) {
       update(newest);
       return false;
     }
     buttons.clear();
-    for (const now of list) {
-      const button = makeButton(now.id);
+    deck.style.setProperty('--columns', columns);
+    deck.style.setProperty('--rows', rows);
+    deck.replaceChildren(...list.map((now) => {
+      if (!now) return document.createElement('span'); // an empty spot
+      const button = makeTile();
       button.element.addEventListener('click', () => press(now.id));
       button.look(now);
       buttons.set(now.id, button);
-    }
-    deck.replaceChildren(...[...buttons.values()].map(({ element }) => element));
+      return button.element;
+    }));
     return true;
   }
 
@@ -203,6 +170,7 @@ export function start({ version, update }) {
       const now = JSON.parse(event.data);
       buttons.get(now.id)?.look(now);
     });
+    events.addEventListener('layout', () => draw().catch(() => {})); // changed in the app on the PC
     events.addEventListener('reload', () => update(`dev-${Date.now()}`)); // only while working on the page
     events.onerror = () => {
       lost = true;

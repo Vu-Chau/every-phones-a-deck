@@ -1,21 +1,34 @@
-# Makes the startup app start with Windows, and starts it now.
-# With -Remove it no longer starts with Windows. Settings > Apps > Startup can also switch it off.
+# Makes the deck start with Windows, puts the app to change the buttons in the Start menu, and
+# starts the deck when it isn't running. With -Remove, both are taken away again.
+# Settings > Apps > Startup can also switch the first one off.
 param([switch]$Remove)
 $ErrorActionPreference = 'Stop'
 $folder = 'E:\Tools\phone-deck'
-$link = Join-Path ([Environment]::GetFolderPath('Startup')) 'Phone deck.lnk'
+$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Phone deck.lnk'
+$app = Join-Path ([Environment]::GetFolderPath('Programs')) 'Phone deck buttons.lnk'
 if ($Remove) {
-  if (Test-Path $link) { Remove-Item $link }
-  "The phone deck no longer starts with Windows."
+  foreach ($link in $startup, $app) { if (Test-Path $link) { Remove-Item $link } }
+  "The phone deck no longer starts with Windows, and its app is out of the Start menu."
   return
 }
 if (-not (Test-Path "$folder\current.txt")) { throw 'Make a release first: node tools/release.js' }
-$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
-$shortcut.TargetPath = 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe'
-$shortcut.Arguments = "`"$folder\phone-deck.ahk`""
-$shortcut.WorkingDirectory = $folder
-$shortcut.IconLocation = "$folder\deck.ico"
-$shortcut.Description = 'Phone deck'
-$shortcut.Save()
-Start-Process explorer.exe "`"$link`""   # opened by Windows itself, so it doesn't end with this window
-"The phone deck starts with Windows now, and is starting."
+
+function Save-Shortcut([string]$Link, [string]$Program, [string]$Arguments, [string]$Description) {
+  $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($Link)
+  $shortcut.TargetPath = $Program
+  $shortcut.Arguments = $Arguments
+  $shortcut.WorkingDirectory = $folder
+  $shortcut.IconLocation = "$folder\deck.ico"
+  $shortcut.Description = $Description
+  $shortcut.Save()
+}
+Save-Shortcut $startup 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' "`"$folder\phone-deck.ahk`"" 'Phone deck'
+Save-Shortcut $app "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" '--app=http://localhost:8486/' 'Choose what the buttons on the phone do'
+"The phone deck starts with Windows, and 'Phone deck buttons' is in the Start menu."
+
+try { $running = (Invoke-WebRequest 'http://localhost:8484/version' -UseBasicParsing -TimeoutSec 2).Content } catch { $running = '' }
+if ($running) { "It is already running ($running)." }
+else {
+  Start-Process explorer.exe "`"$startup`""   # opened by Windows itself, so it doesn't end with this window
+  'It is starting now.'
+}
