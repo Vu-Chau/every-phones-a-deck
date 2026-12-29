@@ -17,8 +17,9 @@ const showWaiting = () => showNotice('Waiting for the PC', 'The deck comes back 
 const showUnpaired = () => showNotice('Not paired yet', 'Connect the phone to the PC with the cable. The PC then pairs it by itself.');
 
 // A browser only allows full screen after a tap, and turning the page only in full screen.
-// So any tap does both when needed. Opened from the home screen, neither is.
-const canFill = () => matchMedia('(pointer: coarse)').matches && !document.fullscreenElement
+// So any tap does both when needed. Our own app is full screen already, so there it isn't.
+const inOurApp = navigator.userAgent.includes('PhoneDeckApp');
+const canFill = () => !inOurApp && matchMedia('(pointer: coarse)').matches && !document.fullscreenElement
   && !matchMedia('(display-mode: fullscreen)').matches;
 async function fillScreen() {
   if (!canFill()) return;

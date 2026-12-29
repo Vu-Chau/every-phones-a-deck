@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pickPhone } from '../src/phone.js';
+import { openCommand, pickPhone } from '../src/phone.js';
 
 const CABLE = 'ABC123\tdevice\n';
 const WIFI = 'adb-ABC123-x._adb-tls-connect._tcp\tdevice\n';
@@ -20,4 +20,9 @@ test('it keeps the current connection and falls back to the other one', () => {
   assert.equal(pickPhone(WIFI, 'ABC123'), wifi);
   assert.equal(pickPhone(CABLE, wifi), 'ABC123');
   assert.equal(pickPhone('', wifi), undefined);
+});
+
+test('the PC opens our own app, and Chrome only without it', () => {
+  const command = openCommand(8484, 'abc123');
+  assert.match(command, /^if pm path local\.phonedeck .*; then am start -n local\.phonedeck\/\.MainActivity --es code abc123; else am start .*localhost:8484\/pair\?code=abc123.*; fi$/);
 });

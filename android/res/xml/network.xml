@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page comes from the PC through Google's phone tool, which the phone sees as itself. -->
+<network-security-config>
+  <domain-config cleartextTrafficPermitted="true">
+    <domain>localhost</domain>
+  </domain-config>
+</network-security-config>

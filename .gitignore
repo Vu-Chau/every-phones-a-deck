@@ -6,3 +6,4 @@ secrets/
 settings.local.json
 pictures/
 layout.json
+build/

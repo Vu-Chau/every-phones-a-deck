@@ -88,7 +88,7 @@ export const tapPhone = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', TA
 const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
 
 // Lets the phone reach this PC's page through that connection. If the page is already open there,
-// it comes back by itself and stays full screen. Otherwise this opens it in the phone's browser.
+// it comes back by itself. Otherwise this opens it: in our own app, or in Chrome without the app.
 export async function openOnPhone({ adb, serial, port, newCode, pageIsOpen }) {
   const onPhone = (...args) => run(adb, ['-s', serial, ...args], { windowsHide: true, timeout: 15000 });
   await onPhone('reverse', `tcp:${port}`, `tcp:${port}`);
@@ -97,7 +97,14 @@ export async function openOnPhone({ adb, serial, port, newCode, pageIsOpen }) {
     if (pageIsOpen()) return;
     await new Promise((resolve) => { setTimeout(resolve, 250); });
   }
-  const address = `http://localhost:${port}/pair?code=${newCode()}`;
-  // The last part makes the browser use one tab again instead of opening a new one each time.
-  await onPhone('shell', `am start -a android.intent.action.VIEW -d '${address}' --es com.android.browser.application_id phone-deck`);
+  await onPhone('shell', openCommand(port, newCode()));
 }
+
+const APP = 'local.phonedeck';
+export const openCommand = (port, code) => [
+  `if pm path ${APP} >/dev/null 2>&1`,
+  `then am start -n ${APP}/.MainActivity --es code ${code}`,
+  // The last part makes the browser use one tab again instead of opening a new one each time.
+  `else am start -a android.intent.action.VIEW -d 'http://localhost:${port}/pair?code=${code}' --es com.android.browser.application_id phone-deck`,
+  'fi',
+].join('; ');
