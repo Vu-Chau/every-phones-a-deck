@@ -1,7 +1,7 @@
 import { execFile, spawn } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { AHK, MICROPHONES, ROOT } from './config.js';
+import { AHK, localSettings, MICROPHONES, ROOT } from './config.js';
 
 const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
@@ -75,11 +75,47 @@ const NOT_THERE = 3; // exit code of the scripts when what they need isn't there
 export async function switchMicrophone() {
   try {
     const number = await actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match));
-    return `Now using: ${MICROPHONES[number - 1]?.name.toLowerCase()}`;
+    const using = `Now using: ${MICROPHONES[number - 1]?.name.toLowerCase()}`;
+    return localSettings().moveClaudeCall ? await moveClaudeCall(Number(number), using) : using;
   } catch (error) {
     if (error.code === NOT_THERE) return "The other one isn't connected";
     throw error;
   }
+}
+
+const CALL_MESSAGES = {
+  idle: '',
+  moved: 'Your call moved too',
+  stayed: 'Your call kept the old mic',
+  shared: 'Another program uses the old mic',
+  ended: 'Your call lost its mic',
+};
+
+// A Claude call keeps the microphone it started with, so this tries to move a running one.
+async function moveClaudeCall(number, using) {
+  const matches = MICROPHONES.map(({ match }) => match);
+  const target = matches.splice(number - 1, 1);
+  try {
+    const { stdout } = await act('move-claude.ahk', ...target, ...matches);
+    const result = stdout.replace(/\uFEFF/g, '').trim();
+    console.log(`Claude call: ${result}`);
+    if (result !== 'idle') setTimeout(() => logWhoRecords().catch(() => {}), 8000).unref();
+    if (!(result in CALL_MESSAGES)) throw new Error(`the old microphone is ${result}`);
+    return CALL_MESSAGES[result] || using;
+  } finally {
+    await showMicrophoneAgain();
+  }
+}
+
+// Brings back a microphone that was left hidden. Also runs each time the deck starts.
+export async function showMicrophoneAgain() {
+  await act('show-microphone.ahk').catch(() => console.error('A microphone is still hidden. Turn it on in the Windows sound settings.'));
+}
+
+async function logWhoRecords() {
+  const { stdout } = await act('who-records.ahk', ...MICROPHONES.map(({ match }) => match));
+  const lines = stdout.replace(/\uFEFF/g, '').split('\n').map((line) => line.trim().split(' ')).filter(([, program]) => program);
+  console.log(`Recording 8 s later: ${lines.map(([n, program]) => `${program} from ${MICROPHONES[n - 1].name}`).join(', ') || 'nobody'}`);
 }
 
 export async function goToDota() {

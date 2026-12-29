@@ -12,18 +12,7 @@ if (A_Args.Length = 1 && A_Args[1] = "same") {
     ExitApp 0
 }
 wanted := Mod(DefaultMicrophoneNumber(A_Args), A_Args.Length) + 1
-for device in ActiveMicrophones() {
-    if !InStr(DeviceName(device), A_Args[wanted])
-        continue
-    id := DeviceId(device)
-    loop 3
-        SetDefault(id, A_Index - 1)
-    ExitApp 0
-}
-ExitApp 3
-
-; Microsoft doesn't document this part. Common sound-switching tools use the same call.
-SetDefault(id, role) {
-    policy := ComObject("{870AF99C-171D-4F9E-AF0D-E63DF40C2BC9}", "{F8679F50-850A-41CF-9C72-430F290290C8}")
-    ComCall(13, policy, "WStr", id, "Int", role)
-}
+if !(device := FindMicrophone(A_Args[wanted]))
+    ExitApp 3
+loop 3
+    SetDefault(DeviceId(device), A_Index - 1)
