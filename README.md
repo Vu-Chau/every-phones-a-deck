@@ -2,7 +2,7 @@
 
 An old Android phone becomes a control panel for the PC: a screen full of our own buttons, like a stream controller but without fixed keys.
 
-**Now:** the page and pairing work on the PC, and the buttons are in test mode: they only say what they would do. Not tried on the phone yet.
+**Now:** the page opens on the phone (Android 11) through the cable and pairs by itself. The buttons are in test mode: they only say what they would do.
 
 ## Start it
 
