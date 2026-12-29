@@ -26,7 +26,8 @@ Save-Shortcut $startup 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' "`"$fol
 Save-Shortcut $app "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" '--app=http://localhost:8486/' 'Choose what the buttons on the phone do'
 "The phone deck starts with Windows, and 'Phone deck buttons' is in the Start menu."
 
-try { $running = (Invoke-WebRequest 'http://localhost:8484/version' -UseBasicParsing -TimeoutSec 2).Content } catch { $running = '' }
+# 127.0.0.1 and not localhost: Windows first tries another address for that name, which takes too long.
+try { $running = (Invoke-WebRequest 'http://127.0.0.1:8484/version' -UseBasicParsing -TimeoutSec 2).Content } catch { $running = '' }
 if ($running) { "It is already running ($running)." }
 else {
   Start-Process explorer.exe "`"$startup`""   # opened by Windows itself, so it doesn't end with this window

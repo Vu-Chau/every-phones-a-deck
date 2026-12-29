@@ -133,7 +133,7 @@ Answer() {
     try {
         request := ComObject("WinHttp.WinHttpRequest.5.1")
         request.SetTimeouts(500, 500, 500, 500)
-        request.Open("GET", "http://localhost:" port "/version")
+        request.Open("GET", "http://127.0.0.1:" port "/version")   ; localhost is slower here
         request.Send()
         return request.Status = 200 ? request.ResponseText : ""
     }
