@@ -19,6 +19,7 @@ deck.server.listen(PORT, '127.0.0.1', () => {
   if (process.argv.includes('--preview')) {
     console.log(`Preview on this PC (works once): http://localhost:${PORT}/pair?code=${pairing.newCode()}`);
   }
+  for (const { id, watch } of ACTIONS) watch?.((look) => deck.show(id, look));
   watchPhones({
     adb: ADB,
     log: console.log,

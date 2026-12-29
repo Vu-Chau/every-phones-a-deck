@@ -3,6 +3,7 @@
 :root {
   --amber: #f0b53c;
   --ochre: #855513;
+  --unlit: #33291a;
   --petrol: #24586a;
   --wine: #74303f;
   --slate: #1d2a33;
@@ -59,6 +60,8 @@ body {
 
 .button[data-id="mute"] { grid-area: mute; background: var(--amber); color: var(--ink); padding-top: max(1rem, env(safe-area-inset-top)); }
 .button[data-id="mute"] .label { font-size: clamp(2.4rem, 14.5vmin, 5rem); letter-spacing: -.02em; }
+/* The amber light goes out when the microphones are muted. */
+.button[data-id="mute"][data-state="muted"], .button[data-id="mute"][data-state="none"] { background: var(--unlit); color: var(--paper); }
 .button[data-id="switch-mic"] { grid-area: switch; background: var(--ochre); }
 .button[data-id="claude"] { grid-area: claude; background: var(--petrol); }
 .button[data-id="dota"] { grid-area: dota; background: var(--wine); }

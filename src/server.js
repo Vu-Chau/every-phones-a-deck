@@ -27,6 +27,8 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
   const byId = new Map(actions.map((action) => [action.id, action]));
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const listeners = new Set();
+  const looks = new Map(); // id -> how the button looks right now, when that can change
+  const lookOf = ({ id, label, hint }) => ({ id, label, hint, ...looks.get(id) });
 
   const send = (res, status, data) => {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -72,7 +74,8 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
     if (route === 'GET /pair') {
       const valid = pairing.useCode(url.searchParams.get('code') || '');
       if (valid && !paired) {
-        res.setHeader('Set-Cookie', `deck=${pairing.newToken()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`);
+        // Lax, not Strict: Chrome holds a Strict cookie back when the PC opens the page through the cable.
+        res.setHeader('Set-Cookie', `deck=${pairing.newToken()}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000`);
         log('A device was paired');
       }
       res.writeHead(303, { Location: '/' });
@@ -91,7 +94,7 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
     if (route === 'GET /api/deck') {
       return send(res, 200, {
         test: actions.some((action) => !action.run),
-        buttons: actions.map(({ id, label, hint }) => ({ id, label, hint })),
+        buttons: actions.map(lookOf),
       });
     }
     if (route === 'GET /api/events') {
@@ -109,12 +112,19 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
     return send(res, 404, { message: 'Not found' });
   });
 
-  const tell = (event) => {
-    for (const res of listeners) res.write(`event: ${event}\ndata: {}\n\n`);
+  const tell = (event, data = {}) => {
+    for (const res of listeners) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   };
   const heartbeat = setInterval(() => tell('alive'), 5000);
   heartbeat.unref();
   server.on('close', () => clearInterval(heartbeat));
 
-  return { server, reloadPages: () => tell('reload') };
+  return {
+    server,
+    reloadPages: () => tell('reload'),
+    show(id, look) {
+      looks.set(id, look);
+      tell('look', lookOf(byId.get(id)));
+    },
+  };
 }

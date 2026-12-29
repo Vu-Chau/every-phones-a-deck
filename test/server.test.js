@@ -18,7 +18,7 @@ const actions = [
   { id: 'broken', label: 'Broken', hint: '', run: async () => { throw new Error('secret detail'); } },
   { id: 'later', label: 'Later', hint: '', would: 'Would do it' },
 ];
-const { server } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, log() {} });
+const { server, show } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, log() {} });
 
 function ask(method, url, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
@@ -87,4 +87,14 @@ test('pairing survives a restart, and the token itself is not stored', async () 
   const token = (await pair()).split('=')[1];
   assert.ok(createPairing(pairedFile).isPaired(token));
   assert.ok(!fs.readFileSync(pairedFile, 'utf8').includes(token));
+});
+
+test('a button shows how things are on the PC', async () => {
+  const Cookie = await pair();
+  const real = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons[0];
+  assert.deepEqual(await real(), { id: 'real', label: 'Real', hint: '' });
+  show('real', { state: 'muted', label: 'Muted', hint: 'Tap' });
+  assert.deepEqual(await real(), { id: 'real', state: 'muted', label: 'Muted', hint: 'Tap' });
+  show('real', {});
+  assert.deepEqual(await real(), { id: 'real', label: 'Real', hint: '' });
 });
