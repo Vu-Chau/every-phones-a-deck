@@ -1,12 +1,17 @@
 #Requires AutoHotkey v2.0
 #NoTrayIcon
 #SingleInstance Off
+#Include audio.ahk
 ; Only looks: writes "mics on", "mics muted" or "mics none" each time the microphones change,
+; "default 1" when the first of the given microphones is the Windows default (0 = none of them),
 ; and "screen on" or "screen off" each time Windows turns the screen on or off.
 ; Stops by itself when the deck (its process id is the first argument) is gone.
 Persistent
 deckPid := A_Args.Length ? Integer(A_Args[1]) : 0
-last := ""
+names := A_Args.Clone()          ; the rest are parts of microphone names
+if names.Length
+    names.RemoveAt(1)
+last := "", lastDefault := -1
 Look()
 SetTimer(Look, 400)
 
@@ -35,36 +40,26 @@ Report(line) {
 }
 
 Look() {
-    global last
+    global last, lastDefault
     if !ProcessExist(deckPid)
         ExitApp
-    try
+    try {
         state := MicrophoneState()
-    catch
+        number := names.Length ? DefaultMicrophoneNumber(names) : 0
+    } catch
         return   ; a device was just plugged in or out, look again next time
-    if (state = last)
-        return
-    last := state
-    Report("mics " state)
+    if (state != last)
+        Report("mics " (last := state))
+    if (number != lastDefault)
+        Report("default " (lastDefault := number))
 }
 
 MicrophoneState() {
-    devices := ComObject("{BCDE0395-E52F-467C-8E3D-C4579291692E}", "{A95664D2-9614-4F35-A746-DE8DB63617E6}")
-    ComCall(3, devices, "Int", 1, "UInt", 1, "Ptr*", &p := 0)       ; 1 = recording, 1 = active
-    found := ComValue(13, p)
-    ComCall(3, found, "UInt*", &count := 0)
-    if !count
+    mics := ActiveMicrophones()
+    if !mics.Length
         return "none"
-    iid := Buffer(16)
-    DllCall("ole32\CLSIDFromString", "Str", "{5CDF2C82-841E-4546-9722-0CF74078229A}", "Ptr", iid)
-    loop count {
-        ComCall(4, found, "UInt", A_Index - 1, "Ptr*", &d := 0)
-        device := ComValue(13, d)
-        ComCall(3, device, "Ptr", iid, "UInt", 23, "Ptr", 0, "Ptr*", &v := 0)
-        volume := ComValue(13, v)
-        ComCall(15, volume, "Int*", &isMuted := 0)
-        if !isMuted
+    for mic in mics
+        if !IsMuted(mic)
             return "on"
-    }
     return "muted"
 }
