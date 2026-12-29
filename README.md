@@ -20,7 +20,7 @@ To stop it, close the window. The phone tool keeps running until `E:\Tools\platf
 - `pc/` holds the small AutoHotkey scripts that act on the PC. Muting, the screen and Dota 2 press F16, F15 and F14, so the user's own shortcut script (`switch_apps.ahk`) does the work and must be running. `watch-pc.ahk` only looks at the microphones and the screen, and stops when the deck stops.
 - `settings.local.json` says which microphones to switch between. It stays out of git. `match` is a part of the name in the Windows sound settings: `{ "microphones": [{ "name": "Headset", "match": "..." }, { "name": "Desk", "match": "..." }] }`
 - `src/server.js` serves the page. It listens only on this PC, so the phone reaches it through the cable and nothing on the network can.
-- `src/phone.js` notices the phone on the cable and opens the page on it with a pairing code that works once.
+- `src/phone.js` notices the phone, on the cable or through Android's Wireless debugging, and opens the page on it with a pairing code that works once. If the page is already open, it leaves it alone.
 - `public/` is what the phone shows. Saving a change there reloads the phone.
 - `secrets/` holds who is paired and stays out of git. Delete it to unpair everything.
 

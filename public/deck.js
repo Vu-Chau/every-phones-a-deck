@@ -81,11 +81,14 @@ function heard() {
   silence = setTimeout(waiting, SILENCE_MS);
 }
 function waiting() {
-  showNotice('Waiting for the PC', 'The deck comes back by itself when the PC is on and the cable is in.');
+  showNotice('Waiting for the PC', 'The deck comes back by itself when the PC is on and the deck is running there.');
 }
 
+let events;
+let again;
 function listen() {
-  const events = new EventSource('/api/events');
+  events?.close();
+  events = new EventSource('/api/events');
   let lost = false;
   events.onopen = () => {
     heard();
@@ -101,14 +104,14 @@ function listen() {
   events.onerror = () => {
     lost = true;
     waiting();
-    if (events.readyState === EventSource.CLOSED) setTimeout(load, 3000);
+    if (events.readyState === EventSource.CLOSED) loadSoon();
   };
 }
 
 async function draw() {
   const response = await fetch('/api/deck');
   if (response.status === 401) {
-    showNotice('Not paired yet', 'Unplug the phone and plug it in again. The PC pairs it over the cable.');
+    showNotice('Not paired yet', 'Connect the phone to the PC with the cable. The PC then pairs it by itself.');
     return false;
   }
   const { buttons: list, test } = await response.json();
@@ -124,10 +127,24 @@ async function load() {
     if (await draw()) listen();
   } catch {
     waiting();
-    setTimeout(load, 3000);
+    loadSoon();
   }
 }
+function loadSoon() {
+  clearTimeout(again);
+  again = setTimeout(load, 3000);
+}
 
-document.addEventListener('visibilitychange', keepAwake);
+// While the page is out of sight it lets go of the PC, so the PC knows when to open it again.
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(silence);
+  clearTimeout(again);
+  if (document.visibilityState === 'visible') {
+    keepAwake();
+    load();
+  } else {
+    events?.close();
+  }
+});
 keepAwake();
 load();

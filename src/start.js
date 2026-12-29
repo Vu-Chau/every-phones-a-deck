@@ -23,7 +23,7 @@ deck.server.listen(PORT, '127.0.0.1', () => {
   watchPhones({
     adb: ADB,
     log: console.log,
-    onReady: (serial) => openOnPhone({ adb: ADB, serial, port: PORT, code: pairing.newCode() }),
+    onReady: (serial) => openOnPhone({ adb: ADB, serial, port: PORT, newCode: pairing.newCode, pageIsOpen: deck.phoneIsWatching }),
   });
 });
 

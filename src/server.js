@@ -105,6 +105,7 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
     if (route === 'GET /api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       res.write(': connected\n\n');
+      res.onPhone = /Android/.test(req.headers['user-agent']);
       listeners.add(res);
       req.on('close', () => listeners.delete(res));
       return undefined;
@@ -127,6 +128,7 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
   return {
     server,
     reloadPages: () => tell('reload'),
+    phoneIsWatching: () => [...listeners].some((res) => res.onPhone),
     show(id, look) {
       looks.set(id, look);
       tell('look', lookOf(byId.get(id)));

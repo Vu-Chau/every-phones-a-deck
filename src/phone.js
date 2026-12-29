@@ -6,9 +6,19 @@ const run = promisify(execFile);
 const ADB_PORT = 5037;
 const RETRY_MS = 5000;
 
-// Follows which phones are on the cable. Google's tool reports changes itself, so nothing is polled.
+// The phone tool lists the same phone twice when it's on the cable and on Wi-Fi.
+// Stay with the current connection while it lasts, otherwise take another one that is ready.
+export function pickPhone(list, current) {
+  const ready = list.split('\n').map((line) => line.split('\t'))
+    .filter(([serial, state]) => state === 'device' && !serial.startsWith('emulator-'))
+    .map(([serial]) => serial);
+  return ready.includes(current) ? current : ready[0];
+}
+
+// Follows whether the phone is there, on the cable or on Wi-Fi. Google's tool reports changes
+// itself, so nothing is polled. Only phones that have allowed this PC ever count as ready.
 export function watchPhones({ adb, onReady, log }) {
-  let ready = new Set();
+  let current;
   let lastNote = '';
   const note = (text) => {
     if (text !== lastNote) log(text);
@@ -16,20 +26,16 @@ export function watchPhones({ adb, onReady, log }) {
   };
 
   function update(list) {
-    const now = new Set();
-    for (const line of list.split('\n').filter(Boolean)) {
-      const [serial, state] = line.split('\t');
-      if (serial.includes(':') || serial.startsWith('emulator-')) continue; // cable only
-      if (state === 'unauthorized') note('The phone is asking whether to allow this PC');
-      if (state !== 'device') continue;
-      now.add(serial);
-      if (!ready.has(serial)) {
-        note('The phone is connected');
-        onReady(serial).catch((error) => log(`Could not open the page on the phone: ${error.message}`));
-      }
+    const next = pickPhone(list, current);
+    if (!next && /\tunauthorized$/m.test(list)) note('The phone is asking whether to allow this PC');
+    if (next === current) return;
+    if (next) {
+      note(`The phone is connected ${/:|_adb-tls/.test(next) ? 'over Wi-Fi' : 'over the cable'}`);
+      onReady(next).catch((error) => log(`Could not reach the page on the phone: ${error.message}`));
+    } else {
+      note('The phone is disconnected');
     }
-    if (ready.size && !now.size) note('The phone is disconnected');
-    ready = now;
+    current = next;
   }
 
   async function follow() {
@@ -70,11 +76,19 @@ export function watchPhones({ adb, onReady, log }) {
   follow();
 }
 
-// Lets the phone reach this PC's page through the cable, then opens it in the phone's browser.
-export async function openOnPhone({ adb, serial, port, code }) {
+const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
+
+// Lets the phone reach this PC's page through that connection. If the page is already open there,
+// it comes back by itself and stays full screen. Otherwise this opens it in the phone's browser.
+export async function openOnPhone({ adb, serial, port, newCode, pageIsOpen }) {
   const onPhone = (...args) => run(adb, ['-s', serial, ...args], { windowsHide: true, timeout: 15000 });
   await onPhone('reverse', `tcp:${port}`, `tcp:${port}`);
-  const address = `http://localhost:${port}/pair?code=${code}`;
+  const until = Date.now() + PAGE_RETURNS_MS;
+  while (Date.now() < until) {
+    if (pageIsOpen()) return;
+    await new Promise((resolve) => { setTimeout(resolve, 250); });
+  }
+  const address = `http://localhost:${port}/pair?code=${newCode()}`;
   // The last part makes the browser use one tab again instead of opening a new one each time.
   await onPhone('shell', `am start -a android.intent.action.VIEW -d '${address}' --es com.android.browser.application_id phone-deck`);
 }
