@@ -6,7 +6,7 @@ import { AHK, MICROPHONES, ROOT } from './config.js';
 const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
 
-const now = new Map(); // 'mics', 'default' or 'screen' -> its state, once known
+const now = new Map(); // 'mics', 'default', 'sound' or 'screen' -> its state, once known
 const followers = new Map(); // the same names -> functions to call on each change
 const waiters = new Set();
 let watching = false;
@@ -63,36 +63,39 @@ async function actAndWait(what, name, ...args) {
 
 export async function toggleMicrophones() {
   if (now.get('mics') === 'none') return 'No microphone found';
-  return (await actAndWait('mics', 'press-key.ahk', 'F16')) === 'muted' ? 'All muted' : 'All on';
+  await actAndWait('mics', 'press-key.ahk', 'F16');
+  return '';
 }
 
 export async function toggleScreen() {
-  return (await actAndWait('screen', 'press-key.ahk', 'F15')) === 'off' ? 'Turned off' : 'Turned on';
+  await actAndWait('screen', 'press-key.ahk', 'F15');
+  return '';
 }
 
 const NOT_THERE = 3; // exit code of the scripts when what they need isn't there
 
 export async function switchMicrophone() {
+  if (MICROPHONES.length < 2) return 'Not set up, see README';
   try {
-    const number = await actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match));
-    return `Now using: ${MICROPHONES[number - 1]?.name.toLowerCase()}`;
+    await actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match));
+    return '';
   } catch (error) {
     if (error.code === NOT_THERE) return "The other one isn't connected";
     throw error;
   }
 }
 
-export async function goToDota() {
+export async function goTo(program, whenClosed) {
   try {
-    await act('go-to-dota.ahk');
-    return 'In front now';
+    await act('go-to.ahk', program);
+    return '';
   } catch (error) {
-    if (error.code === NOT_THERE) return "Dota 2 isn't open";
+    if (error.code === NOT_THERE) return whenClosed;
     throw error;
   }
 }
 
-export async function newClaudeChat() {
-  await act('new-claude-chat.ahk');
-  return 'Opened on the PC';
+export async function simple(name) {
+  await act('do.ahk', name);
+  return '';
 }

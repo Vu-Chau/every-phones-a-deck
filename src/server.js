@@ -5,8 +5,13 @@ import path from 'node:path';
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/deck.css': ['deck.css', 'text/css; charset=utf-8'],
+  '/shell.js': ['shell.js', 'text/javascript; charset=utf-8'],
   '/deck.js': ['deck.js', 'text/javascript; charset=utf-8'],
+  '/icons.js': ['icons.js', 'text/javascript; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png'],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
 };
 const MAX_BODY = 1024;
 
@@ -23,13 +28,14 @@ function readBody(req) {
   });
 }
 
-export function createDeckServer({ port, pairing, actions, publicDir, log = console.log }) {
+export function createDeckServer({ port, version = 'dev', pairing, actions, publicDir, picturesDir = '', log = console.log }) {
   const byId = new Map(actions.map((action) => [action.id, action]));
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const listeners = new Set();
   const busy = new Set(); // ids of buttons whose action is still running
   const looks = new Map(); // id -> how the button looks right now, when that can change
-  const lookOf = ({ id, label, hint }) => ({ id, label, hint, ...looks.get(id) });
+  const pictures = new Map(actions.filter(({ picture }) => picture).map(({ picture }) => [`/pictures/${picture}.png`, path.join(picturesDir, `${picture}.png`)]));
+  const lookOf = ({ id, label, icon, picture }) => ({ id, label, icon, picture, ...looks.get(id) });
 
   const send = (res, status, data) => {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -50,12 +56,12 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
       log(`Test: ${action.label}`);
       return send(res, 200, { test: true, message: action.would });
     }
-    if (busy.has(id)) return send(res, 409, { message: 'Still working on it' });
+    if (busy.has(id) && !action.quick) return send(res, 409, { message: 'Still working on it' });
     busy.add(id);
     try {
       const message = await action.run();
       log(`Done: ${action.label}`);
-      return send(res, 200, { message: message || 'Done' });
+      return send(res, 200, { message: message || '' });
     } catch (error) {
       log(`Failed: ${action.label}: ${error.message}`);
       return send(res, 500, { message: "Didn't work on the PC" });
@@ -93,11 +99,22 @@ export function createDeckServer({ port, pairing, actions, publicDir, log = cons
       return fs.createReadStream(path.join(publicDir, name)).on('error', () => res.destroy()).pipe(res);
     }
 
+    if (req.method === 'GET' && pictures.has(url.pathname)) {
+      return fs.readFile(pictures.get(url.pathname), (error, picture) => {
+        if (error) return send(res, 404, { message: 'Not found' });
+        res.setHeader('Content-Type', 'image/png');
+        return res.end(picture);
+      });
+    }
+    // The startup app asks this to see whether the right version is running.
+    if (route === 'GET /version') return res.setHeader('Content-Type', 'text/plain').end(version);
+
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { message: 'Not found' });
     if (!paired) return send(res, 401, { message: 'Not paired' });
 
     if (route === 'GET /api/deck') {
       return send(res, 200, {
+        version,
         test: actions.some((action) => !action.run),
         buttons: actions.map(lookOf),
       });

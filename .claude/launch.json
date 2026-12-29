@@ -5,7 +5,7 @@
       "name": "phone-deck",
       "runtimeExecutable": "node",
       "runtimeArgs": ["src/start.js", "--preview"],
-      "port": 8484
+      "port": 8485
     }
   ]
 }

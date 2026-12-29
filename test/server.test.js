@@ -14,12 +14,14 @@ const pairedFile = path.join(folder, 'paired.json');
 const pairing = createPairing(pairedFile);
 let presses = 0;
 let slowRuns = 0;
+let quickRuns = 0;
 let finishSlow;
 const actions = [
-  { id: 'real', label: 'Real', hint: '', run: async () => { presses += 1; } },
-  { id: 'broken', label: 'Broken', hint: '', run: async () => { throw new Error('secret detail'); } },
-  { id: 'slow', label: 'Slow', hint: '', run: () => new Promise((resolve) => { slowRuns += 1; finishSlow = resolve; }) },
-  { id: 'later', label: 'Later', hint: '', would: 'Would do it' },
+  { id: 'real', label: 'Real', icon: 'mic', run: async () => { presses += 1; } },
+  { id: 'broken', label: 'Broken', run: async () => { throw new Error('secret detail'); } },
+  { id: 'quick', label: 'Quick', quick: true, run: () => new Promise((resolve) => { quickRuns += 1; setTimeout(resolve, 100); }) },
+  { id: 'slow', label: 'Slow', run: () => new Promise((resolve) => { slowRuns += 1; finishSlow = resolve; }) },
+  { id: 'later', label: 'Later', would: 'Would do it' },
 ];
 const { server, show } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, log() {} });
 
@@ -95,11 +97,11 @@ test('pairing survives a restart, and the token itself is not stored', async () 
 test('a button shows how things are on the PC', async () => {
   const Cookie = await pair();
   const real = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons[0];
-  assert.deepEqual(await real(), { id: 'real', label: 'Real', hint: '' });
-  show('real', { state: 'muted', label: 'Muted', hint: 'Tap' });
-  assert.deepEqual(await real(), { id: 'real', state: 'muted', label: 'Muted', hint: 'Tap' });
+  assert.deepEqual(await real(), { id: 'real', label: 'Real', icon: 'mic' });
+  show('real', { state: 'off', label: 'Muted', icon: 'mic-off' });
+  assert.deepEqual(await real(), { id: 'real', state: 'off', label: 'Muted', icon: 'mic-off' });
   show('real', {});
-  assert.deepEqual(await real(), { id: 'real', label: 'Real', hint: '' });
+  assert.deepEqual(await real(), { id: 'real', label: 'Real', icon: 'mic' });
 });
 
 test('extra taps are ignored while an action is still running', async () => {
@@ -110,4 +112,15 @@ test('extra taps are ignored while an action is still running', async () => {
   finishSlow('Finished');
   assert.equal((await first).status, 200);
   assert.equal(slowRuns, 1);
+});
+
+test('quick buttons count every tap', async () => {
+  const Cookie = await pair();
+  const answers = await Promise.all([press('quick', { Cookie }), press('quick', { Cookie }), press('quick', { Cookie })]);
+  assert.deepEqual(answers.map(({ status }) => status), [200, 200, 200]);
+  assert.equal(quickRuns, 3);
+});
+
+test('the version can be asked without pairing', async () => {
+  assert.equal((await ask('GET', '/version')).text, 'dev');
 });

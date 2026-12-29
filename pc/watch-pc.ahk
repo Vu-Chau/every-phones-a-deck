@@ -4,14 +4,14 @@
 #Include audio.ahk
 ; Only looks: writes "mics on", "mics muted" or "mics none" each time the microphones change,
 ; "default 1" when the first of the given microphones is the Windows default (0 = none of them),
-; and "screen on" or "screen off" each time Windows turns the screen on or off.
+; "sound 40" (percent) or "sound muted", and "screen on" or "screen off" each time Windows turns the screen on or off.
 ; Stops by itself when the deck (its process id is the first argument) is gone.
 Persistent
 deckPid := A_Args.Length ? Integer(A_Args[1]) : 0
 names := A_Args.Clone()          ; the rest are parts of microphone names
 if names.Length
     names.RemoveAt(1)
-last := "", lastDefault := -1
+last := "", lastDefault := -1, lastSound := ""
 Look()
 SetTimer(Look, 400)
 
@@ -40,7 +40,7 @@ Report(line) {
 }
 
 Look() {
-    global last, lastDefault
+    global last, lastDefault, lastSound
     if !ProcessExist(deckPid)
         ExitApp
     try {
@@ -52,6 +52,12 @@ Look() {
         Report("mics " (last := state))
     if (number != lastDefault)
         Report("default " (lastDefault := number))
+    try
+        sound := SoundGetMute() ? "muted" : Round(SoundGetVolume())
+    catch
+        return   ; no speakers right now
+    if (sound != lastSound)
+        Report("sound " (lastSound := sound))
 }
 
 MicrophoneState() {

@@ -1,0 +1,31 @@
+// Our own line icons, drawn on a 24 by 24 grid. Colour and line width come from the style sheet.
+const SCREEN = '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>';
+const MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+const SPEAKER = '<path d="M3 9.5v5h4l5 4v-13l-5 4z"/>';
+const SLASH = '<path d="M4 3l16 18"/>';
+
+const ICONS = {
+  mic: MIC,
+  'mic-off': MIC + SLASH,
+  screen: SCREEN,
+  'screen-off': SCREEN + SLASH,
+  game: '<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 10.5v3M6.5 12h3M15.5 12h.01M17.5 12h.01"/>',
+  remote: `${SCREEN}<path d="M10.5 7.5L8 10l2.5 2.5M13.5 7.5L16 10l-2.5 2.5"/>`,
+  previous: '<path d="M19 5v14L8.5 12zM5 5v14"/>',
+  play: '<path d="M4 5v14l9-7zM17 5v14M21 5v14"/>',
+  next: '<path d="M5 5v14l10.5-7zM19 5v14"/>',
+  desktop: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8 10l4 4 4-4"/>',
+  quieter: `${SPEAKER}<path d="M16 12h5"/>`,
+  louder: `${SPEAKER}<path d="M16 12h5M18.5 9.500v5"/>`,
+  sound: `${SPEAKER}<path d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>`,
+  'sound-off': `${SPEAKER}<path d="M16 9.500l5 5M21 9.500l-5 5"/>`,
+  screenshot: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3.2"/>',
+};
+
+export function drawIcon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = ICONS[name] || '';
+  return svg;
+}
