@@ -1,5 +1,31 @@
 # Phone deck
 
-An old phone becomes a control panel for the PC: a screen full of our own buttons and widgets, like a stream controller but without fixed keys.
+An old Android phone becomes a control panel for the PC: a screen full of our own buttons, like a stream controller but without fixed keys.
 
-Nothing is built yet. Next: find out which phone it is, then choose between a ready-made app and a page of our own.
+**Now:** the page and pairing work on the PC, and the buttons are in test mode: they only say what they would do. Not tried on the phone yet.
+
+## Start it
+
+1. In this folder, run `node src/start.js`. Keep that window open.
+2. Plug the phone into the PC with a data cable. USB debugging must be on: Settings, About phone, tap Build number seven times, then Developer options, USB debugging.
+3. The first time, the phone asks whether to allow this PC. Accept it.
+
+The page should then open on the phone by itself, already paired. The first tap makes it full screen.
+
+To stop it, close the window. The phone tool keeps running until `E:\Tools\platform-tools-37.0.3\adb.exe kill-server`.
+
+## How it works
+
+- `src/actions.js` is the complete list of what the phone may trigger. The phone sends only a name from that list.
+- `src/server.js` serves the page. It listens only on this PC, so the phone reaches it through the cable and nothing on the network can.
+- `src/phone.js` notices the phone on the cable and opens the page on it with a pairing code that works once.
+- `public/` is what the phone shows. Saving a change there reloads the phone.
+- `secrets/` holds who is paired and stays out of git. Delete it to unpair everything.
+
+`npm test` checks the safety rules. To look at the page on the PC, add `--preview` to the start command and open the link it prints.
+
+## Later
+
+- Wi-Fi instead of the cable, only for the home network.
+- Starting by itself with Windows.
+- A way to start Claude's voice mode. No documented shortcut for it was found (December 2026).

@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import { createPairing } from '../src/pairing.js';
+import { createDeckServer } from '../src/server.js';
+
+const PORT = 8499;
+const HOME = `http://localhost:${PORT}`;
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'deck-'));
+const pairedFile = path.join(folder, 'paired.json');
+const pairing = createPairing(pairedFile);
+let presses = 0;
+const actions = [
+  { id: 'real', label: 'Real', hint: '', run: async () => { presses += 1; } },
+  { id: 'broken', label: 'Broken', hint: '', run: async () => { throw new Error('secret detail'); } },
+  { id: 'later', label: 'Later', hint: '', would: 'Would do it' },
+];
+const { server } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, log() {} });
+
+function ask(method, url, { headers = {}, body } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: PORT, method, path: url, headers: { Host: `localhost:${PORT}`, ...headers } }, (res) => {
+      let text = '';
+      res.on('data', (chunk) => { text += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, text }));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+const pair = async () => {
+  const res = await ask('GET', `/pair?code=${pairing.newCode()}`);
+  return res.headers['set-cookie'][0].split(';')[0];
+};
+const press = (id, headers) => ask('POST', '/api/press', { headers: { Origin: HOME, ...headers }, body: JSON.stringify({ id }) });
+
+before(() => new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve)));
+after(() => { server.close(); fs.rmSync(folder, { recursive: true }); });
+
+test('an unpaired device can do nothing', async () => {
+  assert.equal((await ask('GET', '/api/deck')).status, 401);
+  assert.equal((await press('real')).status, 401);
+  assert.equal((await press('real', { Cookie: `deck=${'0'.repeat(64)}` })).status, 401);
+  assert.equal(presses, 0);
+});
+
+test('a pairing code works once, and a wrong one never', async () => {
+  const code = pairing.newCode();
+  assert.ok((await ask('GET', `/pair?code=${code}`)).headers['set-cookie']);
+  assert.equal((await ask('GET', `/pair?code=${code}`)).headers['set-cookie'], undefined);
+  assert.equal((await ask('GET', '/pair?code=wrong')).headers['set-cookie'], undefined);
+});
+
+test('a paired device can press a button on the list, and only those', async () => {
+  const Cookie = await pair();
+  assert.equal((await press('real', { Cookie })).status, 200);
+  assert.equal(presses, 1);
+  for (const id of ['calc.exe', '__proto__', '', null, 5]) assert.equal((await press(id, { Cookie })).status, 404);
+  assert.deepEqual(JSON.parse((await press('later', { Cookie })).text), { test: true, message: 'Would do it' });
+});
+
+test('other websites are refused, even in a paired browser', async () => {
+  const Cookie = await pair();
+  const before = presses;
+  assert.equal((await press('real', { Cookie, Origin: 'https://example.com' })).status, 403);
+  assert.equal((await press('real', { Cookie, Origin: '' })).status, 403);
+  assert.equal((await press('real', { Cookie, Host: `example.com:${PORT}` })).status, 403);
+  assert.equal(presses, before);
+});
+
+test('a failure stays vague on the phone', async () => {
+  const res = await press('broken', { Cookie: await pair() });
+  assert.equal(res.status, 500);
+  assert.doesNotMatch(res.text, /secret detail/);
+});
+
+test('only the listed files are served', async () => {
+  for (const url of ['/../package.json', '/%2e%2e/secrets/paired.json', '/secrets/paired.json']) {
+    assert.equal((await ask('GET', url)).status, 404);
+  }
+});
+
+test('pairing survives a restart, and the token itself is not stored', async () => {
+  const token = (await pair()).split('=')[1];
+  assert.ok(createPairing(pairedFile).isPaired(token));
+  assert.ok(!fs.readFileSync(pairedFile, 'utf8').includes(token));
+});

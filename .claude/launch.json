@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "phone-deck",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["src/start.js", "--preview"],
+      "port": 8484
+    }
+  ]
+}

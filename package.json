@@ -1,0 +1,9 @@
+{
+  "name": "phone-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/start.js",
+    "test": "node --test test/"
+  }
+}

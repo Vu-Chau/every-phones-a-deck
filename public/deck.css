@@ -1,0 +1,83 @@
+/* The whole screen is buttons, edge to edge, so there is nothing to miss when tapping without looking.
+   The two microphone buttons share one warm colour family; everything else stays cool. */
+:root {
+  --amber: #f0b53c;
+  --ochre: #855513;
+  --petrol: #24586a;
+  --wine: #74303f;
+  --slate: #1d2a33;
+  --paper: #f7f1e3;
+  --ink: #1f1a10;
+  font-family: "sans-serif-condensed", "Roboto Condensed", Bahnschrift, "Arial Narrow", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--slate);
+  color: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#deck {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template:
+    "mute   mute"       3.2fr
+    "switch switch"     1.4fr
+    "claude claude"     1.7fr
+    "dota   screen"     1.9fr / 1fr 1fr;
+  transition: filter .3s, opacity .3s;
+}
+
+.button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: .15rem;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  border: 0;
+  background: var(--slate);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.button .label { font-size: clamp(1.4rem, 6.6vmin, 2.4rem); font-weight: 700; line-height: 1.05; }
+.button .hint { font-size: clamp(1rem, 4.2vmin, 1.4rem); line-height: 1.25; }
+.button:active { box-shadow: inset 0 0 0 .6rem currentColor; }
+.button:focus-visible { outline: .25rem solid currentColor; outline-offset: -.6rem; }
+
+.button[data-id="mute"] { grid-area: mute; background: var(--amber); color: var(--ink); padding-top: max(1rem, env(safe-area-inset-top)); }
+.button[data-id="mute"] .label { font-size: clamp(2.4rem, 14.5vmin, 5rem); letter-spacing: -.02em; }
+.button[data-id="switch-mic"] { grid-area: switch; background: var(--ochre); }
+.button[data-id="claude"] { grid-area: claude; background: var(--petrol); }
+.button[data-id="dota"] { grid-area: dota; background: var(--wine); }
+.button[data-id="screen"] { grid-area: screen; }
+
+#test { padding: .5rem 1.25rem max(.5rem, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); font-size: 1rem; }
+
+#notice { position: fixed; inset: 0; display: grid; align-content: center; gap: .75rem; padding: 2rem; background: rgb(29 42 51 / .88); }
+#notice h1 { font-size: 2.2rem; line-height: 1.05; }
+#notice p { max-width: 26rem; font-size: 1.2rem; line-height: 1.4; }
+body:has(#notice:not([hidden])) #deck { filter: grayscale(1); }
+
+@media (orientation: landscape) {
+  #deck {
+    grid-template:
+      "mute switch switch" 1fr
+      "mute claude claude" 1.2fr
+      "mute dota   screen" 1.2fr / 1.5fr 1fr 1fr;
+  }
+  .button[data-id="mute"] .label { font-size: clamp(2rem, 12.5vmin, 4.5rem); }
+}
+@media (prefers-reduced-motion: reduce) { #deck { transition: none; } }
