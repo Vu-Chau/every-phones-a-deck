@@ -208,6 +208,8 @@ Both are free and need no account. [Open-Meteo](https://open-meteo.com/) gets wh
 
 Drag **Power** from the list onto a button. A tap doesn't switch anything off. It opens three choices: **Shut down**, **Restart** and **Sleep**. Changed your mind? Tap beside them, or wait eight seconds.
 
+After **Shut down** or **Restart**, a small window in the corner of the PC's screen counts down ten seconds. To stop it, click the button in that window, or tap **Power** on the phone again. **Sleep** starts right away, because nothing gets lost.
+
 - **Save your work first.** A program with something unsaved can hold up a shutdown or a restart, and Windows then asks on the PC's screen what to do. But not every program does that.
 - **The phone can't switch the PC on or wake it,** because the deck runs on the PC. Use the PC's power button, its keyboard or its mouse. The buttons then come back by themselves, after a shutdown or a restart once you have signed in.
 
@@ -220,7 +222,7 @@ Drag **Shut down later** from the list onto a button. A tap opens two ways to sa
 
 Change either one with the buttons under it, and the other one follows. Hold a button to go faster. Then tap **Shut down in …** or **Shut down at …**. The button lights up and shows the time and how long is left. Tap it again to change it, or choose **Don't shut down**.
 
-- **One minute before,** a small window in the corner of the PC's screen warns you. **Don't shut down** in it stops everything.
+- **The PC's screen says so too.** When you set a time, a small window in the corner shows it for ten seconds. One minute before the time, it comes back and counts down. **Don't shut down** in it stops everything. Some games that fill the whole screen can hide it.
 - **It never closes a program by force.** When something isn't saved, Windows may ask on the screen and wait. The PC then stays on, so save your work before you leave.
 - **It is forgotten** when the PC restarts, is switched off, or sleeps at that time. So it can't surprise you the next morning.
 

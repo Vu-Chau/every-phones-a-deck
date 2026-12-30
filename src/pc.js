@@ -109,18 +109,19 @@ export const playInQueue = (title, number, wanted) => orSay(act('queue.ahk', 'pl
 
 const POWER = { 'shut-down': 'Shutting down', restart: 'Restarting', sleep: 'Going to sleep' };
 export async function power(what) {
-  if (!Object.hasOwn(POWER, what)) return 'Nothing to choose';
   return (await simple(what, "This PC can't sleep", "Windows doesn't allow it")) || POWER[what];
 }
 
-// Says on the PC's screen that it shuts down in so many seconds. `onNo` is called when someone there stops
-// it. Returns a function that takes the warning away.
-export function warnOfShutdown(seconds, onNo) {
-  const child = spawn(AHK, [script('warn.ahk'), String(seconds)], { stdio: 'ignore' });
+// Says something on the PC's screen: that it goes in so many seconds, or `when` it shuts down later.
+// `onNo` is called when someone there stops it. Returns a function that takes the notice away.
+function notice(what, seconds, onNo, ...when) {
+  const child = spawn(AHK, [script('notice.ahk'), what, String(seconds), ...when], { stdio: 'ignore' });
   child.on('error', () => {});
   child.on('exit', (code) => { if (code === 5) onNo(); });
   return () => child.kill();
 }
+export const warn = (what, seconds, onNo) => notice(what, seconds, onNo);
+export const announce = (when, onNo) => notice('later', 10, onNo, when);
 
 export const useSpeakers = (id) => orSay(actAndWait('speakers', 'switch-speakers.ahk', id), { 3: "They aren't connected" });
 

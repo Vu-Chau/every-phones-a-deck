@@ -17,6 +17,7 @@ function makeOne({ name = 'one', begin = at(22, 0), startedAt = 0 } = {}) {
     now: () => world.time,
     startedAt: () => startedAt,
     shutDown: async () => { world.done.push('shut down'); return ''; },
+    announce: (when, onNo) => { world.said = when; world.no = onNo; return () => { world.said = ''; }; },
     warn: (seconds, onNo) => { world.done.push(`warned ${seconds}`); world.no = onNo; return () => world.done.push('warning away'); },
   });
   world.again = () => { world.timer = make(); world.timer.start({ show: (look) => world.looks.push(look), log: (text) => world.log.push(text) }); };
@@ -41,11 +42,12 @@ test('it counts down, warns one minute before, and then shuts down once', async 
   assert.equal(world.timer.choose('in:90'), '');
   assert.deepEqual([world.look().state, world.look().detail, world.look().timer.choice], ['set', 'in 1 h 30 min', 'at:23:30']);
   assert.match(world.look().label, /^Off at (23:30|11:30\s?pm)$/i);
+  assert.match(world.said, /^at (23:30|11:30\s?pm)$/i, 'the PC says so right away');
   await world.goTo(at(23, 28, 30));
   assert.deepEqual([world.look().detail, world.done], ['in 2 min', []]);
   await world.goTo(at(23, 29, 1));
   await world.goTo(at(23, 29, 40));
-  assert.deepEqual(world.done, ['warned 59']);
+  assert.deepEqual([world.done, world.said], [['warned 59'], '']);
   await world.goTo(at(23, 30));
   assert.deepEqual(world.done, ['warned 59', 'warning away', 'shut down']);
   assert.deepEqual([world.look().state, world.look().timer.choice], ['off', 'in:90'], 'it begins with the last choice');
@@ -58,8 +60,16 @@ test('someone can change it or stop it, on the phone and at the PC', async () =>
   assert.equal(world.timer.choose('nonsense'), 'Choose a time');
   assert.equal(world.look().timer.choice, 'at:23:00', 'and it still shuts down');
   world.timer.choose('at:22:10');
+  assert.match(world.said, /10/);
+  world.no();
+  assert.equal(world.look().state, 'off', 'also right after it was set');
+  world.timer.choose('at:07:45');
+  assert.match(world.said, /^tomorrow at 0?7:45/);
   world.timer.choose('cancel');
   assert.equal(world.look().state, 'off');
+  world.said = '';
+  world.timer.choose('in:1');
+  assert.equal(world.said, '', 'the warning comes at once');
   world.timer.choose('in:5');
   await world.goTo(at(22, 4, 10));
   world.no();

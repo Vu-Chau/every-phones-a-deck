@@ -47,7 +47,7 @@ test('the programs on the list are the ones the scripts know', () => {
 test('the power button only offers, and never does anything by itself', async () => {
   const power = ACTIONS.find(({ id }) => id === 'power');
   let look;
-  power.watch((now) => { look = now; });
+  power.watch((now) => { look = now; }, { log() {} });
   const ids = look.choices.list.map(({ id }) => id);
   assert.deepEqual([ids, look.choices.opens], [['shut-down', 'restart', 'sleep'], true]);
   assert.equal(await power.run(), 'Choose one');

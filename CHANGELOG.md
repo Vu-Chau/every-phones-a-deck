@@ -9,7 +9,8 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **You choose what is in the list when nothing plays:** one switch for your liked songs and one for the last songs. The last songs stay on your PC, and switching them off also deletes them.
 - **The song's name and the artist can be larger or smaller,** each with a slider in the app on the PC.
 - **A power button.** A tap opens three choices: shut down, restart and sleep.
-- **Shut down later.** Set a time, or how long from now. The button then counts down, and the PC warns one minute before.
+- **Shut down later.** Set a time, or how long from now. The button then counts down.
+- **The PC says so before it shuts down or restarts,** in a small window with a button to stop it: ten seconds before when you choose it now, and one minute before when you set it for later.
 - **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.
 - **The phone's screen goes off with the PC's screen,** and comes on again with it. Before, it only dimmed.
 - **The Edge and Chrome buttons no longer go to a website that is installed as an app,** such as Facebook. They go to the browser itself.

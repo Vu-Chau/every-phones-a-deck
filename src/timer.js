@@ -32,7 +32,9 @@ export function momentOf(choice, now) {
   return time.getTime();
 }
 
-export function createTimer({ file, shutDown, warn, now = Date.now, startedAt = () => Date.now() - os.uptime() * 1000 }) {
+// `announce` says on the PC's screen when it shuts down, and `warn` that it does so in some seconds. Both
+// return a function that takes that away again.
+export function createTimer({ file, shutDown, announce, warn, now = Date.now, startedAt = () => Date.now() - os.uptime() * 1000 }) {
   let show = () => {};
   let log = () => {};
   let until; // when it shuts down
@@ -41,7 +43,8 @@ export function createTimer({ file, shutDown, warn, now = Date.now, startedAt = 
   let shown;
   let seen = 0; // when it was saved last
   let ticking;
-  let unwarn;
+  let unsay; // takes away what the PC's screen says about it
+  let warned;
 
   function save() {
     seen = now();
@@ -63,11 +66,17 @@ export function createTimer({ file, shutDown, warn, now = Date.now, startedAt = 
     if (words !== shown) show(look);
     shown = words;
   }
+  function sayNothing() {
+    unsay?.();
+    unsay = undefined;
+    warned = false;
+  }
+  // Tomorrow is the furthest that it can be.
+  const whenOf = (moment) => `${new Date(moment).getDate() === new Date(now()).getDate() ? '' : 'tomorrow '}at ${usual.format(moment)}`;
   function stop() {
     until = undefined;
     clearInterval(ticking);
-    unwarn?.();
-    unwarn = undefined;
+    sayNothing();
     save();
     draw();
   }
@@ -90,7 +99,11 @@ export function createTimer({ file, shutDown, warn, now = Date.now, startedAt = 
       }
       return undefined;
     }
-    if (left <= WARNS_MS && !unwarn) unwarn = warn(Math.ceil(left / 1000), () => cancel('someone at the PC said no'));
+    if (left <= WARNS_MS && !warned) {
+      sayNothing();
+      unsay = warn(Math.ceil(left / 1000), () => cancel('someone at the PC said no'));
+      warned = true;
+    }
     if (now() - seen >= MINUTE) save();
     return draw();
   }
@@ -121,11 +134,11 @@ export function createTimer({ file, shutDown, warn, now = Date.now, startedAt = 
       }
       const moment = momentOf(choice, now());
       if (!moment) return 'Choose a time';
-      unwarn?.();
-      unwarn = undefined;
+      sayNothing();
       [until, since, last] = [moment, now(), choice];
       save();
       log(`The PC shuts down at ${timeOf(until)}`);
+      if (until - now() > WARNS_MS) unsay = announce(whenOf(until), () => cancel('someone at the PC said no'));
       begin();
       draw();
       return '';
