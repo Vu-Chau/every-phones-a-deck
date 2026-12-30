@@ -2,9 +2,11 @@
 #NoTrayIcon
 #SingleInstance Off
 #Include audio.ahk
+#Include programs.ahk
 ; Only looks: writes "mics on", "mics muted" or "mics none" each time the microphones change,
 ; "default 1" when the first of the given microphones is the Windows default (0 = none of them),
 ; "sound 40" (percent) or "sound muted", and "screen on" or "screen off" each time Windows turns the screen on or off.
+; It also writes "dota open" or "dota closed", and the same for the other programs in programs.ahk.
 ; Stops by itself when the deck (its process id is the first argument) is gone.
 Persistent
 deckPid := A_Args.Length ? Integer(A_Args[1]) : 0
@@ -14,6 +16,8 @@ if names.Length
 last := "", lastDefault := -1, lastSound := ""
 Look()
 SetTimer(Look, 400)
+LookAtPrograms()
+SetTimer(LookAtPrograms, 700)
 
 ; Windows reports the screen itself, and once right away with how it is now.
 guid := Buffer(16)
@@ -58,6 +62,17 @@ Look() {
         return   ; no speakers right now
     if (sound != lastSound)
         Report("sound " (lastSound := sound))
+}
+
+LookAtPrograms() {
+    static last := Map()
+    for name in Programs {
+        state := WindowOf(name) ? "open" : "closed"
+        if (last.Get(name, "") = state)
+            continue
+        last[name] := state
+        Report(name " " state)
+    }
 }
 
 MicrophoneState() {

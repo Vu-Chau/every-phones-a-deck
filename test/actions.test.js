@@ -17,6 +17,13 @@ test('every function is complete, with an icon and a colour that exist', () => {
   }
 });
 
+test('the programs on the list are the ones the scripts know', () => {
+  const script = fs.readFileSync(new URL('../pc/programs.ahk', import.meta.url), 'utf8');
+  const known = [...script.matchAll(/^ +"(\w+)", \{window: /gm)].map(([, name]) => name);
+  assert.ok(known.length);
+  assert.deepEqual(ACTIONS.filter(({ start }) => start).map(({ id }) => id).sort(), known.sort());
+});
+
 test('the standard layout fills fifteen buttons', () => {
   const layout = checkLayout(STANDARD, ACTIONS.map(({ id }) => id));
   assert.equal(shown(layout).filter(Boolean).length, 15);

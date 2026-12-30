@@ -86,6 +86,15 @@ The phone changes right away. There is nothing to save.
 
 **You have a working deck now.** Everything below is optional.
 
+### Go to a program, or start it
+
+A tap on a program's button brings its window to the front. It never starts a program that is closed. A closed program has a small triangle in the corner of its button:
+
+- **Tap the triangle, or hold the button.** The button grows, and you can choose **Start**.
+- **Changed your mind?** Choose **Cancel**, tap beside it, or wait eight seconds.
+
+![A button that has grown, with Cancel and Start](start.png)
+
 ## 6. The Android app (optional)
 
 Without the app, the buttons are a page in Chrome. The app does the same, but opens straight in full screen, always lies on its side and keeps the screen on.
@@ -158,6 +167,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | "Another key" while building the app | An app with another key is on the phone. Remove "Phone deck" from the phone and try again. |
 | The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Try another port, a USB hub with its own power supply, or a less bright screen. |
 | One button says "Didn't work on the PC" | Click the icon near the clock with the right mouse button and choose **Open the log**. The last lines say what went wrong. |
+| A program's button says "isn't open" | A tap only goes to a program that is open. To start it, tap the small triangle or hold the button. |
 | "Steam isn't on this PC" | The Dota 2 button starts the game through Steam. Install Steam, or give that button something else to do. |
 | The antivirus program complains about AutoHotkey | Some do, because AutoHotkey can press keys. Allow it only if you got it from autohotkey.com. |
 

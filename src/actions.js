@@ -1,5 +1,5 @@
 import { MICROPHONES } from './config.js';
-import { open, simple, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
+import { goTo, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
 
 const MUTE = {
   on: { state: 'on', label: 'Mics on', icon: 'mic' },
@@ -17,9 +17,24 @@ const soundLook = (now) => {
 // number: 1 for the first microphone in the settings, 2 for the second, 0 for any other
 const microphoneLook = (number) => ({ label: MICROPHONES[number - 1] ? `${MICROPHONES[number - 1].name} mic` : 'Other mic' });
 
+// A program. A tap goes to it when it is open, and never starts it. While it is closed, its button has
+// a small triangle: a tap on that, or holding the button, makes the button grow, with a Start in it.
+// The names are in pc/programs.ahk.
+const program = ({ id, needs, ...looks }) => ({
+  id,
+  about: 'Goes to it. The triangle starts it',
+  picture: id,
+  colour: 'paper',
+  ...looks,
+  run: () => goTo(id, { 3: `${looks.label} isn't open` }),
+  start: () => start(id, { 3: `${needs || looks.label} isn't on this PC`, 4: `${looks.label} is starting` }),
+  watch: (show) => watch(id, (now) => show(now === 'closed' ? { state: 'closed' } : {})),
+});
+
 // The complete list of things the phone may trigger. Which of them are on the phone, and where, is
 // chosen in the app on the PC. The phone only ever sends an id, and only one that is on it works.
 // - `run` does the real work on the PC. Without it, a button only says what it `would` do.
+// - `start` is what the Start inside a grown button does.
 // - `watch` keeps the button in step with the PC by calling `show` with a new look.
 // - `quick` buttons count every tap, also while the last one is still running.
 // - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
@@ -29,11 +44,11 @@ export const ACTIONS = [
   { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
 
-  { id: 'dota', label: 'Dota 2', about: 'Goes to the game, or starts it', icon: 'game', picture: 'dota', colour: 'paper', run: () => open('dota', "Steam isn't on this PC", 'Dota 2 is starting') },
-  { id: 'remote', label: 'Remote Desktop', about: 'Goes to it, or starts it', icon: 'remote', picture: 'remote', colour: 'paper', run: () => open('remote') },
-  { id: 'edge', label: 'Edge', about: 'Goes to the browser, or starts it', icon: 'globe', picture: 'edge', colour: 'paper', run: () => open('edge') },
-  { id: 'chrome', label: 'Chrome', about: 'Goes to the browser, or starts it', icon: 'globe', picture: 'chrome', colour: 'paper', run: () => open('chrome') },
-  { id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder', picture: 'files', colour: 'paper', run: () => open('files') },
+  program({ id: 'dota', label: 'Dota 2', icon: 'game', needs: 'Steam' }),
+  program({ id: 'remote', label: 'Remote Desktop', icon: 'remote' }),
+  program({ id: 'edge', label: 'Edge', icon: 'globe' }),
+  program({ id: 'chrome', label: 'Chrome', icon: 'globe' }),
+  program({ id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder' }),
 
   { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },

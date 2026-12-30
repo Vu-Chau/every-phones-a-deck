@@ -19,6 +19,7 @@ export function makeTile() {
   const label = Object.assign(document.createElement('span'), { className: 'label' });
   label.setAttribute('aria-live', 'polite');
   element.append(icon, label);
+  const more = Object.assign(document.createElement('span'), { className: 'more' }); // the triangle
 
   let usual = '';
   let answering;
@@ -27,6 +28,8 @@ export function makeTile() {
     look(now) {
       element.dataset.colour = now.colour;
       element.dataset.state = now.state || '';
+      if (now.state === 'closed') element.append(more);
+      else more.remove();
       icon.replaceChildren(iconOf(now));
       usual = now.label;
       if (!answering) label.textContent = usual;

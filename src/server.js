@@ -3,7 +3,7 @@ import path from 'node:path';
 import { shown } from './layout.js';
 import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
 
-const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'grow.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 const MAX_BODY = 1024;
 const allInOrder = (actions) => ({ columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) });
 
@@ -23,13 +23,15 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
 
   async function press(req, res) {
     let id;
+    let start;
     try {
-      id = JSON.parse(await readBody(req, MAX_BODY)).id;
+      ({ id, start } = JSON.parse(await readBody(req, MAX_BODY)));
     } catch {
       return send(res, 400, { message: 'Unreadable request' });
     }
     const action = byId.get(id);
     if (!action || !shown(layout.get()).includes(id)) return send(res, 404, { message: 'This button is not on the phone' });
+    if (start !== undefined && (start !== true || !action.start)) return send(res, 404, { message: 'Nothing to start' });
     if (!action.run) {
       log(`Test: ${action.label}`);
       return send(res, 200, { test: true, message: action.would });
@@ -37,8 +39,8 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     if (busy.has(id) && !action.quick) return send(res, 409, { message: 'Still working on it' });
     busy.add(id);
     try {
-      const message = await action.run();
-      log(`Done: ${action.label}`);
+      const message = await (start ? action.start() : action.run());
+      log(`${start ? 'Started' : 'Done'}: ${action.label}`);
       return send(res, 200, { message: message || '' });
     } catch (error) {
       log(`Failed: ${action.label}: ${error.message}`);

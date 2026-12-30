@@ -1,4 +1,6 @@
-const { makeTile } = await import(`/tile.js${new URL(import.meta.url).search}`);
+const { search } = new URL(import.meta.url);
+const { makeTile } = await import(`/tile.js${search}`);
+const { grow, listenToTile } = await import(`/grow.js${search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
 const RETRY_MS = 3000;
@@ -95,6 +97,8 @@ function makeLayer() {
 
 export function start({ version, update }) {
   const buttons = new Map();
+  const looks = new Map(); // id -> how the button looks right now
+  let grown; // { id, close } while a button has grown
   let events;
   let silence;
   let again;
@@ -102,15 +106,16 @@ export function start({ version, update }) {
   let justSeen = false;
   const layer = makeLayer();
 
-  async function press(id) {
+  async function press(id, start) {
     navigator.vibrate?.(15);
     fillScreen();
+    if (start) buttons.get(id)?.answer('Starting');
     let message;
     try {
       const response = await fetch('/api/press', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, start }), // without start, only the id is sent
         signal: AbortSignal.timeout(8000),
       });
       ({ message } = await response.json());
@@ -118,6 +123,28 @@ export function start({ version, update }) {
       message = 'The PC did not answer';
     }
     buttons.get(id)?.answer(message);
+  }
+
+  // The PC only ever gets a name and "start". What that starts is on its own list.
+  function growTile(id) {
+    navigator.vibrate?.(25);
+    fillScreen();
+    grown?.close();
+    const look = looks.get(id);
+    const close = grow(buttons.get(id).element, {
+      look,
+      text: `${look.label} isn't open`,
+      choice: 'Start',
+      onChoose: () => press(id, true),
+      onClose: () => { grown = undefined; },
+    });
+    grown = { id, close };
+  }
+
+  function show(now) {
+    looks.set(now.id, now);
+    buttons.get(now.id)?.look(now);
+    if (grown?.id === now.id && now.state !== 'closed') grown.close(); // it was opened in the meantime
   }
 
   function heard() {
@@ -143,15 +170,20 @@ export function start({ version, update }) {
       update(newest);
       return false;
     }
+    grown?.close();
     buttons.clear();
     deck.style.setProperty('--columns', columns);
     deck.style.setProperty('--rows', rows);
     deck.replaceChildren(...list.map((now) => {
       if (!now) return document.createElement('span'); // an empty spot
       const button = makeTile();
-      button.element.addEventListener('click', () => press(now.id));
-      button.look(now);
+      listenToTile(button.element, {
+        canGrow: () => looks.get(now.id).state === 'closed',
+        onTap: () => press(now.id),
+        onGrow: () => growTile(now.id),
+      });
       buttons.set(now.id, button);
+      show(now);
       return button.element;
     }));
     return true;
@@ -168,8 +200,7 @@ export function start({ version, update }) {
     };
     events.addEventListener('alive', heard);
     events.addEventListener('look', (event) => {
-      const now = JSON.parse(event.data);
-      buttons.get(now.id)?.look(now);
+      show(JSON.parse(event.data));
     });
     events.addEventListener('layout', () => draw().catch(() => {})); // changed in the app on the PC
     events.addEventListener('reload', () => update(`dev-${Date.now()}`)); // only while working on the page
@@ -214,6 +245,7 @@ export function start({ version, update }) {
   return {
     stop() {
       stopped = true;
+      grown?.close();
       layer.remove();
       document.removeEventListener('visibilitychange', seen);
       rest();

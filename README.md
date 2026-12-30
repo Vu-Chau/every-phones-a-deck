@@ -6,9 +6,9 @@ It started as a way to recycle an old Samsung Galaxy A70 instead of buying somet
 
 ![The phone with fifteen buttons](docs/phone.png)
 
-- **Twenty functions so far:** mute your microphones, turn the screen off, change the volume, control music, take a screenshot, and start a program or go to its window.
+- **Twenty functions so far:** mute your microphones, turn the screen off, change the volume, control music, take a screenshot, and go to a program or start it.
 - **You choose the buttons** in an app on the PC. Drag them around, and the phone changes right away.
-- **The buttons show how things are.** Mute with your keyboard, and the phone shows it too.
+- **The buttons show how things are.** Mute with your keyboard, and the phone shows it too. A small triangle means that a program is closed: tap the triangle, or hold the button, to start it.
 - **It stays between your phone and your PC.** It works over the USB cable, without an account and without the internet.
 
 ## What it costs

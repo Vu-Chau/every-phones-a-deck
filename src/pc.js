@@ -6,7 +6,7 @@ import { AHK, MICROPHONES, ROOT } from './config.js';
 const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
 
-const now = new Map(); // 'mics', 'default', 'sound' or 'screen' -> its state, once known
+const now = new Map(); // 'mics', 'default', 'sound', 'screen' or a program -> its state, once known
 const followers = new Map(); // the same names -> functions to call on each change
 const waiters = new Set();
 let watching = false;
@@ -72,22 +72,23 @@ export async function toggleScreen() {
   return '';
 }
 
-// Exit codes of the scripts that aren't mistakes: 3 = what they need isn't there, 4 = it is starting.
-async function orSay(work, whenNotThere, whenStarting) {
+// Some exit codes of the scripts aren't mistakes but something to say on the button. `says` holds the
+// words: 3 = what it needs isn't there, 4 = it is starting.
+async function orSay(work, says) {
   try {
     await work;
     return '';
   } catch (error) {
-    if (error.code === 3 && whenNotThere) return whenNotThere;
-    if (error.code === 4 && whenStarting) return whenStarting;
+    if (says[error.code]) return says[error.code];
     throw error;
   }
 }
 
-export const open = (program, ...says) => orSay(act('open.ahk', program), ...says);
-export const simple = (name, whenNotThere) => orSay(act('do.ahk', name), whenNotThere);
+export const goTo = (program, says) => orSay(act('open.ahk', program), says);
+export const start = (program, says) => orSay(act('open.ahk', program, 'start'), says);
+export const simple = (name, whenNotThere) => orSay(act('do.ahk', name), { 3: whenNotThere });
 
 export async function switchMicrophone() {
   if (MICROPHONES.length < 2) return 'Not set up, see the guide';
-  return orSay(actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match)), "The other one isn't connected");
+  return orSay(actAndWait('default', 'switch-microphone.ahk', ...MICROPHONES.map(({ match }) => match)), { 3: "The other one isn't connected" });
 }

@@ -17,11 +17,14 @@ let slowRuns = 0;
 let quickRuns = 0;
 let taps = 0;
 let finishSlow;
+let visits = 0;
+let starts = 0;
 const actions = [
   { id: 'real', label: 'Real', icon: 'mic', run: async () => { presses += 1; } },
   { id: 'broken', label: 'Broken', run: async () => { throw new Error('secret detail'); } },
   { id: 'quick', label: 'Quick', quick: true, run: () => new Promise((resolve) => { quickRuns += 1; setTimeout(resolve, 100); }) },
   { id: 'slow', label: 'Slow', run: () => new Promise((resolve) => { slowRuns += 1; finishSlow = resolve; }) },
+  { id: 'program', label: 'Program', run: async () => { visits += 1; return "Program isn't open"; }, start: async () => { starts += 1; return ''; } },
   { id: 'later', label: 'Later', would: 'Would do it' },
 ];
 const { server, show } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, tapPhone: async () => { taps += 1; }, log() {} });
@@ -66,6 +69,19 @@ test('a paired device can press a button on the list, and only those', async () 
   assert.equal(presses, 1);
   for (const id of ['calc.exe', '__proto__', '', null, 5]) assert.equal((await press(id, { Cookie })).status, 404);
   assert.deepEqual(JSON.parse((await press('later', { Cookie })).text), { test: true, message: 'Would do it' });
+});
+
+test('a tap never starts a program, only Start does', async () => {
+  const Cookie = await pair();
+  const send = (body) => ask('POST', '/api/press', { headers: { Origin: HOME, Cookie }, body: JSON.stringify(body) });
+  assert.deepEqual(JSON.parse((await press('program', { Cookie })).text).message, "Program isn't open");
+  for (const start of [false, 1, 'calc.exe', null, {}]) assert.equal((await send({ id: 'program', start })).status, 404);
+  assert.deepEqual([visits, starts], [1, 0]);
+  assert.equal((await send({ id: 'program', start: true })).status, 200);
+  assert.deepEqual([visits, starts], [1, 1]);
+  const before = presses;
+  assert.equal((await send({ id: 'real', start: true })).status, 404);
+  assert.equal(presses, before);
 });
 
 test('other websites are refused, even in a paired browser', async () => {

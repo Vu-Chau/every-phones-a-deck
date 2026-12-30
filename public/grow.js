@@ -1,0 +1,95 @@
+// A button that grows over its neighbours, with something to choose in it. For now that is only Start,
+// for a program that is closed.
+const { iconOf } = await import(`/tile.js${new URL(import.meta.url).search}`);
+
+const HOLD_MS = 450; // how long to hold a button
+const SECOND_TAP_MS = 400; // the second tap of a double tap comes within this time
+const CLOSES_AFTER_MS = 8000; // without a touch
+const SMALLEST = { width: 340, height: 220 };
+
+const between = (low, value, high) => Math.max(low, Math.min(value, high));
+const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
+
+// Tells a normal tap from a tap on the triangle or a hold. Both of those only count when `canGrow`.
+export function listenToTile(element, { canGrow, onTap, onGrow }) {
+  let holding;
+  let held = false;
+  const letGo = () => clearTimeout(holding);
+  element.addEventListener('pointerdown', () => {
+    held = false;
+    letGo();
+    holding = setTimeout(() => {
+      if (!canGrow()) return;
+      held = true;
+      onGrow();
+    }, HOLD_MS);
+  });
+  for (const name of ['pointerup', 'pointercancel', 'pointerleave']) element.addEventListener(name, letGo);
+  element.addEventListener('contextmenu', (event) => event.preventDefault()); // Chrome's menu after a hold
+  element.addEventListener('click', (event) => {
+    if (held) held = false; // the finger that held the button lets go
+    else if (canGrow() && event.target.closest('.more')) onGrow();
+    else onTap();
+  });
+}
+
+// `over` is the button that grows. Returns a function that makes it small again.
+export function grow(over, { look, text, choice, onChoose, onClose }) {
+  const deck = over.parentElement;
+  const layer = make('div', 'grown');
+  const panel = make('div', 'panel');
+  panel.dataset.colour = look.colour;
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', text);
+  const icon = make('span', 'icon');
+  icon.append(iconOf(look));
+  const choose = make('button', 'choose', choice);
+  const cancel = make('button', 'cancel', 'Cancel');
+  const choices = make('div', 'choices');
+  choices.append(cancel, choose);
+  panel.append(icon, make('p', '', text), choices);
+  layer.append(panel);
+
+  // Twice the button, in the same place, but always inside the screen.
+  const width = between(SMALLEST.width, over.offsetWidth * 2, deck.offsetWidth);
+  const height = between(SMALLEST.height, over.offsetHeight * 2, deck.offsetHeight);
+  const left = between(0, over.offsetLeft + (over.offsetWidth - width) / 2, deck.offsetWidth - width);
+  const top = between(0, over.offsetTop + (over.offsetHeight - height) / 2, deck.offsetHeight - height);
+  Object.assign(panel.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+  document.body.append(layer);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const x = over.offsetLeft - left;
+    const y = over.offsetTop - top;
+    panel.animate([
+      { transformOrigin: '0 0', transform: `translate(${x}px, ${y}px) scale(${over.offsetWidth / width}, ${over.offsetHeight / height})` },
+      { transformOrigin: '0 0', transform: 'none' },
+    ], { duration: 160, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+  }
+
+  let closing;
+  const opened = performance.now();
+  function close() {
+    clearTimeout(closing);
+    layer.remove();
+    onClose();
+  }
+  const closeLater = () => {
+    clearTimeout(closing);
+    closing = setTimeout(close, CLOSES_AFTER_MS);
+  };
+  closeLater();
+
+  // Only a touch that began here counts, so neither the finger that held the button nor the second tap
+  // of a double tap can start anything.
+  let began = false;
+  layer.addEventListener('pointerdown', () => {
+    began = performance.now() - opened > SECOND_TAP_MS;
+    closeLater();
+  });
+  layer.addEventListener('click', (event) => {
+    if (event.detail && !began) return; // detail is 0 when a key did it
+    if (event.target === choose) onChoose();
+    if (event.target === layer || event.target === cancel || event.target === choose) close();
+  });
+  return close;
+}

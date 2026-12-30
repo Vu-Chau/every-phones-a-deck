@@ -86,6 +86,25 @@ sequenceDiagram
 
 The button always shows what `watch-pc.ahk` sees, never what a tap was supposed to do. That is why it is also right after you mute with the keyboard.
 
+## A program that is closed
+
+A tap goes to a program and never starts it. Starting takes a second, separate choice:
+
+```mermaid
+flowchart TD
+  WATCH["pc/watch-pc.ahk looks every 0.7 seconds<br/>which programs have a window"] --> OPEN{"Open?"}
+  OPEN -- yes --> PLAIN["Button without a triangle"]
+  OPEN -- no --> TRIANGLE["Button with a triangle"]
+  PLAIN -- "tap" --> GO["Its window comes to the front"]
+  TRIANGLE -- "tap" --> SAYS["The button says it isn't open"]
+  TRIANGLE -- "tap on the triangle,<br/>or hold the button" --> GROWN["The button grows<br/>public/grow.js"]
+  GROWN -- "Start" --> STARTS["POST /api/press with the id and start: true,<br/>then pc/open.ahk with the name and start"]
+  GROWN -- "Cancel, a tap beside it,<br/>or 8 seconds" --> TRIANGLE
+  STARTS --> WATCH
+```
+
+The grown button ignores touches in its first 0.4 seconds, so a double tap on the triangle can't start anything.
+
 ## The phone connects
 
 ```mermaid
@@ -156,8 +175,10 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 
 | To do this | Change this |
 |---|---|
-| Add a function | A line in `src/actions.js`, and what it does in `pc/do.ahk`, or in `pc/open.ahk` for a program. It then shows up in the app to change the buttons. |
-| Start a game from Steam | A line in `pc/open.ahk` with `steam://rungameid/` and the number of the game, which is in the address of its page in the Steam shop |
+| Add a function | A line in `src/actions.js`, and what it does in `pc/do.ahk`. It then shows up in the app to change the buttons. |
+| Add a program | A line in `pc/programs.ahk`: how to recognise its window, and what starts it. Then a line with `program({ … })` and the same name in `src/actions.js`. |
+| Add a game from Steam | The same. What starts it is `steam://rungameid/` and the number of the game, which is in the address of its page in the Steam shop. |
+| How long to hold a button | `HOLD_MS` in `public/grow.js` |
 | Add a drawn icon | `public/icons.js` |
 | Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js` |
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
@@ -186,10 +207,11 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 
 - **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused.
+- **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through the cable.
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page. Its own page may not load anything from elsewhere.
-- **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know.
+- **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
 ## Ports
 
