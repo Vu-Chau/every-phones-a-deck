@@ -129,6 +129,12 @@ flowchart TD
 
 The grown button ignores touches in its first 0.4 seconds, so a double tap on the triangle can't start anything.
 
+**The power button** grows at a normal tap, because it has nothing else to do. Its choices have `opens: true` for that. `pc/do.ahk` then does one of three things:
+
+- **Shut down and restart** use Windows' own `shutdown.exe`, without `/f`. So a program with unsaved work can hold it up, and Windows asks on the screen.
+- **Sleep** only comes back when the PC wakes up again. So a second copy of the script does it 0.7 seconds later, and the phone gets its answer first.
+- **Laptops with Modern Standby** don't have the usual sleep. They sleep when the screen goes off, so the script turns it off. This was written after Microsoft's description and not tried, because our PC has the usual sleep.
+
 **Websites as apps.** Facebook and YouTube Music are websites that someone installed as an app, from Edge, Chrome or the Store. Their windows belong to the browser, so the program's name says nothing. But Windows has an id for each such app. `pc/programs.ahk` asks each browser window for its id, and the start menu for the name that belongs to it. That is also why the buttons Edge and Chrome leave these windows alone. To start one, it looks for that name in the whole start menu. That takes about a second, so `watch-pc.ahk` does it at most every five minutes, and only for an app that is closed. When two browser profiles have the same app, Windows' own list of what was started last decides.
 
 ## The music player
@@ -496,9 +502,10 @@ The file holds only what is in Git, so no settings, keys or saved buttons.
 
 These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
 
-- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, and for the music player one of `previous`, `play`, `next`, `liked`, `open` or the id of a song in its list. Anything else does nothing.
+- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, for Power one of `shut-down`, `restart` and `sleep`, and for the music player one of `previous`, `play`, `next`, `liked`, `open` or the id of a song in its list. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
 - **A tap on a program's button never starts it.** Only the word `start` next to the name does, and only for a function that has something to start. In the list of songs a tap does start YouTube Music, because that is what the list is for.
+- **Switching the PC off takes two taps.** A tap on Power only opens the choices, and a request without a choice does nothing.
 - **The phone can ask for two things besides a button:** one tap on itself for full screen, and its own screen to go off. The second only works while the PC's screen is off.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.

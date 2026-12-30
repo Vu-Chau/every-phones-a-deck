@@ -44,6 +44,19 @@ test('the programs on the list are the ones the scripts know', () => {
   assert.deepEqual([...started, 'youtube-music'].sort(), known.sort()); // that one belongs to the music player
 });
 
+test('the power button only offers, and never does anything by itself', async () => {
+  const power = ACTIONS.find(({ id }) => id === 'power');
+  let look;
+  power.watch((now) => { look = now; });
+  const ids = look.choices.list.map(({ id }) => id);
+  assert.deepEqual([ids, look.choices.opens], [['shut-down', 'restart', 'sleep'], true]);
+  assert.equal(await power.run(), 'Choose one');
+  for (const wrong of ['', 'sleep-now', 'shut-down /f', 'toString']) assert.equal(await power.choose(wrong), 'Nothing to choose');
+  const script = fs.readFileSync(new URL('../pc/do.ahk', import.meta.url), 'utf8');
+  for (const id of ids) assert.ok(script.includes(`case "${id}":`), id);
+  assert.ok(!/shutdown.*\/f\b/i.test(script.replace(/;.*/g, '')), 'unsaved work can hold it up');
+});
+
 test('the standard layout fills fifteen spots', () => {
   const layout = checkLayout(STANDARD, ACTIONS.map(({ id }) => id));
   const tiles = tilesOf(layout, (id) => ACTIONS.find((action) => action.id === id).wide || 1);

@@ -1,5 +1,5 @@
 // A button that grows over its neighbours, with something to choose in it: Start for a program that is
-// closed, or one of several profiles.
+// closed, one of several profiles, or what the PC should do.
 const { iconOf } = await import(`/tile.js${new URL(import.meta.url).search}`);
 
 const HOLD_MS = 450; // how long to hold a button
@@ -10,8 +10,9 @@ const SMALLEST = { width: 340, height: 220 };
 const between = (low, value, high) => Math.max(low, Math.min(value, high));
 const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
 
-// Tells a normal tap from a tap on the triangle or a hold. Both of those only count when `canGrow`.
-export function listenToTile(element, { canGrow, onTap, onGrow }) {
+// Tells a normal tap from a tap on the triangle or a hold. Both of those only count when `canGrow`. With
+// `opens`, a normal tap does the same.
+export function listenToTile(element, { canGrow, opens, onTap, onGrow }) {
   let holding;
   let held = false;
   const letGo = () => clearTimeout(holding);
@@ -28,7 +29,7 @@ export function listenToTile(element, { canGrow, onTap, onGrow }) {
   element.addEventListener('contextmenu', (event) => event.preventDefault()); // Chrome's menu after a hold
   element.addEventListener('click', (event) => {
     if (held) held = false; // the finger that held the button lets go
-    else if (canGrow() && event.target.closest('.more')) onGrow();
+    else if (canGrow() && (opens() || event.target.closest('.more'))) onGrow();
     else onTap(event);
   });
 }

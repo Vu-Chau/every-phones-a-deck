@@ -94,6 +94,12 @@ export const start = (program, says) => orSay(act('open.ahk', program, 'start'),
 export const playSong = (program, { id, list }, says) => orSay(act('open.ahk', program, 'play', id || '-', list || '-'), says);
 export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
 
+const POWER = { 'shut-down': 'Shutting down', restart: 'Restarting', sleep: 'Going to sleep' };
+export async function power(what) {
+  if (!Object.hasOwn(POWER, what)) return 'Nothing to choose';
+  return (await simple(what, "This PC can't sleep", "Windows doesn't allow it")) || POWER[what];
+}
+
 export const useSpeakers = (id) => orSay(actAndWait('speakers', 'switch-speakers.ahk', id), { 3: "They aren't connected" });
 
 export async function switchMicrophone() {

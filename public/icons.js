@@ -18,6 +18,7 @@ const ICONS = {
   folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.500a1.5 1.5 0 0 1-1.5 1.500h-15A1.5 1.5 0 0 1 3 17.500z"/>',
   profile: '<path d="M12 3.500l9 4.500-9 4.500-9-4.500z"/><path d="M3 12.300l9 4.500 9-4.500M3 16.500L12 21l9-4.500"/>',
   windows: '<rect x="3" y="9" width="13" height="11" rx="1.5"/><path d="M8 9V5.500A1.5 1.5 0 0 1 9.5 4h10A1.5 1.5 0 0 1 21 5.500v8a1.5 1.5 0 0 1-1.5 1.500H16"/>',
+  power: '<path d="M12 3v8M7 6.200a8 8 0 1 0 10 0"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   minimize: '<path d="M5 20h14M12 4v10M8 10.5l4 4 4-4"/>',
   grid: '<rect x="3" y="4" width="7.5" height="7" rx="1"/><rect x="13.5" y="4" width="7.5" height="7" rx="1"/><rect x="3" y="13.5" width="7.5" height="7" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7" rx="1"/>',

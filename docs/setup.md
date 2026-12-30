@@ -191,6 +191,13 @@ For a town in Australia you can choose between the two in the app on the PC, nex
 
 Both are free and need no account. [Open-Meteo](https://open-meteo.com/) gets what you type to find your town, then the place of that town, and keeps such requests for up to 90 days. The [Bureau](http://www.bom.gov.au/) only learns which state you want the weather for. Like every website, both see your internet address. The Bureau's files are large, about 70 MB a day. Nothing is asked while the button isn't on the phone.
 
+### Power: shut down, restart or sleep
+
+Drag **Power** from the list onto a button. A tap doesn't switch anything off. It opens three choices: **Shut down**, **Restart** and **Sleep**. Changed your mind? Tap beside them, or wait eight seconds.
+
+- **Save your work first.** A program with something unsaved can hold up a shutdown or a restart, and Windows then asks on the PC's screen what to do. But not every program does that.
+- **The phone can't switch the PC on or wake it,** because the deck runs on the PC. Use the PC's power button, its keyboard or its mouse. The buttons then come back by themselves, after a shutdown or a restart once you have signed in.
+
 ### UniKey: Vietnamese or English
 
 If you type Vietnamese with [UniKey](https://www.unikey.org/), drag **UniKey** from the list onto a button. A tap changes between Vietnamese and English, the same as a click on UniKey's icon near the clock. The button shows a red V for Vietnamese or a blue E for English, also after you change it with the keyboard.

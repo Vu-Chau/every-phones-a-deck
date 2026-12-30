@@ -224,6 +224,7 @@ export function start({ version, update }) {
         : makeTile();
       listenToTile(button.element, {
         canGrow: () => canGrow(looks.get(now.id)),
+        opens: () => looks.get(now.id).choices?.opens,
         onTap: (event) => (now.player ? button.tap(event) : press(now.id)),
         onGrow: () => growTile(now.id),
       });

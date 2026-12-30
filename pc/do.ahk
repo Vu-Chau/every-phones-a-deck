@@ -22,7 +22,37 @@ switch A_Args.Length ? A_Args[1] : "" {
     case "lock": DllCall("LockWorkStation")
     case "unikey": ExitApp SwitchUniKey()
     case "last-window": ExitApp GoToLastWindow() ? 0 : 3
+    case "shut-down": ExitApp ShutDownWith("/s /hybrid") && ShutDownWith("/s") ? 4 : 0     ; hybrid = like the start menu
+    case "restart": ExitApp ShutDownWith("/r") ? 4 : 0
+    case "sleep": ExitApp SleepSoon() ? 0 : 3
+    case "sleep-now": SleepNow()
     default: ExitApp 2
+}
+
+; Without /f, so a program with unsaved work can still hold it up, and Windows asks. Returns 0 when it works.
+ShutDownWith(how) => RunWait('"' A_WinDir '\System32\shutdown.exe" ' how " /t 0", , "Hide")
+
+; Going to sleep only comes back when the PC wakes up. So another copy of this script does it, a moment
+; later, and the phone gets its answer first.
+SleepSoon() {
+    if !(DllCall("PowrProf\IsPwrSuspendAllowed", "char") || AlwaysConnected())
+        return false
+    Run '"' A_AhkPath '" "' A_ScriptFullPath '" sleep-now'
+    return true
+}
+
+SleepNow() {
+    Sleep 700
+    if AlwaysConnected()
+        SendMessage(0x0112, 0xF170, 2, , "Program Manager")     ; such a PC sleeps when its screen goes off
+    else
+        DllCall("PowrProf\SetSuspendState", "char", 0, "char", 0, "char", 0)
+}
+
+; Newer laptops have "Modern Standby" instead of the usual sleep: the field AoAc in what the PC can do.
+AlwaysConnected() {
+    can := Buffer(76, 0)
+    return DllCall("PowrProf\GetPwrCapabilities", "ptr", can, "char") && NumGet(can, 20, "uchar")
 }
 
 ; Like Alt+Tab, but without pressing keys: the window that was used before this one.
