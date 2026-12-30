@@ -180,6 +180,9 @@ body:has(#dark:not([hidden], .lifted, .dim)) .line.run > span { animation-play-s
 #notice { position: fixed; inset: 0; display: grid; align-content: center; gap: .75rem; padding: 2rem max(2rem, env(safe-area-inset-left)); background: rgb(15 23 28 / .88); }
 #notice h1 { font-size: 2.2rem; line-height: 1.05; }
 #notice p { max-width: 26rem; font-size: 1.2rem; line-height: 1.4; }
+#wake { justify-self: start; min-width: 16rem; margin-top: 1rem; padding: 1.4rem 2rem; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 1.5rem; font-weight: 700; touch-action: manipulation; }
+#wake[hidden] { display: none; }
+#wake:active { box-shadow: inset 0 0 0 .5rem currentColor; }
 body:has(#notice:not([hidden])) #deck { filter: grayscale(1); }
 
 #dark { position: fixed; inset: 0; z-index: 1; background: #000; animation: nightfall 1s; touch-action: none; }

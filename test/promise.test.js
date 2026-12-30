@@ -24,7 +24,7 @@ test('the code knows no other addresses than these', ours, () => {
     'dl.google.com', // the setup gets Google's tools there, after a yes
     'open-meteo.com', 'www.bom.gov.au', 'developer.android.com', 'nodejs.org', 'www.autohotkey.com', 'adoptium.net', // only links to click or read
     'schemas.android.com', 'www.w3.org', // names in a file format, never opened
-    'android.app', 'android.net', // parts of Android, not addresses
+    'android.app', 'android.net', 'java.net', 'java.io', // parts of Android and Java, not addresses
     'music.youtube.com', // the app on this PC opens a song there, when someone chooses one
     'www.facebook.com', // how the setup recognises that app on this PC, to take its icon
   ];

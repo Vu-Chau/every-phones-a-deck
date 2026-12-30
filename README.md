@@ -10,6 +10,7 @@ It started as a way to recycle an old Samsung Galaxy A70 instead of buying somet
 - **A music player:** the song, the artist, the cover and the time of what is playing on the PC, with buttons for back, pause and next. It works with YouTube Music, Spotify and most other players, without signing in anywhere. With YouTube Music, holding it shows the current playlist. While nothing plays, it lists your last songs, and a tap plays one.
 - **You choose the buttons** in an app on the PC. Drag them around, give them other colours and make their icons larger or smaller, and the phone changes right away.
 - **Profiles:** make a set of buttons for gaming, another one for work, and change between them on the phone.
+- **The phone can turn the PC on,** when the PC's settings allow it. This needs our Android app, and a PC on a network cable.
 - **The buttons show how things are.** Mute with your keyboard, and the phone shows it too. A small triangle means that a program is closed: tap the triangle, or hold the button, to start it. You can also let one tap start it.
 - **It stays between your phone and your PC.** It works over the USB cable or your own Wi-Fi, encrypted, without an account and without the internet. Only the weather button asks a website, after you choose a town.
 

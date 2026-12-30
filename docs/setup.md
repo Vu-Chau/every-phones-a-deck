@@ -6,7 +6,7 @@ You do steps 1 to 5 once. After that, the deck starts by itself.
 
 > **This has only been tested on our own setup:** one PC with Windows 11 and one Samsung Galaxy A70. On yours, some things may look different or not work right away. An AI can fit it to your PC and phone, and do most of these steps with you: see [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc).
 
-**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Without the cable](#7-without-the-cable-optional) · [8. Two microphones](#8-two-microphones-optional) · [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
+**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Without the cable](#7-without-the-cable-optional) · [8. Two microphones](#8-two-microphones-optional) · [9. Turn on the PC](#9-turn-on-the-pc-from-the-phone-optional) · [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
 
 ## What you need
 
@@ -264,7 +264,7 @@ As long as the PC's screen is on, the phone doesn't sleep and the buttons stay v
 - **When the PC's screen goes off,** the phone's screen goes off too, after 15 seconds without a touch. It doesn't matter whether you used the button **PC screen** or Windows did it by itself. When the PC's screen comes on, the phone's screen does too. If another app was open on the phone, it stays off.
 - **To use the phone while the PC's screen is off,** wake it as you always do, with its power button or a double tap. A tap on **PC screen** then turns the PC's screen on.
 - **A phone with a PIN, pattern or password** asks for it each time it comes on. [This is how to do without](#later).
-- **When the PC is off or out of reach,** the phone says "Waiting for the PC" and goes black after five minutes. The buttons come back by themselves together with the PC.
+- **When the PC is off or out of reach,** the phone says "Waiting for the PC" and goes black after five minutes. The buttons come back by themselves together with the PC. It can also [turn the PC on](#9-turn-on-the-pc-from-the-phone-optional).
 - **To let the phone sleep anyway,** press its power button.
 
 ## 6. The Android app (optional)
@@ -340,6 +340,31 @@ The button **Switch microphone** changes between two microphones, for example a 
 4. Save it, double-click **Set up** again, then click the icon near the clock with the right mouse button and choose **Restart the deck**.
 
 Switching changes the microphone that Windows uses. A call that is already running usually keeps the one it started with.
+
+## 9. Turn on the PC from the phone (optional)
+
+While the PC is off, the phone says "Waiting for the PC". With the Android app from step 6, it also has a button there:
+
+![The phone says Waiting for the PC, over the greyed out buttons, and has a large yellow button Turn on the PC](turn-on.png)
+
+Tap it, wait a minute or two, and sign in to Windows. Then your buttons come back. If the phone's screen is black, tap it first.
+
+**What you need**
+
+- The Android app, built on or after 31 December 2026. If yours is older, do [step 6](#6-the-android-app-optional) again. Your buttons stay as they are.
+- The PC on your network with a **cable**. Over Wi-Fi, most PCs can't be turned on, or only from sleep.
+- The phone on the **same network**, on Wi-Fi, also when it is on the USB cable.
+- The phone must have had the buttons on it at least once since then, because the PC tells it how to do this.
+
+**Allow it on the PC.** Try it from sleep first: tap **Power**, then **Sleep**, wait until the PC is quiet, and tap **Turn on the PC**. That often works right away. If it doesn't, or not after a full shutdown, change these:
+
+1. **In the PC's BIOS.** These are the settings that work before Windows starts. Restart the PC and press the Delete or F2 key again and again until they open. Look for **Wake on LAN**, or a similar name, and switch it on. If there is something called **ErP**, switch that off, because it cuts the power to the network. On MSI boards, both are under **Settings, Advanced**: **Wake Up Event Setup**, then **Resume By PCI-E/Networking Device**, and **Power Management Setup**, then **ErP Ready**. Change nothing else, save, and restart.
+2. **In Windows.** Click the Start button with the right mouse button and choose **Device Manager**. Under **Network adapters**, double-click the one for your cable. Under **Power Management**, tick **Allow this device to wake the computer**. Under **Advanced**, switch on **Wake on Magic Packet**, and **Shutdown Wake-On-Lan** if it is there.
+3. **Fast startup.** In the old Control Panel, open **Power Options**, then **Choose what the power buttons do**, and take the tick from **Turn on fast startup**, if there is one.
+
+Some PCs only wake from sleep, and never after a shutdown. Windows itself promises no more than that.
+
+The signal goes to your own network only, not to the internet. It can turn a PC on and nothing else. Every device on your Wi-Fi could send one, with or without the deck.
 
 ## Let an AI fit it to your PC
 

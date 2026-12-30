@@ -31,7 +31,8 @@ const actions = [
 ];
 const chosen = { columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) };
 let sleeps = 0;
-const { server, show, pcScreen } = createDeckServer({ port: PORT, pairing, actions, layout: { get: () => chosen }, publicDir: folder, tapPhone: async () => { taps += 1; }, sleepPhone: async () => { sleeps += 1; }, log() {} });
+let cards = [];
+const { server, show, pcScreen } = createDeckServer({ port: PORT, pairing, actions, layout: { get: () => chosen }, publicDir: folder, tapPhone: async () => { taps += 1; }, sleepPhone: async () => { sleeps += 1; }, networkCards: () => cards, log() {} });
 
 function ask(method, url, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
@@ -221,4 +222,19 @@ test("the phone's screen only goes off while the PC's screen is off", async () =
   assert.deepEqual([(await sleep({ Cookie })).status, sleeps], [200, 1]);
   pcScreen(true);
   assert.equal((await sleep({ Cookie })).status, 409);
+});
+
+test('only a paired phone hears how to turn the PC on, and the page itself cannot read it', async () => {
+  cards = ['a1b2c3d4e5f6', '001122334455'];
+  const stranger = await ask('GET', '/api/deck');
+  assert.equal(stranger.status, 401);
+  assert.equal(stranger.headers['set-cookie'], undefined);
+  const Cookie = await pair();
+  const known = await ask('GET', '/api/deck', { headers: { Cookie } });
+  assert.match(known.headers['set-cookie'][0], /^wake=a1b2c3d4e5f6-001122334455; HttpOnly; /);
+  assert.equal(JSON.parse(known.text).canWake, true);
+  assert.ok(!known.text.includes(cards[0]));
+  cards = [];
+  const without = await ask('GET', '/api/deck', { headers: { Cookie: `wake=a1b2c3d4e5f6; ${Cookie}` } });
+  assert.deepEqual([without.status, without.headers['set-cookie'], JSON.parse(without.text).canWake], [200, undefined, false]);
 });

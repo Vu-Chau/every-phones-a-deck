@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { ACTIONS, COLOURS, FITS, NAMES, REST, showVolume, STANDARD, weather } from './actions.js';
 import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION, WIFI_FILE } from './config.js';
 import { createLayout } from './layout.js';
+import { networkCards } from './network-cards.js';
 import { createPairing } from './pairing.js';
 import { watch } from './pc.js';
 import { openOnPhone, sleepPhone, tapPhone, wakePhone, watchPhones, works } from './phone.js';
@@ -41,7 +42,7 @@ async function wake() {
 const pairing = createPairing(PAIRED_FILE);
 const layout = createLayout({ file: LAYOUT_FILE, ids: ACTIONS.map(({ id }) => id), standard: STANDARD, log });
 const shared = { version: VERSION, actions: ACTIONS, layout, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR };
-const deck = createDeckServer({ ...shared, port, pairing, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), sleepPhone: goToSleep, log });
+const deck = createDeckServer({ ...shared, port, pairing, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), sleepPhone: goToSleep, networkCards, log });
 deck.server.on('error', stop);
 const openPage = () => openOnPhone({ adb: ADB, serial: phone, port, newCode: pairing.newCode, pageIsOpen: deck.phoneIsWatching });
 const setup = createSetupServer({

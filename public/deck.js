@@ -4,6 +4,7 @@ const { grow, listenToTile } = await import(`/grow.js${search}`);
 const { makePlayer } = await import(`/player.js${search}`);
 const { makeSlider } = await import(`/slider.js${search}`);
 const { aheadOf, makeTimer } = await import(`/timer.js${search}`);
+const { makeWaiting } = await import(`/waiting.js${search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
 const RETRY_MS = 3000;
@@ -13,15 +14,6 @@ const SECOND_TAP_MS = 400;
 const TIMER_CLOSES_AFTER_MS = 30 * 1000; // setting a time takes longer than choosing
 
 const deck = document.querySelector('#deck');
-const notice = document.querySelector('#notice');
-
-function showNotice(title, text) {
-  notice.querySelector('h1').textContent = title;
-  notice.querySelector('p').textContent = text;
-  notice.hidden = false;
-}
-const showWaiting = () => showNotice('Waiting for the PC', 'The deck comes back by itself when the PC is on.');
-const showUnpaired = () => showNotice('Not paired yet', 'Connect the phone to the PC with the cable. The PC then pairs it by itself.');
 
 // A browser only allows full screen after a tap, and turning the page only in full screen.
 // So any tap does both when needed. Our own app is full screen already, so there it isn't.
@@ -142,6 +134,7 @@ export function start({ version, update }) {
   let stopped = false;
   let justSeen = false;
   const layer = makeLayer();
+  const waiting = makeWaiting(document.querySelector('#notice'));
 
   // `more` says what was chosen in a grown button: { start: true } or { choice: an id }.
   // `slides` is while a finger still moves.
@@ -212,11 +205,11 @@ export function start({ version, update }) {
   }
 
   function lose() {
-    showWaiting();
+    waiting.show();
     layer.pcIsThere(false);
   }
   function heard() {
-    notice.hidden = true;
+    waiting.hide();
     layer.pcIsThere(true);
     clearTimeout(silence);
     silence = setTimeout(lose, SILENCE_MS);
@@ -231,14 +224,15 @@ export function start({ version, update }) {
     const response = await fetch('/api/deck');
     if (stopped) return false;
     if (response.status === 401) {
-      showUnpaired();
+      waiting.showUnpaired();
       return false;
     }
-    const { buttons: list, columns, rows, screenOn, version: newest } = await response.json();
+    const { buttons: list, columns, rows, screenOn, canWake, version: newest } = await response.json();
     if (newest !== version && !version.startsWith(`${newest}-`)) {
       update(newest);
       return false;
     }
+    waiting.pcCanWake(canWake);
     layer.pcScreen(screenOn);
     grown?.close();
     buttons.clear();
@@ -323,6 +317,7 @@ export function start({ version, update }) {
     stop() {
       stopped = true;
       grown?.close();
+      waiting.remove();
       layer.remove();
       document.removeEventListener('visibilitychange', seen);
       rest();

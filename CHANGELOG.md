@@ -16,6 +16,7 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **A thin line in the music player** shows how far the song is.
 - **The song's name and the artist can be larger or smaller,** each with a slider in the app on the PC.
 - **A power button.** A tap opens three choices: shut down, restart and sleep.
+- **Turn on the PC from the phone.** While the PC is off, the phone has a button for it. This needs the newest Android app and a PC on a network cable, and some PCs need a setting for it.
 - **Shut down later.** Set a time, or how long from now. The button then counts down.
 - **The PC says so before it shuts down or restarts,** in a small window with a button to stop it: ten seconds before when you choose it now, and one minute before when you set it for later.
 - **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.

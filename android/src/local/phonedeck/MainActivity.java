@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -17,19 +18,31 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
  * A frame around the page from the PC: full screen, sideways, and the screen stays on. Everything
- * on the page, and everything it can do, comes from the PC.
+ * on the page, and everything it can do, comes from the PC. The one thing it does itself is to turn the
+ * PC on, because then there is no PC to ask.
  */
 public final class MainActivity extends Activity {
     private static final String HOME = "http://localhost:8484/";
+    private static final String TURN_ON = "phonedeck:wake"; // the page opens this for its button
     private static final long RETRY_MS = 2000;
+    private static final long PATIENCE_MS = 90000; // for the PC to start, before it can be tried again
+    private static final int PAPER = 0xFFF1E7D0;
+    private static final int AMBER = 0xFFF0B53C;
+    private static final int INK = 0xFF1F1A10;
 
     private final Handler later = new Handler(Looper.getMainLooper());
     private WebView page;
-    private TextView waiting;
+    private LinearLayout waiting;
+    private TextView says;
+    private TextView turnOn;
+    private PcSwitch pc;
+    private long asked = -PATIENCE_MS; // when it last sent the signal
+    private boolean noWifi; // at the last tap
     private boolean failed;
     private WirelessDebugging wireless;
 
@@ -46,16 +59,13 @@ public final class MainActivity extends Activity {
         page.getSettings().setJavaScriptEnabled(true);
         page.getSettings().setTextZoom(100); // the page chooses its own sizes
         page.getSettings().setAllowContentAccess(false);
-        // The page uses this name to know that it doesn't have to ask for full screen.
-        page.getSettings().setUserAgentString(page.getSettings().getUserAgentString() + " PhoneDeckApp");
+        // The page uses this name to know that it doesn't have to ask for full screen. From 2 on, the app can
+        // turn the PC on.
+        page.getSettings().setUserAgentString(page.getSettings().getUserAgentString() + " PhoneDeckApp/2");
         page.setWebViewClient(new Client());
 
-        waiting = new TextView(this);
-        waiting.setText("Waiting for the PC\n\nThe deck comes by itself when the PC is on and the phone is on the cable or on your Wi-Fi.");
-        waiting.setTextColor(0xFFF1E7D0);
-        waiting.setTextSize(20);
-        waiting.setGravity(Gravity.CENTER);
-        waiting.setBackgroundColor(getColor(R.color.night));
+        pc = new PcSwitch(this, HOME);
+        makeWaiting();
 
         FrameLayout both = new FrameLayout(this);
         both.addView(page);
@@ -73,6 +83,44 @@ public final class MainActivity extends Activity {
         if (intent.hasExtra("code")) open(intent);
     }
 
+    /** What is there while the page can't load, such as after a restart of the phone while the PC is off. */
+    private void makeWaiting() {
+        int space = Math.round(24 * getResources().getDisplayMetrics().density);
+        says = new TextView(this);
+        says.setTextColor(PAPER);
+        says.setTextSize(20);
+        says.setGravity(Gravity.CENTER);
+        turnOn = new TextView(this);
+        turnOn.setText("Turn on the PC");
+        turnOn.setTextColor(INK);
+        turnOn.setTextSize(24);
+        turnOn.setBackgroundColor(AMBER);
+        turnOn.setPadding(2 * space, space, 2 * space, space);
+        turnOn.setOnClickListener(view -> {
+            noWifi = !pc.turnOn();
+            if (!noWifi) asked = SystemClock.elapsedRealtime();
+            drawWaiting();
+        });
+        waiting = new LinearLayout(this);
+        waiting.setOrientation(LinearLayout.VERTICAL);
+        waiting.setGravity(Gravity.CENTER);
+        waiting.setBackgroundColor(getColor(R.color.night));
+        waiting.setPadding(space, space, space, space);
+        waiting.addView(says);
+        LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        below.topMargin = space;
+        waiting.addView(turnOn, below);
+        drawWaiting();
+    }
+
+    private void drawWaiting() {
+        boolean starting = SystemClock.elapsedRealtime() - asked < PATIENCE_MS;
+        if (noWifi) says.setText("The phone isn't on your Wi-Fi\n\nIt needs your Wi-Fi at home to turn on the PC.");
+        else if (starting) says.setText("Turning on the PC\n\nThis can take a minute or two. Sign in to Windows, and your buttons come back.");
+        else says.setText("Waiting for the PC\n\nThe deck comes by itself when the PC is on and the phone is on the cable or on your Wi-Fi.");
+        turnOn.setVisibility(pc.isKnown() && !starting ? View.VISIBLE : View.GONE);
+    }
+
     /** The PC starts the app with a code that pairs it once. Opened by hand, it is paired already. */
     private void open(Intent intent) {
         String code = intent.getStringExtra("code");
@@ -84,13 +132,19 @@ public final class MainActivity extends Activity {
     private final class Client extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            return !request.getUrl().toString().startsWith(HOME); // nothing but the deck
+            String url = request.getUrl().toString();
+            if (url.equals(TURN_ON)) {
+                view.evaluateJavascript("window.dispatchEvent(new CustomEvent('wake', { detail: " + pc.turnOn() + " }))", null);
+                return true;
+            }
+            return !url.startsWith(HOME); // nothing but the deck
         }
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (!request.isForMainFrame()) return;
             failed = true;
+            drawWaiting();
             waiting.setVisibility(View.VISIBLE);
             later.removeCallbacksAndMessages(null);
             later.postDelayed(() -> {
@@ -101,7 +155,10 @@ public final class MainActivity extends Activity {
 
         @Override
         public void onPageFinished(WebView view, String url) {
-            if (!failed) waiting.setVisibility(View.GONE);
+            if (failed) return;
+            waiting.setVisibility(View.GONE);
+            asked = -PATIENCE_MS;
+            noWifi = false;
         }
 
         @Override

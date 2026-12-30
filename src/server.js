@@ -3,11 +3,11 @@ import path from 'node:path';
 import { shown, tilesOf } from './layout.js';
 import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
 
-const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'line.js', 'grow.js', 'timer.js', 'slider.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'line.js', 'grow.js', 'timer.js', 'slider.js', 'waiting.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 const MAX_BODY = 1024;
 const allInOrder = (actions) => ({ columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) });
 
-export function createDeckServer({ port, version = 'dev', pairing, actions, layout = { get: () => allInOrder(actions) }, publicDir, picturesDir = '', tapPhone = async () => {}, sleepPhone = async () => {}, log = console.log }) {
+export function createDeckServer({ port, version = 'dev', pairing, actions, layout = { get: () => allInOrder(actions) }, publicDir, picturesDir = '', tapPhone = async () => {}, sleepPhone = async () => {}, networkCards = () => [], log = console.log }) {
   const byId = new Map(actions.map((action) => [action.id, action]));
   const files = new Map([
     ['/', path.join(publicDir, 'index.html')],
@@ -101,9 +101,13 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     if (!paired) return send(res, 401, { message: 'Not paired' });
 
     if (route === 'GET /api/deck') {
+      // Our app reads this cookie to turn the PC on when nobody is here to ask. The page can't.
+      const cards = networkCards();
+      if (cards.length) res.setHeader('Set-Cookie', `wake=${cards.join('-')}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000`);
       return send(res, 200, {
         version,
         screenOn,
+        canWake: cards.length > 0,
         columns: layout.get().columns,
         rows: layout.get().rows,
         buttons: tilesOf(layout.get(), usualOf).map((tile) => tile && { ...lookOf(byId.get(tile.id)), ...tile }),

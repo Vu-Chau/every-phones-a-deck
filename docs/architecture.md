@@ -467,6 +467,36 @@ sequenceDiagram
 - **The app's part** is `WirelessDebugging.java`, and `AfterRestart.java` for a restart. Both do nothing without the permission `WRITE_SECURE_SETTINGS`, which only the PC can give. On a Wi-Fi that isn't allowed, Android asks. Android 11 asked once more after a restart of the phone. The app tries twice and then waits for the next time the Wi-Fi comes back.
 - **With both connections, `adb` lists the phone twice,** so every command needs `-s` and the right one. `pickPhone` in `src/phone.js` chooses.
 
+## Turning the PC on
+
+While the PC is off, there is no server to ask. So this is the one thing that our app does by itself, with Wake-on-LAN, a signal that network cards understand.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Server as src/server.js
+  participant Page as public/waiting.js
+  participant App as PcSwitch.java
+  participant Card as The PC's network card
+
+  Note over Server,App: while the PC is on
+  Page->>Server: GET /api/deck
+  Server-->>App: cookie "wake", the addresses of the network cards
+  Server-->>Page: canWake, but not the addresses
+  Note over Server,Card: the PC is off
+  Page->>Page: "Waiting for the PC", with the button
+  Page->>App: opens phonedeck:wake
+  App->>Card: the signal, three times, to everyone on the Wi-Fi
+  App-->>Page: event "wake", false when there is no Wi-Fi
+  Note over Page: after 90 seconds without the PC: Try again
+```
+
+- **`src/network-cards.js` picks the cards** that are on a network right now, at most four. It leaves out the ones that programs make up.
+- **The addresses are in a cookie,** because the app can read those of its page at any time, also after a restart of the phone. The page itself can't read this one. Only a paired phone gets it.
+- **The button is there twice.** Mostly the page is still open when the PC goes off, and shows it. When the page can't load, such as after a restart of the phone, the app has its own.
+- **The app says `PhoneDeckApp/2` in its name for the browser.** An older app has no number there, and its page shows no button.
+- **Nobody answers the signal.** So neither the app nor the page knows whether it arrived. They only see the PC come back.
+
 ## From a change to the running deck
 
 ```mermaid
@@ -538,6 +568,7 @@ Some things to keep to:
 | Smaller lines on a button | `detail` and `foot` in its look. The button Weather is the example. |
 | How long someone can stop a shutdown or a restart | `SECONDS` in `src/power.js`, and `WARNS_MS` in `src/timer.js` for a later one |
 | How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
+| What the phone says while the PC is away | `public/waiting.js`, and `makeWaiting` in `MainActivity.java` for when the page can't load |
 | How the volume bar looks and moves | `public/slider.js`, and `.slider` in `public/deck.css` |
 | How the volume bar on the PC looks, and how long it stays | `pc/volume-bar.ahk` |
 | How large a step of Quieter and Louder is | `StepVolume` in `pc/do.ahk` |
@@ -586,6 +617,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Switching the PC off takes two taps.** A tap on Power only opens the choices, and a request without a choice does nothing. After that, someone at the PC still has ten seconds to stop it.
 - **The phone can ask for two things besides a button:** one tap on itself for full screen, and its own screen to go off. The second only works while the PC's screen is off.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
+- **The signal that turns the PC on can do nothing else.** The app sends it to the home network only, and any device there could send one too.
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
