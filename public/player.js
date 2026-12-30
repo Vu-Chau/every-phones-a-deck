@@ -72,16 +72,11 @@ export function makePlayer({ id, span, onPress }) {
   function drawCover() {
     if (now.cover === shownCover && cover.hasChildNodes()) return;
     shownCover = now.cover;
-    const drawNone = () => { cover.replaceChildren(drawIcon('music')); element.style.removeProperty('--ratio'); };
-    if (!shownCover) return drawNone();
+    if (!shownCover) return cover.replaceChildren(drawIcon('music'));
     const image = Object.assign(new Image(), { alt: '', draggable: false });
     const wanted = shownCover;
-    image.onload = () => {
-      if (shownCover !== wanted) return;
-      cover.replaceChildren(image);
-      element.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight || 1);
-    };
-    image.onerror = () => { if (shownCover === wanted) drawNone(); };
+    image.onload = () => { if (shownCover === wanted) cover.replaceChildren(image); };
+    image.onerror = () => { if (shownCover === wanted) cover.replaceChildren(drawIcon('music')); };
     image.src = `/api/cover?of=${id}&n=${wanted}`;
     return undefined;
   }

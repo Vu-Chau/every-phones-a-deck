@@ -42,7 +42,7 @@ body {
 }
 
 /* The music player. Its parts lie edge to edge like the buttons, and it gets darker when it is silent.
-   The cover shows whole in a space as big as one button, with the player's icon on its corner. */
+   The cover is as big as one button, with the player's icon on its corner. */
 .player { --cell: var(--slate); --shade: rgb(15 23 28 / .6); container-type: size; display: grid; grid-template: "cover words words words" 2fr "cover previous play next" 3fr / auto 1fr 1fr 1fr; gap: var(--gap); min-width: 0; touch-action: manipulation; cursor: pointer; }
 .player[data-colour] { background: none; }
 .player[data-colour="amber"] { --cell: var(--amber); }
@@ -57,15 +57,14 @@ body {
 .player[data-state="playing"] { --shade: transparent; }
 .player > * { min-width: 0; min-height: 0; background: linear-gradient(var(--shade), var(--shade)), var(--cell); }
 .player .cover { grid-area: cover; position: relative; display: grid; place-items: center; width: calc((100cqw - 2 * var(--gap)) / 3); overflow: hidden; }
-.player .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.player .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .player .cover svg { width: 45cqh; height: 45cqh; opacity: .6; }
 .player .words { grid-area: words; display: grid; grid-template: "title title" auto "artist time" auto / 1fr auto; align-content: center; align-items: baseline; column-gap: .75rem; padding: 0 .75rem 0 .9rem; line-height: 1.2; }
 .player .words * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player b { grid-area: title; font-size: clamp(.8rem, 15cqh, 1.8rem); }
 .player .artist { grid-area: artist; font-size: clamp(.75rem, 13cqh, 1.5rem); }
 .player .time { grid-area: time; font-size: clamp(.75rem, 13cqh, 1.5rem); font-variant-numeric: tabular-nums; }
-/* On the corner of the picture itself, also when that leaves strips beside it or above it. --ratio is its width by its height. */
-.player .logo { --space: calc((100cqw - 2 * var(--gap)) / 3); --width: min(var(--space), 100cqh * var(--ratio, 1)); --height: min(100cqh, var(--space) / var(--ratio, 1)); grid-area: cover; place-self: end; width: calc(.28 * min(var(--space), 100cqh)); height: auto; margin: 0 calc((var(--space) - var(--width)) / 2 + 3cqh) calc((100cqh - var(--height)) / 2 + 3cqh) 0; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
+.player .logo { grid-area: cover; place-self: end; width: calc(.28 * min(100cqh, 100cqw / 3)); margin: 4cqh; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
 .player button { display: grid; place-items: center; padding: 0; border: 0; color: inherit; touch-action: manipulation; }
 .player button svg { width: min(30cqh, 9rem); height: min(30cqh, 9rem); pointer-events: none; }
 .player .play svg { fill: currentColor; }
