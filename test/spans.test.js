@@ -46,6 +46,14 @@ test('a function goes where it fits, without taking anything off', () => {
   assert.equal(emptySpot(read('W . . b .'), 'n', widthOf), 4);
 });
 
+test('with two columns, a wide button gets two spots and nothing falls outside', () => {
+  assert.deepEqual(after('a b', 'W', 1, 2), ['W .', 'a', 'b']);
+  assert.deepEqual(after('a b c d', 'W', 3, 2), ['a b W .', 'c', 'd']);
+  assert.deepEqual(after('W . c d', 'W', 2, 2), ['c d W .']);
+  assert.equal(emptySpot(read('a b . .', 2), 'W', widthOf), 2);
+  assert.equal(emptySpot(read('a . . b', 2), 'W', widthOf), -1);
+});
+
 test('the phone gets a wide button once, and only empty spots when it is off', () => {
   const layout = read('a W . . b');
   assert.deepEqual(tilesOf(layout, widthOf), [{ id: 'a', span: 1 }, { id: 'W', span: 3 }, { id: 'b', span: 1 }]);

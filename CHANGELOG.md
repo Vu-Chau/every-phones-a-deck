@@ -7,6 +7,7 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **Start music from the phone.** While nothing plays, the music player shows a list of songs that you scroll with a finger: your liked songs, and the last 20 that played. A tap opens YouTube Music on the PC and plays that song. It needs YouTube Music as an app on your PC.
 - **Hold the music player to see the current playlist,** while a song plays or is paused. A tap on a song goes to it. This needs YouTube Music as an app on your PC.
 - **You choose what is in the list when nothing plays:** one switch for your liked songs and one for the last songs. The last songs stay on your PC, and switching them off also deletes them.
+- **Layouts with 2, 3, 4 and 5 large buttons,** next to the ones with 6 to 24.
 - **The song's name and the artist can be larger or smaller,** each with a slider in the app on the PC.
 - **A power button.** A tap opens three choices: shut down, restart and sleep.
 - **Shut down later.** Set a time, or how long from now. The button then counts down.

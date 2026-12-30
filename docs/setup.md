@@ -86,7 +86,8 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 - **Give a button something else to do:** drag a function from the list on the right onto it.
 - **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back. Some buttons look different when something is off, muted or paused. They have a second row of colours for that.
 - **Make the icons larger or smaller:** move the slider **All icons**, below the buttons. To change only one, click that button and move **Icon size**. It then keeps its own size, until you click **Same as all**. When a text needs the space, a large icon becomes a little smaller by itself.
-- **Remove a button, or change how many there are:** click it, or choose another size.
+- **Remove a button:** click it, then **Empty this spot**.
+- **Change how many buttons there are:** choose another **Size**, from 2 large ones to 24. A smaller size only hides the other buttons. They come back with a larger one.
 
 The phone changes right away. There is nothing to save.
 

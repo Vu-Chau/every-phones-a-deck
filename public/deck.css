@@ -43,7 +43,7 @@ body {
 
 /* The music player. Its parts lie edge to edge like the buttons, and it gets darker when it is silent.
    The cover is as big as one button, with the player's icon on its corner. */
-.player { --cell: var(--slate); --shade: rgb(15 23 28 / .6); container-type: size; display: grid; grid-template: "cover words words words" 2fr "cover previous play next" 3fr / auto 1fr 1fr 1fr; gap: var(--gap); min-width: 0; touch-action: manipulation; cursor: pointer; }
+.player { --cell: var(--slate); --shade: rgb(15 23 28 / .6); container-type: size; --row: min((100cqh - 2 * var(--gap)) / 2.3, 6.5rem); display: grid; grid-template: "cover words words words" 2fr "cover previous play next" 3fr / auto 1fr 1fr 1fr; gap: var(--gap); min-width: 0; touch-action: manipulation; cursor: pointer; }
 .player[data-colour] { background: none; }
 .player[data-colour="amber"] { --cell: var(--amber); }
 .player[data-colour="ochre"] { --cell: var(--ochre); }
@@ -66,9 +66,9 @@ body {
 .player .cover svg { width: 45cqh; height: 45cqh; opacity: .6; }
 .player .words { grid-area: words; display: grid; grid-template: "title title" max-content "artist time" max-content / 1fr auto; align-content: safe center; align-items: baseline; column-gap: .75rem; padding: .2rem .75rem .2rem .9rem; line-height: 1.2; }
 .player .time { white-space: nowrap; }
-.player b { grid-area: title; font-size: calc(clamp(.8rem, 15cqh, 1.8rem) * var(--song-size, 1) * var(--shrink, 1)); }
-.player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, 1.5rem) * var(--artist-size, 1) * var(--shrink, 1)); }
-.player .time { grid-area: time; font-size: calc(clamp(.75rem, 13cqh, 1.5rem) * min(1, var(--artist-size, 1))); font-variant-numeric: tabular-nums; }
+.player b { grid-area: title; font-size: calc(clamp(.8rem, 15cqh, max(1.8rem, min(5cqw, 3rem))) * var(--song-size, 1) * var(--shrink, 1)); }
+.player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, max(1.5rem, min(4.2cqw, 2.5rem))) * var(--artist-size, 1) * var(--shrink, 1)); }
+.player .time { grid-area: time; font-size: calc(clamp(.75rem, 13cqh, max(1.5rem, min(4.2cqw, 2.5rem))) * min(1, var(--artist-size, 1))); font-variant-numeric: tabular-nums; }
 .player .logo { grid-area: cover; place-self: end; width: calc(min(.28 * var(--icon, 1), .42) * min(100cqh, 100cqw / 3)); margin: 4cqh; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
 .player button { display: grid; place-items: center; padding: 0; border: 0; color: inherit; touch-action: manipulation; }
 .player button svg { --size: calc(min(30cqh, 9rem) * var(--icon, 1)); width: var(--size); max-width: 90%; height: var(--size); pointer-events: none; }
@@ -93,10 +93,10 @@ body {
 .player.choosing > * { display: none; }
 .player.choosing > .songs { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--gap); background: none; }
 /* With more than fit, a part of the next ones shows that there are more. */
-.player.choosing > .songs.scrolls { grid-auto-rows: calc((100cqh - 2 * var(--gap)) / 2.3); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
+.player.choosing > .songs.scrolls { grid-auto-rows: var(--row); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
 .player .song { position: relative; grid-template: 1fr / auto 1fr; place-items: stretch; min-width: 0; min-height: 0; overflow: hidden; background: linear-gradient(var(--shade), var(--shade)), var(--cell); font: inherit; text-align: left; }
 .player .song:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.player .song .picture { position: relative; display: grid; place-items: center; width: calc((100cqh - 2 * var(--gap)) / 2.3); overflow: hidden; }
+.player .song .picture { position: relative; display: grid; place-items: center; width: var(--row); overflow: hidden; }
 .player .song .picture :is(svg, img) { width: 55%; height: 55%; max-width: none; object-fit: contain; pointer-events: none; }
 .player .song .picture .cover-of { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .player .song .names { grid-column: 2; display: grid; grid-template: "title" max-content "artist" max-content / 1fr; align-content: safe center; min-width: 0; min-height: 0; padding: .2rem .6rem; line-height: 1.15; }

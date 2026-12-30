@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spansOf } from '../public/spans.js';
 
-export const SIZES = [[3, 2], [4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [5, 4], [6, 4]]; // columns, rows
+export const SIZES = [[2, 1], [3, 1], [2, 2], [5, 1], [3, 2], [4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [5, 4], [6, 4]]; // columns, rows
 export const ICON_SIZES = { least: 50, most: 175, usual: 100 }; // percent, also for the names in the music player
 const SPOTS = 24; // the most that fit; a smaller size keeps the others in mind
 const PROFILES = 8;

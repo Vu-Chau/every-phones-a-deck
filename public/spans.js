@@ -20,7 +20,8 @@ const range = (start, length) => Array.from({ length }, (_, i) => start + i);
 
 // Puts a function on a spot, in the layout it is given. A wide one moves to the left until it fits in
 // the row. When it was on the phone already, the buttons in its way get the spots that it leaves.
-// Otherwise they go off the phone. Returns where it is now, and which functions went off.
+// Otherwise they go off the phone. Returns where it is now, and which functions went off. In a layout with
+// two columns, a button that likes three spots gets two.
 export function place(layout, id, spot, widthOf) {
   const { columns, rows, buttons } = layout;
   const from = buttons.findIndex((button) => button?.id === id);
@@ -30,7 +31,7 @@ export function place(layout, id, spot, widthOf) {
     const { off } = place(layout, there.id, from, widthOf);
     return { spot: buttons.findIndex((button) => button?.id === id), off };
   }
-  const width = widthOf(id);
+  const width = Math.min(widthOf(id), columns);
   const start = Math.min(spot, spot - (spot % columns) + columns - width);
   const taken = range(start, width);
   const left = from < 0 ? [] : range(from, spansOf(layout, widthOf)[from] || 1);
@@ -47,7 +48,7 @@ export function place(layout, id, spot, widthOf) {
 // The first place where a function fits without taking anything off, or -1.
 export function emptySpot(layout, id, widthOf) {
   const spans = spansOf(layout, widthOf);
-  const width = widthOf(id);
+  const width = Math.min(widthOf(id), layout.columns);
   return spans.findIndex((_, spot) => (spot % layout.columns) + width <= layout.columns
     && range(spot, width).every((i) => spans[i] === 1 && !layout.buttons[i]));
 }

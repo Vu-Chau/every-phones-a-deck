@@ -38,9 +38,9 @@
 .button .icon { --size: calc(min(40cqh, 34cqw) * var(--icon, 1)); width: var(--size); height: var(--size); max-height: 100%; }
 .button svg, .button img { display: block; width: 100%; height: 100%; object-fit: contain; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.button .label { font-size: calc(clamp(.8rem, min(15cqh, 11.5cqw), 2rem) * var(--shrink, 1)); font-weight: 700; line-height: 1.1; }
+.button .label { font-size: calc(clamp(.8rem, min(15cqh, 11.5cqw), 3rem) * var(--shrink, 1)); font-weight: 700; line-height: 1.1; }
 /* With a second line, the first one is the big one: the temperature, for example. */
-.button .detail { font-size: clamp(.8rem, min(16cqh, 12cqw), 2rem); line-height: 1.1; }
+.button .detail { font-size: clamp(.8rem, min(16cqh, 12cqw), 3rem); line-height: 1.1; }
 .button:has(.detail) { gap: .1rem; }
 .button:has(.detail) .icon { --size: min(min(32cqh, 30cqw) * var(--icon, 1), 42cqw); }
 .button:has(.detail):not([data-state="off"], [data-state="set"]) .label { font-size: clamp(1.1rem, min(32cqh, 28cqw), 5rem); line-height: 1; }
