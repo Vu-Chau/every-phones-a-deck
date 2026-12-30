@@ -2,9 +2,11 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
-## Next
+## 1.1.0 (30 December 2026)
 
-- **A music player.** A wide button shows the song, the artist, the cover and the time of what is playing on the PC, with back, pause and next. It works with YouTube Music, Spotify and most other players, and it is part of the standard layout. You choose how the cover fills its space. Your own layout stays as it is: drag **Music player** onto it to use it.
+Music, weather, and more to choose. Your own layout stays as it is: drag the new buttons onto it in the app on the PC.
+
+- **A music player.** A wide button shows the song, the artist, the cover and the time of what is playing on the PC, with back, pause and next. It works with YouTube Music, Spotify and most other players, and it is part of the standard layout. You choose how the cover fills its space.
 - **Every button can have another colour.** Click it in the app on the PC and pick one. The usual colours stay until you do. Buttons that change, such as the microphones when they are muted, can have a second colour for that.
 - **A switch for UniKey,** between typing Vietnamese and English. It shows which one is on, with a red V or a blue E.
 - **The weather.** A button shows the temperature and the chance of rain where you live. Type your town in the app on the PC.
