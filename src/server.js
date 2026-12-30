@@ -18,8 +18,22 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   const busy = new Set(); // ids of buttons whose action is still running
   const looks = new Map(); // id -> how the button looks right now, when that can change
   function lookOf({ id, label, icon, picture, colour, player, logo, long }) {
-    const chosen = layout.get().buttons.find((button) => button?.id === id);
-    return { id, label, icon, picture, colour: chosen?.colour || colour, otherColour: chosen?.otherColour, player, fit: chosen?.fit, ...(long && { names: chosen?.names || 'shrink', rest: chosen?.rest || 'wrap' }), logo: chosen?.logo === false ? undefined : logo, ...looks.get(id) };
+    const { buttons, iconSize } = layout.get();
+    const chosen = buttons.find((button) => button?.id === id) || {};
+    return {
+      id,
+      label,
+      icon,
+      iconSize: chosen.iconSize || iconSize,
+      picture,
+      colour: chosen.colour || colour,
+      otherColour: chosen.otherColour,
+      player,
+      fit: chosen.fit,
+      ...(long && { names: chosen.names || 'shrink', rest: chosen.rest || 'wrap' }),
+      logo: chosen.logo === false ? undefined : logo,
+      ...looks.get(id),
+    };
   }
   const widthOf = (id) => byId.get(id).wide || 1;
 

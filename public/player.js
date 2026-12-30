@@ -112,6 +112,7 @@ export function makePlayer({ id, span, onPress }) {
       now = look;
       heard = performance.now();
       element.dataset.fit = now.fit || 'crop';
+      element.style.setProperty('--icon', (now.iconSize || 100) / 100);
       clearTimeout(expecting);
       drawState(now.state);
       drawCover();

@@ -1,6 +1,6 @@
 import http from 'node:http';
 import path from 'node:path';
-import { SIZES } from './layout.js';
+import { ICON_SIZES, SIZES } from './layout.js';
 import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
 
 const MAX_BODY = 32768;
@@ -21,7 +21,7 @@ export function createSetupServer({ port, version = 'dev', actions, colours = []
     if (!url) return undefined;
     const route = `${req.method} ${url.pathname}`;
     if (req.method === 'GET' && files.has(url.pathname)) return sendFile(res, files.get(url.pathname));
-    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, colours, fits, names, rest, town: weather?.town(), source: weather?.source(), functions, ...layout.all(), standard: layout.standard });
+    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, iconSizes: ICON_SIZES, colours, fits, names, rest, town: weather?.town(), source: weather?.source(), functions, ...layout.all(), standard: layout.standard });
     if (route === 'POST /api/layout') {
       let next;
       try {

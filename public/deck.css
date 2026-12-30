@@ -69,9 +69,9 @@ body {
 .player b { grid-area: title; font-size: calc(clamp(.8rem, 15cqh, 1.8rem) * var(--shrink, 1)); }
 .player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, 1.5rem) * var(--shrink, 1)); }
 .player .time { grid-area: time; font-size: clamp(.75rem, 13cqh, 1.5rem); font-variant-numeric: tabular-nums; }
-.player .logo { grid-area: cover; place-self: end; width: calc(.28 * min(100cqh, 100cqw / 3)); margin: 4cqh; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
+.player .logo { grid-area: cover; place-self: end; width: calc(min(.28 * var(--icon, 1), .42) * min(100cqh, 100cqw / 3)); margin: 4cqh; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
 .player button { display: grid; place-items: center; padding: 0; border: 0; color: inherit; touch-action: manipulation; }
-.player button svg { width: min(30cqh, 9rem); height: min(30cqh, 9rem); pointer-events: none; }
+.player button svg { --size: calc(min(30cqh, 9rem) * var(--icon, 1)); width: var(--size); max-width: 90%; height: var(--size); pointer-events: none; }
 .player .play svg { fill: currentColor; }
 .player .previous { grid-area: previous; }
 .player .play { grid-area: play; }
@@ -83,8 +83,8 @@ body {
 /* With less room, the picture goes first, then back and next. */
 .player:not([data-span="3"]) { grid-template: "words words words" 2fr "previous play next" 3fr / 1fr 1fr 1fr; }
 .player:not([data-span="3"]) .cover { display: none; }
-.player[data-span="2"][data-fit] .logo { grid-area: words; place-self: center end; width: 28cqh; margin: 0 .75rem; filter: none; }
-.player[data-span="2"]:has(.logo) .words { padding-right: calc(28cqh + 1.5rem); }
+.player[data-span="2"][data-fit] .logo { grid-area: words; place-self: center end; width: min(28cqh * var(--icon, 1), 34cqh); margin: 0 .75rem; filter: none; }
+.player[data-span="2"]:has(.logo) .words { padding-right: calc(min(28cqh * var(--icon, 1), 34cqh) + 1.5rem); }
 .player[data-span="1"] { grid-template: "words" 2fr "play" 3fr / 1fr; }
 .player[data-span="1"] :is(.previous, .next, .logo) { display: none; }
 

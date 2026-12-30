@@ -10,6 +10,7 @@ let profiles; // [{ id, name, columns, rows, buttons: [{ id, on } or null] }], t
 let layout; // the one of them that is on the phone, and in this app
 let changes = 0;
 let standard;
+let iconSizes; // { least, most, usual }, in percent
 let colours; // [{ id, name }]
 let fits; // the same, for the cover in the music player
 let names; // the same, for the size of names that are too long
@@ -28,9 +29,9 @@ const nameOf = (id) => functions.get(id).label;
 const widthOf = (id) => functions.get(id).wide || 1;
 // How a function looks where it is now, with its own colour when it has one.
 function lookOf(id) {
-  const { colour, logo } = layout.buttons[spotOf(id)] || {};
+  const { colour, iconSize, logo } = layout.buttons[spotOf(id)] || {};
   const usual = functions.get(id);
-  return { ...usual, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
+  return { ...usual, iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
 }
 const inWords = (names) => new Intl.ListFormat('en').format(names);
 
@@ -245,6 +246,8 @@ function drawChosen() {
   if (!usual?.town) $('#towns').replaceChildren();
   if (!about) return;
   $(`#colours [value="${about.colour}"]`).checked = true;
+  drawSize('#icon-size', about.iconSize);
+  $('#same').hidden = !button.iconSize;
   if (usual.other) {
     const other = [DARK, ...colours].find(({ id }) => id === button.otherColour) || DARK;
     $('#when').textContent = usual.other;
@@ -261,6 +264,29 @@ function drawChosen() {
   $('#player .switch').hidden = !logos.has(usual.logo);
   $('#logo').checked = button.logo !== false;
 }
+
+// The two sliders for the size of the icons, one for all and one for the chosen button. While someone
+// moves one, only the picture of the phone follows. It is saved when they let go.
+function drawSize(group, size = iconSizes.usual) {
+  $(`${group} input`).value = size;
+  $(`${group} output`).textContent = `${size}%`;
+}
+function followSize(group, spots, done) {
+  $(`${group} input`).addEventListener('input', ({ target }) => {
+    $(`${group} output`).textContent = `${target.value}%`;
+    for (const spot of spots()) $(`#deck [data-spot="${spot}"]`)?.style.setProperty('--icon', target.value / 100);
+  });
+  $(`${group} input`).addEventListener('change', ({ target }) => done(Number(target.value)));
+}
+followSize('#icon-size', () => [chosen], (size) => change(`${nameOf(layout.buttons[chosen].id)}, icon size: ${size}%.`, ({ buttons }) => { buttons[chosen].iconSize = size; }));
+followSize('#icon-sizes', () => layout.buttons.flatMap((button, spot) => (button && !button.iconSize ? [spot] : [])), (size) => {
+  const own = layout.buttons.filter((button) => button?.iconSize).map(({ id }) => nameOf(id));
+  change(`All icons: ${size}%.${own.length ? ` Not ${inWords(own)}, with a size of ${own.length > 1 ? 'their' : 'its'} own.` : ''}`, (now) => {
+    if (size === iconSizes.usual) delete now.iconSize;
+    else now.iconSize = size;
+  });
+});
+$('#same').addEventListener('click', () => change(`${nameOf(layout.buttons[chosen].id)} has the same icon size as all.`, ({ buttons }) => { delete buttons[chosen].iconSize; }));
 
 const makeColours = (group, list, onPick) => list.map(({ id, name }) => {
   const element = Object.assign(document.createElement('input'), { type: 'radio', name: group, value: id, title: name, ariaLabel: name });
@@ -379,6 +405,7 @@ function draw() {
   $('#unused').replaceChildren(...ids.filter((id) => !onPhone.has(id)).map(makeFunction));
   $('#no-way-back').hidden = profiles.length < 2 || onPhone.has('profile');
   $('#size').value = `${layout.columns}x${layout.rows}`;
+  drawSize('#icon-sizes', layout.iconSize);
   $('#undo').disabled = !past.length;
   drawChosen();
   if (again) $(again)?.focus();
@@ -411,7 +438,10 @@ $('#name').addEventListener('keydown', ({ key, target }) => {
   if (key === 'Escape') target.value = layout.name;
   if (key === 'Enter' || key === 'Escape') target.blur();
 });
-$('#standard').addEventListener('click', () => change('Back to the standard layout.', (next) => { Object.assign(next, structuredClone(standard)); }));
+$('#standard').addEventListener('click', () => change('Back to the standard layout.', (next) => {
+  delete next.iconSize;
+  Object.assign(next, structuredClone(standard));
+}));
 $('#size').addEventListener('change', ({ target }) => {
   const [columns, rows] = target.value.split('x').map(Number);
   change(`Now ${columns * rows} buttons.`, (next) => { Object.assign(next, { columns, rows }); });
@@ -436,9 +466,10 @@ async function load() {
     if (before !== changes || dragged) return undefined; // something was changed here in the meantime
     if (version && version !== setup.version) return location.reload(); // the deck was updated
     const first = !version;
-    ({ version, standard, colours, fits, names, rest, town, source } = setup);
+    ({ version, standard, iconSizes, colours, fits, names, rest, town, source } = setup);
     if (first) {
       for (const { id, ...about } of setup.functions) functions.set(id, about);
+      for (const slider of document.querySelectorAll('[type="range"]')) Object.assign(slider, { min: iconSizes.least, max: iconSizes.most });
       $('#colours').replaceChildren(...makeColours('colour', colours, paint));
       $('#others').replaceChildren(...makeColours('other', [DARK, ...colours], paintOther));
       $('#fits').replaceChildren(...makeWays('fit', fits, () => 'The cover has a new look'));

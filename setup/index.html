@@ -36,6 +36,10 @@
       <div id="colours" class="colours" role="radiogroup" aria-label="Colour"></div>
       <span id="colour"></span>
       <button type="button" id="usual">Default colour</button>
+      <div id="icon-size" class="more">
+        <label>Icon size <input type="range" step="5"> <output></output></label>
+        <button type="button" id="same">Same as all</button>
+      </div>
       <div id="other" class="more">
         <span id="when"></span>
         <div id="others" class="colours" role="radiogroup" aria-labelledby="when"></div>
@@ -75,6 +79,7 @@
       <div>
         <label>Size <select id="size"></select></label>
         <button type="button" id="standard">Standard layout</button>
+        <label id="icon-sizes">All icons <input type="range" step="5"> <output></output></label>
       </div>
     </footer>
   </main>

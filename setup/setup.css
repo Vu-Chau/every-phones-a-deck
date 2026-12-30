@@ -27,7 +27,7 @@ main { display: grid; grid-auto-rows: max-content; align-content: start; gap: 1.
   grid-template-columns: repeat(var(--columns, 5), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr));
   gap: 3px;
-  width: min(100%, calc((100vh - 27.75rem) * 2.13));
+  width: min(100%, calc((100vh - 30.75rem) * 2.13));
   aspect-ratio: 875 / 411;
   border: .75rem solid var(--night);
   border-left-width: 2rem;
@@ -55,6 +55,9 @@ main { display: grid; grid-auto-rows: max-content; align-content: start; gap: 1.
 #looks.unused { visibility: hidden; }
 /* More rows, for the buttons that need them */
 .more { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: .75rem; }
+#icon-size label, #icon-sizes { display: flex; align-items: center; gap: .75rem; }
+[type="range"] { width: 10rem; accent-color: var(--amber); cursor: pointer; }
+#icon-size output, #icon-sizes output { min-width: 3rem; font-variant-numeric: tabular-nums; }
 #when { min-width: 5.5rem; }
 #weather a { color: inherit; }
 #town { width: 17rem; margin-left: .5rem; }
@@ -78,7 +81,7 @@ footer div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 footer label { display: grid; grid-template-columns: 3.25rem auto; align-items: center; }
 footer #name, footer #size { width: 15rem; }
 #undo { margin-left: auto; }
-footer input, #town { padding: .5rem .7rem; border: 2px solid var(--steel); background: var(--night); color: inherit; font: inherit; user-select: text; }
+footer input:not([type="range"]), #town { padding: .5rem .7rem; border: 2px solid var(--steel); background: var(--night); color: inherit; font: inherit; user-select: text; }
 
 main button:not(.button), select {
   padding: .5rem .9rem;

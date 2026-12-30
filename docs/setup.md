@@ -4,7 +4,9 @@ This guide takes you from nothing to a phone full of buttons that control your P
 
 You do steps 1 to 5 once. After that, the deck starts by itself.
 
-**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Without the cable](#7-without-the-cable-optional) · [8. Two microphones](#8-two-microphones-optional) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
+> **This has only been tested on our own setup:** one PC with Windows 11 and one Samsung Galaxy A70. On yours, some things may look different or not work right away. An AI can fit it to your PC and phone, and do most of these steps with you: see [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc).
+
+**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Without the cable](#7-without-the-cable-optional) · [8. Two microphones](#8-two-microphones-optional) · [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
 
 ## What you need
 
@@ -83,6 +85,7 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 - **Move a button:** drag it to another place.
 - **Give a button something else to do:** drag a function from the list on the right onto it.
 - **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back. Some buttons look different when something is off, muted or paused. They have a second row of colours for that.
+- **Make the icons larger or smaller:** move the slider **All icons**, below the buttons. To change only one, click that button and move **Icon size**. It then keeps its own size, until you click **Same as all**. When a text needs the space, a large icon becomes a little smaller by itself.
 - **Remove a button, or change how many there are:** click it, or choose another size.
 
 The phone changes right away. There is nothing to save.
@@ -260,6 +263,35 @@ The button **Switch microphone** changes between two microphones, for example a 
 
 Switching changes the microphone that Windows uses. A call that is already running usually keeps the one it started with.
 
+## Let an AI fit it to your PC
+
+Your PC has other programs, microphones and speakers than ours, and your phone may have other menus. You don't have to work that out yourself. An AI that can open a folder on your PC, read the files and run commands can do it with you. We use [Claude Code](https://claude.com/claude-code), but it can be another one. Most of them need an account, and some cost money.
+
+1. Do [step 2](#2-get-this-project), so that you have the project's folder.
+2. Open that folder in the AI's program.
+3. Copy this text, fill in the last two lines, and send it:
+
+```text
+Help me set up this project and fit it to my PC and my phone.
+
+First read README.md, docs/setup.md and docs/architecture.md, and run: node tools/check.js
+It was only tested on one PC with Windows 11 and one Samsung Galaxy A70, so look for what is different here.
+Explain each step in plain words, and tell me what I have to do on the phone myself.
+Ask me before you install something, change a setting of Windows, or change what starts with it.
+Keep everything under "Rules that keep it safe" in docs/architecture.md.
+Don't open the folders called "secrets", and don't send anything to GitHub.
+Write down what you change in the code in MY-CHANGES.md.
+
+My phone:
+What I want on my buttons:
+```
+
+It can also add a button for a program you use, or find out why something doesn't work.
+
+- **Read what it wants to do** before you say yes. An AI can be wrong.
+- **What it reads goes to the company behind it.** That is why the text keeps it out of the folders with your keys.
+- **A new version of this project replaces the files it changed.** With `MY-CHANGES.md`, the AI can make the same changes again.
+
 ## When something doesn't work
 
 First have a look at what is ready and what is missing. Open the project's folder, click the address bar at the top, type `cmd` and press Enter. A black window opens. Type this and press Enter:
@@ -268,7 +300,7 @@ First have a look at what is ready and what is missing. Open the project's folde
 node tools/check.js
 ```
 
-It changes nothing. Every line says `ready`, `optional` or `missing`, and what to do about it.
+It changes nothing. Every line says `ready`, `optional` or `missing`, and what to do about it. If your problem isn't in the list below, [an AI can look for it](#let-an-ai-fit-it-to-your-pc) on your PC.
 
 | What you see | What to do |
 |---|---|

@@ -8,7 +8,7 @@ It started as a way to recycle an old Samsung Galaxy A70 instead of buying somet
 
 - **Twenty-five functions so far:** mute your microphones, turn the screen off, change the volume, switch to other speakers, see the temperature and the chance of rain, take a screenshot, go to a program or start it, and switch UniKey between Vietnamese and English.
 - **A music player:** the song, the artist, the cover and the time of what is playing on the PC, with buttons for back, pause and next. It works with YouTube Music, Spotify and most other players, without signing in anywhere.
-- **You choose the buttons** in an app on the PC. Drag them around and give them other colours, and the phone changes right away.
+- **You choose the buttons** in an app on the PC. Drag them around, give them other colours and make their icons larger or smaller, and the phone changes right away.
 - **Profiles:** make a set of buttons for gaming, another one for work, and change between them on the phone.
 - **The buttons show how things are.** Mute with your keyboard, and the phone shows it too. A small triangle means that a program is closed: tap the triangle, or hold the button, to start it.
 - **It stays between your phone and your PC.** It works over the USB cable or your own Wi-Fi, encrypted, without an account and without the internet. Only the weather button asks a website, after you choose a town.
@@ -31,6 +31,8 @@ On your phone and PC it is simply called "Phone deck".
 ## Get started
 
 **[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)** and **[set it up, step by step](docs/setup.md)**. You don't need to know how to program. You need a PC with Windows 11, a phone with Android 11 or newer, and a USB cable that carries data.
+
+> **Only tested on our own setup:** one PC with Windows 11 and one Samsung Galaxy A70. Yours will differ, and something may not work right away. The easiest way to fit the deck to your PC and phone is to let an AI do it, such as [Claude Code](https://claude.com/claude-code), which also built it. [Here is what to ask it](docs/setup.md#let-an-ai-fit-it-to-your-pc).
 
 ## Use it
 

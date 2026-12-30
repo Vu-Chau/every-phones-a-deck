@@ -57,10 +57,16 @@ test('only a layout that is possible is accepted', () => {
 });
 
 test('a button can have looks of its own, and nothing else', () => {
-  const [mine, odd, plain] = checkLayout({ ...size, buttons: [{ id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', logo: false }, { id: 'b', on: true, colour: 'red;}', otherColour: 'a b', fit: 7, names: '', rest: 'A', logo: 1, more: 'x' }, { id: 'c', on: false }] }, ids).buttons;
-  assert.deepEqual(mine, { id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', logo: false });
+  const [mine, odd, plain] = checkLayout({ ...size, buttons: [{ id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', logo: false, iconSize: 150 }, { id: 'b', on: true, iconSize: 900, colour: 'red;}', otherColour: 'a b', fit: 7, names: '', rest: 'A', logo: 1, more: 'x' }, { id: 'c', on: false, iconSize: '80' }] }, ids).buttons;
+  assert.deepEqual(mine, { id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', iconSize: 150, logo: false });
   assert.deepEqual(odd, { id: 'b', on: true });
   assert.deepEqual(plain, { id: 'c', on: false });
+});
+
+test('all icons of a profile can have another size, within the limits', () => {
+  const sizeOf = (iconSize) => checkLayout({ ...size, buttons: on('a'), iconSize }, ids).iconSize;
+  assert.deepEqual([50, 120, 175].map(sizeOf), [50, 120, 175]);
+  assert.deepEqual([49, 176, 100.5, '120', null, undefined].map(sizeOf), Array(6).fill(undefined));
 });
 
 test('a change in the app reaches the phone, and only what is on the phone works', async () => {

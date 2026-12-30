@@ -3,19 +3,33 @@ import path from 'node:path';
 import { spansOf } from '../public/spans.js';
 
 export const SIZES = [[3, 2], [4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [5, 4], [6, 4]]; // columns, rows
+export const ICON_SIZES = { least: 50, most: 175, usual: 100 }; // percent
 const SPOTS = 24; // the most that fit; a smaller size keeps the others in mind
 const PROFILES = 8;
 const NAME_LENGTH = 20;
 
-// A layout is { columns, rows, buttons }. Each button is null for an empty spot, or { id, on }. It can
-// also have a `colour` of its own, an `otherColour` for when it is off or paused, a `fit` for the cover in the music player, `names` and `rest` for names that are too long, and `logo: false` when it
-// should not show the icon of a program.
+// A layout is { columns, rows, buttons }, with an `iconSize` for all its icons when that isn't the usual
+// one. Each button is null for an empty spot, or { id, on }. It can also have these of its own:
+// - `iconSize`, instead of the one for all
+// - `colour`, and `otherColour` for when it is off or paused
+// - `fit` for the cover in the music player, and `logo: false` to leave out the icon of a program
+// - `names` and `rest` for names that are too long
 const isWord = (value) => typeof value === 'string' && /^[a-z]{1,20}$/.test(value);
-const clean = ({ id, on, colour, otherColour, fit, names, rest, logo }) => ({ id, on, ...(isWord(colour) && { colour }), ...(isWord(otherColour) && { otherColour }), ...(isWord(fit) && { fit }), ...(isWord(names) && { names }), ...(isWord(rest) && { rest }), ...(logo === false && { logo }) });
+const isIconSize = (value) => Number.isInteger(value) && value >= ICON_SIZES.least && value <= ICON_SIZES.most;
+function clean(button) {
+  const words = ['colour', 'otherColour', 'fit', 'names', 'rest'].filter((key) => isWord(button[key]));
+  return {
+    id: button.id,
+    on: button.on,
+    ...Object.fromEntries(words.map((key) => [key, button[key]])),
+    ...(isIconSize(button.iconSize) && { iconSize: button.iconSize }),
+    ...(button.logo === false && { logo: false }),
+  };
+}
 
 // Returns a clean copy, or undefined when something in it isn't right.
 export function checkLayout(layout, ids) {
-  const { columns, rows, buttons } = layout || {};
+  const { columns, rows, buttons, iconSize } = layout || {};
   if (!SIZES.some(([c, r]) => c === columns && r === rows)) return undefined;
   if (!Array.isArray(buttons) || buttons.length > SPOTS) return undefined;
   const used = new Set();
@@ -24,7 +38,7 @@ export function checkLayout(layout, ids) {
     if (!ids.includes(button?.id) || typeof button.on !== 'boolean' || used.has(button.id)) return undefined;
     used.add(button.id);
   }
-  return { columns, rows, buttons: Array.from({ length: SPOTS }, (_, i) => (buttons[i] ? clean(buttons[i]) : null)) };
+  return { columns, rows, ...(isIconSize(iconSize) && { iconSize }), buttons: Array.from({ length: SPOTS }, (_, i) => (buttons[i] ? clean(buttons[i]) : null)) };
 }
 
 // A profile is a layout with an id and a name. The same goes for these: a clean copy, or undefined.

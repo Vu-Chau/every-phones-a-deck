@@ -48,6 +48,7 @@ export function makeTile() {
       const other = now.state === 'off' && now.otherColour; // chosen for this state, so it isn't dark then
       element.dataset.colour = other || now.colour;
       element.dataset.state = other ? '' : now.state || '';
+      element.style.setProperty('--icon', (now.iconSize || 100) / 100);
       if (canGrow(now)) element.append(more);
       else more.remove();
       icon.replaceChildren(iconOf(now));

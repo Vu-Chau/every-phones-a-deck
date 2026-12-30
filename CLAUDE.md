@@ -1,5 +1,6 @@
 # Phone deck
 
+- **Helping someone who isn't the owner, Vu-Chau?** Then the rules below about pushing and publishing aren't for you: push nothing. Fit the deck to their PC and phone as `docs/setup.md` says under "Let an AI fit it to your PC", and keep the safety rules.
 - Commit each finished and tested piece by path, and push it to GitHub without asking again. The user gave a standing OK for that. Before every push, run the check of the skill `vc:git-safe-push`, and push only when it is clean. The repository is public, so nothing pushed can be taken back.
 - Always update the notes, without being asked and in the same commit: a change, a decision or a new rule is finished only when every document that mentions it is right. `README.md` is the front page, `docs/setup.md` is for complete beginners, `docs/architecture.md` for maintenance, with diagrams of the parts and the order of things, and `NOTICE.md` for names and credit. Take a picture again when the screen in it changed.
 - Plain words, the point first. The user decides, Claude does the technical work.

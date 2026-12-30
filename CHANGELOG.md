@@ -6,6 +6,8 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 
 - **The weather in Australia comes from the Bureau of Meteorology:** the temperature that the nearest station measured, and the Bureau's own chance of rain for today. A tap tells you about today and tomorrow. In the app on the PC you can go back to Open-Meteo, which knows the rain for each hour.
 - **The town and the rain on the weather button are larger.**
+- **You choose how large the icons are:** all of them with one slider, or only one button.
+- **The guide shows how to let an AI fit the deck to your PC and phone.** So far it was only tested on ours.
 
 ## 1.1.0 (30 December 2026)
 

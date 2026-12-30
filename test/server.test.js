@@ -144,6 +144,12 @@ test('a button gets the looks that were chosen for it, also when it changes', as
   chosen.buttons[chosen.buttons.length - 1] = { id: 'player', on: true };
   show('player', {});
   assert.deepEqual(await player(), usual);
+  chosen.iconSize = 130;
+  assert.equal((await player()).iconSize, 130);
+  chosen.buttons.at(-1).iconSize = 80; // its own goes first
+  assert.equal((await player()).iconSize, 80);
+  delete chosen.buttons.at(-1).iconSize;
+  delete chosen.iconSize;
 });
 
 test('only a paired device gets the picture of what is playing', async () => {

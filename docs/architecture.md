@@ -178,6 +178,12 @@ The music player also has `logo`, the icon of a program from this PC. It lies on
 
 The cover's space is as big as one button, which is rarely square. `FITS` in `src/actions.js` lists the ways to fill it: cut the edges, show it whole with a blurred copy behind it, whole on the player's colour, or stretched. `layout.json` notes it as `fit` when it isn't the first one. `layout.json` notes `logo: false` when someone switched it off.
 
+## Icon sizes
+
+`layout.json` keeps `iconSize`, in percent: one for all icons of a profile, and one for each button that has its own. Neither is there when it is the usual size. The limits are `ICON_SIZES` in `src/layout.js`. The page turns the number into `--icon`, and the rules in `public/tiles.css` and `public/deck.css` multiply the size of the icon by it.
+
+The row with the icon can shrink and the rows with text can't. So a large icon gives way to a long text, and nothing is pushed off the button.
+
 ## Long names
 
 `public/line.js` draws every text that can be too long: the song and the artist, the town, the speakers and the profile. A function with `long` in `src/actions.js` gets the two choices in the app on the PC. `layout.json` notes them as `names` (`NAMES`: shrink or keep the size) and `rest` (`REST`: a second line, running, or cut off) when they aren't the usual ones.
@@ -384,6 +390,7 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
 | How dark dimmed buttons are | `#dark.dim` in `public/deck.css` |
 | Other sizes to choose from | `SIZES` in `src/layout.js` |
+| How small and large the icons can be | `ICON_SIZES` in `src/layout.js` |
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
 | A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The buttons Profile and Speakers are the examples. |
 | How wide a button is | `wide` in `src/actions.js`. The rules for wide ones are in `public/spans.js`. |
