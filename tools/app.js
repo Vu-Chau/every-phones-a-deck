@@ -36,7 +36,7 @@ function build() {
 
   run(path.join(TOOLS, 'aapt2.exe'), 'compile', '--dir', path.join(SOURCE, 'res'), '-o', out('res.zip'));
   run(path.join(TOOLS, 'aapt2.exe'), 'link', '-I', ANDROID, '--manifest', path.join(SOURCE, 'AndroidManifest.xml'),
-    '--min-sdk-version', '30', '--target-sdk-version', '30', '--version-code', String(Math.floor(Date.now() / 60000)), '--version-name', new Date().toISOString().slice(0, 10),
+    '--min-sdk-version', '30', '--target-sdk-version', '30', '--version-code', String(Math.floor(Date.now() / 60000)), '--version-name', new Date().toLocaleDateString('sv'),
     '--java', out('gen'), '-o', out('plain.apk'), out('res.zip'));
   run(java('javac.exe'), '--release', '11', '-Xlint:-options', '-encoding', 'UTF-8', '-classpath', ANDROID, '-d', out('classes'),
     ...filesIn(path.join(SOURCE, 'src'), '.java'), ...filesIn(out('gen'), '.java'));
