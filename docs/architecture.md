@@ -435,7 +435,7 @@ This is for milestones, not for every change. The number is `version` in `packag
    ```
    git -c core.autocrlf=false archive --format=zip --output=build/phone-deck.zip HEAD
    ```
-3. Extract it into an empty folder and run `node tools/test.js` there.
+3. Extract it into an empty folder and run `node tools/test.js` there. Then do the same in a folder with the last version, over its files, because that is how people update.
 4. Publish it, with the text for this version from `CHANGELOG.md` in `build/notes.md`:
    ```
    gh release create v1.0.0 build/phone-deck.zip --target main --title "1.0.0" --notes-file build/notes.md
@@ -455,7 +455,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
 - **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log. The project's owner gets nothing at all.
-- **Nothing is hidden, for people or for an AI.** `test/promise.test.js` fails when the code gets an address on the internet that isn't on its list, or when a file has characters or comments that people don't see. It also fails when the project has a file that AI programs follow by themselves, such as `CLAUDE.md`: that would steer the AI of everyone who downloads it. The front page promises all this, so change both together.
+- **Nothing is hidden, for people or for an AI.** `test/promise.test.js` fails when the code gets an address on the internet that isn't on its list, or when a file has characters or comments that people don't see. It also fails when the project has a file that AI programs follow by themselves, such as `CLAUDE.md`: that would steer the AI of everyone who downloads it. The front page promises all this, so change both together. The test only runs in a Git checkout: in a download, people may change their own copy as they like.
 - **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. They are never saved and never written to the log.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 

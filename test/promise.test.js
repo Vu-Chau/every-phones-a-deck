@@ -1,5 +1,7 @@
 // The front page promises that the deck collects nothing and hides nothing from people or for an AI.
-// These tests fail when a change breaks that, so that nobody does it by accident.
+// These tests fail when a change breaks that, so that nobody does it by accident. They are about what
+// gets published, so they only run in a Git checkout. In a download, people and their AI may add what
+// they like, and an old CLAUDE.md may still be there: neither may stop the setup.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,13 +10,14 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ours = { skip: !fs.existsSync(path.join(ROOT, '.git')) && 'only for what gets published' };
 const CODE = ['android', 'pc', 'public', 'setup', 'src', 'tools'];
 const TEXT = /\.(ahk|cmd|css|html|java|js|json|md|ps1|svg|xml)$/;
 const textsIn = (folder) => fs.readdirSync(path.join(ROOT, folder), { recursive: true })
   .map((name) => path.join(folder, name)).filter((name) => TEXT.test(name) && fs.statSync(path.join(ROOT, name)).isFile());
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 
-test('the code knows no other addresses than these', () => {
+test('the code knows no other addresses than these', ours, () => {
   const known = [
     'localhost', '127.0.0.1', // this PC
     'api.open-meteo.com', 'geocoding-api.open-meteo.com', 'ftp.bom.gov.au', // the weather
@@ -31,22 +34,21 @@ test('the code knows no other addresses than these', () => {
   assert.deepEqual(found, []);
 });
 
-test('no file has characters that people cannot see', () => {
+test('no file has characters that people cannot see', ours, () => {
   const names = [...CODE, 'docs', 'test'].flatMap(textsIn).concat(fs.readdirSync(ROOT).filter((name) => TEXT.test(name)));
   assert.ok(names.includes('README.md') && names.length > 50);
   const hidden = names.filter((name) => /[^\P{C}\t\r\n]|[\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/u.test(read(name).replace(/^\uFEFF/, '')));
   assert.deepEqual(hidden, []);
 });
 
-test('the documents have no hidden comments', () => {
+test('the documents have no hidden comments', ours, () => {
   const documents = [...textsIn('docs'), ...fs.readdirSync(ROOT)].filter((name) => name.endsWith('.md'));
   assert.deepEqual(documents.filter((name) => read(name).includes('<!--')), []);
 });
 
-// Someone may have such files for themselves, so only what is in Git counts. In a download, all of it does.
-test('nothing in the project steers an AI by itself', () => {
-  const list = () => execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n');
-  const names = fs.existsSync(path.join(ROOT, '.git')) ? list() : fs.readdirSync(ROOT);
+// Someone may have such files for themselves, so only what is in Git counts.
+test('nothing in the project steers an AI by itself', ours, () => {
+  const names = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
   assert.ok(names.includes('README.md'));
   assert.deepEqual(names.filter((name) => /(^|\/)(claude[^/]*\.md|agents[^/]*\.md|gemini\.md|copilot-instructions\.md|\.(claude|cursor|windsurf|clinerules|aider|mcp|vscode)[^/]*)(\/|$)/i.test(name)), []);
 });
