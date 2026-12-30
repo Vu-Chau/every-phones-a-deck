@@ -44,8 +44,12 @@
       <div id="weather" class="more">
         <label>Town <input type="text" id="town" maxlength="60" autocomplete="off" spellcheck="false"></label>
         <button type="button" id="find">Find</button>
-        <span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a></span>
         <div id="towns" role="group" aria-label="Towns with that name"></div>
+        <div id="source">
+          <span id="from">Weather from</span>
+          <div id="sources" role="group" aria-labelledby="from"></div>
+        </div>
+        <p><span id="bureau">Weather © <a href="http://www.bom.gov.au/" target="_blank" rel="noreferrer">Bureau of Meteorology</a>, towns by</span><span id="meteo">Weather data by</span> <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a></p>
       </div>
       <div id="player" class="more">
         <span id="fit">Cover</span>

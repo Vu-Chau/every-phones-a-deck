@@ -154,15 +154,23 @@ It starts with **Shrink** and **Second line**. The artist only has room for one 
 
 ### The weather
 
-Drag **Weather** from the list onto a button. It shows the temperature now, the highest chance of rain in the next six hours, and the town. When it rains already, it says so.
+Drag **Weather** from the list onto a button. It shows the temperature now, the chance of rain, and the town. When it rains already, it says so.
 
 1. Click the button in the app on the PC.
 2. Type your town next to **Town** and press Enter.
 3. Click the right one in the list.
 
-**Tap the button** on the phone to see when the rain starts or stops, such as "Rain likely from 6 pm".
+**Tap the button** on the phone to see more. What it says depends on where the weather comes from:
 
-The weather comes from [Open-Meteo](https://open-meteo.com/), a free service that needs no account. It gets what you type to find your town, then the place of that town, and like every website, your internet address. It keeps such requests for up to 90 days. Nothing is sent before you choose a town, or while the button isn't on the phone.
+| | In Australia: Bureau of Meteorology | Elsewhere: Open-Meteo |
+|---|---|---|
+| **Temperature** | Measured by the nearest weather station | Worked out for your town |
+| **Chance of rain** | For today | The highest in the next six hours |
+| **A tap** | Today and tomorrow, such as "Cloudy. Tomorrow 21°, rain 20%" | When rain starts or stops, such as "Rain likely from 6 pm" |
+
+For a town in Australia you can choose between the two in the app on the PC, next to **Weather from**. Choose Open-Meteo too if the button keeps saying "No answer": some networks block the way to the Bureau.
+
+Both are free and need no account. [Open-Meteo](https://open-meteo.com/) gets what you type to find your town, then the place of that town, and keeps such requests for up to 90 days. The [Bureau](http://www.bom.gov.au/) only learns which state you want the weather for. Like every website, both see your internet address. The Bureau's files are large, about 70 MB a day. Nothing is asked while the button isn't on the phone.
 
 ### UniKey: Vietnamese or English
 

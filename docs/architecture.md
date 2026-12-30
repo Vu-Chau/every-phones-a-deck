@@ -53,7 +53,7 @@ flowchart TB
   LIST --> SPEAKERSJS
   LIST --> WEATHERJS
   SETUP -- "which town" --> WEATHERJS
-  WEATHERJS -- "every 15 minutes" --> METEO["Open-Meteo,<br/>on the internet"]
+  WEATHERJS -- "every 15 minutes" --> METEO["Bureau of Meteorology or<br/>Open-Meteo, on the internet"]
   SPEAKERSJS --> PCJS
   SPEAKERSJS <--> USED
   PCJS <-- "do this / this changed" --> SCRIPTS
@@ -197,10 +197,23 @@ The cover's space is as big as one button, which is rarely square. `FITS` in `sr
 
 ## The weather
 
-`src/weather.js` is the only part of the deck that uses the internet. It asks [Open-Meteo](https://open-meteo.com/en/docs), which is free for private use and needs no key, up to 10,000 times a day. The deck asks at most every 15 minutes, only while the button is on the phone, and only after someone chose a town.
+The weather is the only part of the deck that uses the internet. `src/weather.js` decides when to ask and what the button says. It asks at most every 15 minutes, only while the button is on the phone, and only after someone chose a town. There are two sources, and each gives the same few values:
+
+- **`src/bom.js`, for towns in Australia:** the Bureau of Meteorology's free [FTP service](http://www.bom.gov.au/catalogue/anon-ftp.shtml), which is meant for programs and allows personal use. `src/ftp.js` gets the files, because Node.js can't do that by itself.
+- **`src/open-meteo.js`, for everywhere else,** and for Australia when someone chooses it (`from` in `weather.json`): [Open-Meteo](https://open-meteo.com/en/docs), which is free for private use and needs no key, up to 10,000 times a day.
+
+Good to know about the Bureau:
+
+- **One file holds a whole state.** The deck looks for the nearest station that measured in the last 90 minutes, and for the nearest place with a forecast. A third file says where those places are. All three have fixed names in `src/bom.js`.
+- **The chance of rain is for the whole day.** The Bureau's free files have none for each hour.
+- **"Raining now"** means that the station measured rain in the last ten minutes, or more rain than the time before. Not every station has the first number.
+- **Its website is not a way in.** It refuses programs, and nothing says who may use the addresses behind its own app.
+- **Open-Meteo's own copy of the Bureau's forecast** has been empty since the middle of 2025.
+
+About both:
 
 - **The town** is chosen in the app on the PC. The page there asks the deck, and the deck asks Open-Meteo's search, so the page itself still loads nothing from elsewhere. `weather.json` keeps the name and the place, rounded to about a kilometre.
-- **The chance of rain** belongs to the hour before its time. That is why the first number is left out: that hour is over.
+- **Open-Meteo's chance of rain** belongs to the hour before its time. That is why the first number is left out: that hour is over.
 - **Without an answer,** the last weather stays for two hours. After that the button says so.
 - **In the United States** and a few other countries, the temperature is in Fahrenheit.
 
@@ -376,6 +389,7 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | How wide a button is | `wide` in `src/actions.js`. The rules for wide ones are in `public/spans.js`. |
 | Another text that can be too long | `makeLine` in `public/line.js`, `--shrink` in its font size, and `long` in `src/actions.js` for the choices |
 | Another way to show the cover | A line in `FITS` in `src/actions.js`, and its look under `.player` in `public/deck.css` |
+| Weather from another source | A file like `src/open-meteo.js`, and `SOURCES` in `src/weather.js` |
 | A second colour for when a button is off | `other` in `src/actions.js` |
 | Smaller lines on a button | `detail` and `foot` in its look. The button Weather is the example. |
 | How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
@@ -425,7 +439,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
-- **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. It never goes into the log.
+- **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log.
 - **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. They are never saved and never written to the log.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 

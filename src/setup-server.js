@@ -21,7 +21,7 @@ export function createSetupServer({ port, version = 'dev', actions, colours = []
     if (!url) return undefined;
     const route = `${req.method} ${url.pathname}`;
     if (req.method === 'GET' && files.has(url.pathname)) return sendFile(res, files.get(url.pathname));
-    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, colours, fits, names, rest, town: weather?.town(), functions, ...layout.all(), standard: layout.standard });
+    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, colours, fits, names, rest, town: weather?.town(), source: weather?.source(), functions, ...layout.all(), standard: layout.standard });
     if (route === 'POST /api/layout') {
       let next;
       try {
@@ -33,14 +33,17 @@ export function createSetupServer({ port, version = 'dev', actions, colours = []
       return send(res, 200, { onPhone: phoneIsWatching() });
     }
     // The page itself never talks to the internet: the deck asks for it.
-    if (weather && (route === 'POST /api/towns' || route === 'POST /api/town')) {
+    if (weather && ['POST /api/towns', 'POST /api/town', 'POST /api/source'].includes(route)) {
       let body;
       try {
         body = JSON.parse(await readBody(req, 1024));
       } catch {
         return send(res, 400, { message: 'Unreadable request' });
       }
-      if (route === 'POST /api/town') return weather.choose(body) ? send(res, 200, { town: weather.town() }) : send(res, 400, { message: 'This town is not possible' });
+      if (route !== 'POST /api/towns') {
+        const done = route === 'POST /api/town' ? weather.choose(body) : weather.from(body?.id);
+        return done ? send(res, 200, { town: weather.town(), source: weather.source() }) : send(res, 400, { message: 'This is not possible' });
+      }
       const name = typeof body?.name === 'string' ? body.name.trim() : '';
       if (name.length < 2 || name.length > 60) return send(res, 400, { message: 'Type at least two letters' });
       try {

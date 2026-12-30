@@ -3,6 +3,7 @@ const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`)
 const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
+const READ_MS = 90; // for each letter of a long answer
 
 // The program's own icon, or our drawing when this PC doesn't have it.
 export function iconOf({ picture, icon }) {
@@ -59,7 +60,7 @@ export function makeTile() {
       foot.remove();
       labelLine.show(message);
       clearTimeout(answering);
-      answering = setTimeout(() => { answering = undefined; drawWords(); }, ANSWER_MS);
+      answering = setTimeout(() => { answering = undefined; drawWords(); }, Math.max(ANSWER_MS, message.length * READ_MS));
     },
   };
 }

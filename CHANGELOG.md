@@ -2,6 +2,11 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
+## Next
+
+- **The weather in Australia comes from the Bureau of Meteorology:** the temperature that the nearest station measured, and the Bureau's own chance of rain for today. A tap tells you about today and tomorrow. In the app on the PC you can go back to Open-Meteo, which knows the rain for each hour.
+- **The town and the rain on the weather button are larger.**
+
 ## 1.1.0 (30 December 2026)
 
 Music, weather, and more to choose. Your own layout stays as it is: drag the new buttons onto it in the app on the PC.

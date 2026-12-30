@@ -46,8 +46,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .button:has(.foot) { grid-template: "icon label" max-content "detail detail" max-content "foot foot" max-content / auto auto; place-content: safe center center; align-items: center; gap: .15rem .5rem; }
 .button:has(.foot) svg { grid-area: icon; justify-self: end; }
 .button:has(.foot) .label { grid-area: label; justify-self: start; }
-.button:has(.foot) .detail { grid-area: detail; }
-.button .foot { grid-area: foot; font-size: calc(clamp(.75rem, min(13cqh, 10cqw), 1.7rem) * var(--shrink, 1)); line-height: 1.2; opacity: .85; }
+.button:has(.foot) .detail { grid-area: detail; font-size: clamp(.8rem, min(17cqh, 13.5cqw), 2.2rem); }
+.button .foot { grid-area: foot; font-size: calc(clamp(.8rem, min(17cqh, 13.5cqw), 2.2rem) * var(--shrink, 1)); line-height: 1.2; opacity: .9; }
 /* A name that can be too long, see line.js: cut off, on two lines, or running. */
 .button .line { max-width: calc(100cqw - 1rem); }
 .line:not(.free) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

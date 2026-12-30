@@ -60,16 +60,17 @@ main { display: grid; grid-auto-rows: max-content; align-content: start; gap: 1.
 #town { width: 17rem; margin-left: .5rem; }
 #towns { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: 3px; }
 #towns:empty { display: none; }
+#source { display: flex; align-items: center; gap: .75rem; }
 #player .switch { margin-left: auto; }
 .colours { display: flex; gap: 3px; }
 .colours input { appearance: none; width: 2.5rem; height: 2.5rem; margin: 0; cursor: pointer; }
 .colours [data-colour="dark"] { background: var(--slate); box-shadow: inset 0 0 0 2px var(--steel); }
 .colours input:checked { box-shadow: inset 0 0 0 .2rem currentColor, inset 0 0 0 .4rem var(--slate); }
 
-nav, #profiles, #fits, #names, #rest { display: flex; flex-wrap: wrap; gap: 3px; }
+nav, #profiles, #fits, #names, #rest, #sources { display: flex; flex-wrap: wrap; gap: 3px; }
 nav { gap: .75rem; }
-#profiles button, #fits button, #names button, #rest button, #towns button { border-color: transparent; background: var(--night); }
-#profiles button[aria-pressed="true"], #fits button[aria-pressed="true"], #names button[aria-pressed="true"], #rest button[aria-pressed="true"] { background: var(--ochre); font-weight: 700; }
+#profiles button, #fits button, #names button, #rest button, #sources button, #towns button { border-color: transparent; background: var(--night); }
+#profiles button[aria-pressed="true"], #fits button[aria-pressed="true"], #names button[aria-pressed="true"], #rest button[aria-pressed="true"], #sources button[aria-pressed="true"] { background: var(--ochre); font-weight: 700; }
 #no-way-back { color: var(--amber); }
 
 footer { display: grid; gap: .75rem; }

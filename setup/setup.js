@@ -15,6 +15,7 @@ let fits; // the same, for the cover in the music player
 let names; // the same, for the size of names that are too long
 let rest; // the same, for names that still don't fit then
 let town; // the name of the town for the weather
+let source; // where that weather comes from, and what else is possible
 const DARK = { id: 'dark', name: 'Dark' }; // how a button usually is when it is off
 const logos = new Set(); // the icons of programs that this PC really has
 let version;
@@ -251,6 +252,7 @@ function drawChosen() {
     $('#other-colour').textContent = other.name;
   }
   if (document.activeElement !== $('#town')) $('#town').value = town || '';
+  drawSource();
   $('#colour').textContent = colours.find(({ id }) => id === about.colour).name;
   $('#usual').hidden = about.colour === usual.colour;
   for (const [group, wanted] of [['#fits', button.fit || fits[0].id], ['#names', button.names || names[0].id], ['#rest', button.rest || rest[0].id]]) {
@@ -284,6 +286,26 @@ async function post(route, body) {
   if (!answer.ok) throw new Error(data.message);
   return data;
 }
+function drawSource() {
+  $('#source').hidden = !source?.all.length;
+  $('#sources').replaceChildren(...(source?.all || []).map(({ id, name }) => {
+    const element = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
+    element.setAttribute('aria-pressed', id === source.now);
+    element.addEventListener('click', () => chooseSource(id, name));
+    return element;
+  }));
+  $('#bureau').hidden = source?.now !== 'bom';
+  $('#meteo').hidden = source?.now === 'bom';
+}
+async function chooseSource(id, name) {
+  try {
+    ({ source } = await post('/api/source', { id }));
+    drawSource();
+    say(`Weather from: ${name}.`);
+  } catch (error) {
+    say(error.message, true);
+  }
+}
 async function findTown() {
   try {
     const { towns } = await post('/api/towns', { name: $('#town').value });
@@ -299,7 +321,8 @@ async function findTown() {
 }
 async function chooseTown(place) {
   try {
-    ({ town } = await post('/api/town', place));
+    ({ town, source } = await post('/api/town', place));
+    drawSource();
     $('#towns').replaceChildren();
     $('#town').value = town;
     say(`The weather is for ${town} now.`);
@@ -413,7 +436,7 @@ async function load() {
     if (before !== changes || dragged) return undefined; // something was changed here in the meantime
     if (version && version !== setup.version) return location.reload(); // the deck was updated
     const first = !version;
-    ({ version, standard, colours, fits, names, rest, town } = setup);
+    ({ version, standard, colours, fits, names, rest, town, source } = setup);
     if (first) {
       for (const { id, ...about } of setup.functions) functions.set(id, about);
       $('#colours').replaceChildren(...makeColours('colour', colours, paint));
