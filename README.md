@@ -47,6 +47,13 @@ Click the icon with four coloured squares near the clock to **choose what each b
 - Wi-Fi instead of the cable.
 - iPhones, and PCs with macOS or Linux.
 
+## Who made it
+
+- **[Vu-Chau](https://github.com/Vu-Chau)** had the idea, decided how it should work, and tried it out on a real phone.
+- **Claude**, the AI model from Anthropic (Claude Opus 5.6), wrote the code and the documents, drew the icons and tested it, in [Claude Code](https://claude.com/claude-code).
+
+Every commit names both.
+
 ## Licence
 
 This project is source-available, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). It covers the code, the Android app, the icons, the pictures and the documents.
