@@ -4,7 +4,7 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 
 ## Next
 
-- **The music player can start YouTube Music.** When it is closed and nothing plays, the player has the small triangle, like the button of a program: tap it, or hold the player, and choose Start. A normal tap still never starts anything.
+- **The music player can start YouTube Music.** When it is closed and nothing plays, the player has the small triangle, like the button of a program: tap it, or hold the player, and choose Start. A normal tap still never starts anything. When YouTube Music is open but has no song yet, a tap brings it to the front, so that you can choose one.
 - **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.
 - **The phone's screen goes off with the PC's screen,** and comes on again with it. Before, it only dimmed.
 - **The Edge and Chrome buttons no longer go to a website that is installed as an app,** such as Facebook. They go to the browser itself.

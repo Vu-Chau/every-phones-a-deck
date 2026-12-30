@@ -135,7 +135,7 @@ The grown button ignores touches in its first 0.4 seconds, so a double tap on th
 
 Windows keeps a list of everything that plays, for its own controls next to the volume. The player reads that list, so it needs no account and doesn't care which program plays.
 
-While that list is empty and YouTube Music is closed, the player looks like the button of [a closed program](#a-program-that-is-closed), with the same triangle. If YouTube Music isn't on the PC, there is no triangle.
+While that list is empty and YouTube Music is closed, the player looks like the button of [a closed program](#a-program-that-is-closed), with the same triangle. If YouTube Music isn't on the PC, there is no triangle. When it has just opened, it isn't on Windows' list until someone chooses a song, and the play key does nothing. Then a tap brings its window to the front.
 
 ```mermaid
 sequenceDiagram

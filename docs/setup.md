@@ -126,6 +126,7 @@ The wide button shows what is playing on your PC: the song, the artist, the cove
 - **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
 - **When nothing is playing,** it says so and is darker.
 - **When YouTube Music is closed,** the player has a small triangle. Tap it, or hold the player, and choose **Start**. This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last.
+- **When YouTube Music has just opened,** it has no song yet, so there is nothing to play. The player says **Choose a song in YouTube Music**, and a tap brings its window to the front.
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. With only two spots it leaves out the cover, and with one spot also the arrows.
 

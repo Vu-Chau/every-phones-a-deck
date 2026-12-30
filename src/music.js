@@ -7,18 +7,20 @@ const KINDS = [ // how a picture file of each kind begins
 ];
 
 // Turns the lines of pc/watch-music.ahk into how the player on the phone looks.
-// While nothing plays and `program` is closed, the player can start that one.
+// While nothing plays, `program` is the player it offers: to start it, or to choose a song in it.
 export function createMusic({ show, program, start = startWatcher, clock = Date.now }) {
   let song = {};
   let picture;
   let time; // { position, length, rate, at }, where it was at a moment of this PC's clock
   let number = 0; // a new one for each picture, so that the phone asks for it
   let watcher;
-  let canStart = false;
+  let programIs; // 'open', 'closed' or 'missing', once known
 
-  const isClosed = () => !song.state && canStart;
+  const isClosed = () => !song.state && programIs === 'closed';
+  const needsSong = () => !song.state && programIs === 'open';
   function tell() {
     if (isClosed()) return show({ state: 'closed', program });
+    if (needsSong()) return show({ program });
     const look = { ...song, cover: picture && number };
     const { position, length, rate, at } = time || {};
     // The position is worked out anew each time someone reads it, because a phone can ask for it later.
@@ -58,8 +60,9 @@ export function createMusic({ show, program, start = startWatcher, clock = Date.
     read,
     picture: () => picture,
     isClosed,
+    needsSong,
     follows(state) {
-      canStart = state === 'closed'; // not when it isn't on this PC
+      programIs = state;
       tell();
     },
     // Only looks while the player is on the phone.

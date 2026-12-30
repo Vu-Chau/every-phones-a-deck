@@ -50,11 +50,16 @@ function profileLook({ active, profiles }) {
 }
 
 // The music player. It shows what is playing on the PC, and has three buttons of its own. While nothing
-// plays, it can start YouTube Music, in the same way as the button of a program.
+// plays, it can start YouTube Music, in the same way as the button of a program. Just opened, that has
+// no song yet, and then Windows has nothing to play. So a tap goes there, to choose one.
 const PLAYER = 'YouTube Music';
 let showMusic = () => {};
 const music = createMusic({ show: (look) => showMusic(look), program: PLAYER });
-const playMusic = (what) => (music.isClosed() ? `${PLAYER} isn't open` : simple(what));
+async function playMusic(what) {
+  const says = { 3: `${PLAYER} isn't open` };
+  if (music.isClosed()) return says[3];
+  return music.needsSong() ? goTo('youtube-music', says) : simple(what);
+}
 function watchMusic(show, { layout }) {
   showMusic = show;
   watch('youtube-music', music.follows);

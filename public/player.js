@@ -57,7 +57,9 @@ export function makePlayer({ id, span, onPress }) {
     play.setAttribute('aria-label', state === 'playing' ? 'Pause' : 'Play');
   }
   function drawWords() {
-    artistLine.show(hasSong() ? now.artist : now.program ? `${now.program} is closed` : 'Start a song on the PC', now);
+    const { program, state } = now;
+    const hint = state === 'closed' ? `${program} is closed` : `Choose a song in ${program}`;
+    artistLine.show(hasSong() ? now.artist : program ? hint : 'Start a song on the PC', now);
     titleLine.show(hasSong() ? now.label : 'Nothing is playing', now);
   }
   function drawTime() {

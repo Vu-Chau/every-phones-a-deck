@@ -24,7 +24,7 @@ test('the player shows what Windows says', () => {
   assert.deepEqual(now(), { cover: undefined });
 });
 
-test('it can start a player only while nothing plays and that player is closed', () => {
+test('while nothing plays, it can start a player, or help to choose a song in it', () => {
   const looks = [];
   const music = createMusic({ show: (look) => looks.push(look), program: 'Some player' });
   const now = () => looks.at(-1);
@@ -33,13 +33,16 @@ test('it can start a player only while nothing plays and that player is closed',
   music.follows('closed');
   assert.deepEqual([now(), music.isClosed()], [{ state: 'closed', program: 'Some player' }, true]);
   music.read('now\tplaying\tA video\tIn the browser'); // another player works as before
-  assert.deepEqual([now().state, music.isClosed()], ['playing', false]);
+  assert.deepEqual([now().state, music.isClosed(), music.needsSong()], ['playing', false, false]);
   music.read('now\tnone\t\t');
   assert.equal(now().state, 'closed');
   music.follows('open');
-  assert.deepEqual([now().state, music.isClosed()], [undefined, false]);
+  assert.deepEqual([now(), music.isClosed(), music.needsSong()], [{ program: 'Some player' }, false, true]);
+  music.read('now\tpaused\tSong\tArtist');
+  assert.deepEqual([now().state, music.needsSong()], ['paused', false]);
+  music.read('now\tnone\t\t');
   music.follows('missing'); // it isn't on this PC, so there is nothing to start
-  assert.deepEqual([now().state, music.isClosed()], [undefined, false]);
+  assert.deepEqual([now().program, music.isClosed(), music.needsSong()], [undefined, false, false]);
 });
 
 test('the time goes on while it plays, and starts again with the next song', () => {
