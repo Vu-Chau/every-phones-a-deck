@@ -123,7 +123,7 @@ The wide button shows what is playing on your PC: the song, the artist, the cove
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. With only two spots it leaves out the cover, and with one spot also the arrows.
 
-It starts in the red of YouTube Music, and you can give it another colour like any button. If you have YouTube Music as an app on your PC, its icon is on the player too. To take the icon off, click the player in the app on the PC and switch off **YouTube Music icon**.
+It starts in the red of YouTube Music, and you can give it another colour like any button. If you have YouTube Music as an app on your PC, its icon is on the corner of the cover. To take the icon off, click the player in the app on the PC and switch off **YouTube Music icon**.
 
 It can't like a song or choose a playlist, because Windows doesn't offer that. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
 

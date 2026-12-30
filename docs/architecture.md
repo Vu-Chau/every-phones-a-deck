@@ -170,7 +170,7 @@ The same file decides what happens when a button is put somewhere. One that is o
 
 `COLOURS` in `src/actions.js` lists the colours to choose from, and `public/tiles.css` says what they look like. Text stays readable on each of them, which a free choice couldn't promise. `layout.json` only has a colour for a button that got another one, in that profile. All others follow `colour` in `src/actions.js`, so a new version can still change them. A button that is off is always dark.
 
-The music player also has `logo`, the icon of a program from this PC. `layout.json` notes `logo: false` when someone switched it off.
+The music player also has `logo`, the icon of a program from this PC. It lies on the corner of the cover, or next to the song's name when there is no room for a cover. The cover is never cut: it shows whole in a space as big as one button, and the player's colour fills the rest. `layout.json` notes `logo: false` when someone switched it off.
 
 ## Speakers
 

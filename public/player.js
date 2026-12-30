@@ -59,11 +59,11 @@ export function makePlayer({ id, span, onPress }) {
   function drawLogo() {
     if (now.logo === shownLogo) return;
     shownLogo = now.logo;
-    words.querySelector('.logo')?.remove();
+    element.querySelector('.logo')?.remove();
     if (!shownLogo) return;
     const logo = Object.assign(new Image(), { className: 'logo', alt: '', draggable: false, src: `/pictures/${shownLogo}.png` });
     logo.onerror = () => logo.remove(); // the program isn't on this PC
-    words.append(logo);
+    element.append(logo);
   }
   const ticking = setInterval(() => {
     if (element.isConnected) drawTime();
@@ -72,11 +72,16 @@ export function makePlayer({ id, span, onPress }) {
   function drawCover() {
     if (now.cover === shownCover && cover.hasChildNodes()) return;
     shownCover = now.cover;
-    if (!shownCover) return cover.replaceChildren(drawIcon('music'));
+    const drawNone = () => { cover.replaceChildren(drawIcon('music')); element.style.removeProperty('--ratio'); };
+    if (!shownCover) return drawNone();
     const image = Object.assign(new Image(), { alt: '', draggable: false });
     const wanted = shownCover;
-    image.onload = () => { if (shownCover === wanted) cover.replaceChildren(image); };
-    image.onerror = () => { if (shownCover === wanted) cover.replaceChildren(drawIcon('music')); };
+    image.onload = () => {
+      if (shownCover !== wanted) return;
+      cover.replaceChildren(image);
+      element.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight || 1);
+    };
+    image.onerror = () => { if (shownCover === wanted) drawNone(); };
     image.src = `/api/cover?of=${id}&n=${wanted}`;
     return undefined;
   }
