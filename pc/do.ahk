@@ -2,7 +2,9 @@
 #NoTrayIcon
 #SingleInstance Off
 #Include audio.ahk
-; Small actions. Exit codes: 0 = done, 2 = not on the list, 3 = there is nothing to do it with.
+#Include unikey.ahk
+; Small actions. Exit codes: 0 = done, 2 = not on the list, 3 = there is nothing to do it with,
+; 4 = Windows doesn't allow it.
 switch A_Args.Length ? A_Args[1] : "" {
     case "mics": ToggleMicrophones()
     case "screen-off": SendMessage(0x0112, 0xF170, 2, , "Program Manager")   ; SC_MONITORPOWER
@@ -18,6 +20,7 @@ switch A_Args.Length ? A_Args[1] : "" {
     case "all-windows": ComObject("Shell.Application").WindowSwitcher()
     case "minimize": ExitApp MinimizeFront() ? 0 : 3
     case "lock": DllCall("LockWorkStation")
+    case "unikey": ExitApp SwitchUniKey()
     case "last-window": ExitApp GoToLastWindow() ? 0 : 3
     default: ExitApp 2
 }

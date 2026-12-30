@@ -9,6 +9,7 @@
   --steel: #3a5261;
   --slate: #1d2a33;
   --petrol: #24586a;
+  --youtube: #eb002c; /* a little deeper than YouTube Music's own red, so that white text stays readable */
   --wine: #74303f;
   --moss: #38533f;
   --paper: #f1e7d0;
@@ -63,4 +64,5 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 [data-colour="petrol"] { background: var(--petrol); color: var(--paper); }
 [data-colour="wine"] { background: var(--wine); color: var(--paper); }
 [data-colour="moss"] { background: var(--moss); color: var(--paper); }
-[data-colour="steel"][data-state="off"], [data-colour="wine"][data-state="off"] { background: var(--slate); }
+[data-colour="youtube"] { background: var(--youtube); color: #fff; }
+[data-state="off"]:not([data-colour="amber"]) { background: var(--slate); color: var(--paper); }

@@ -66,7 +66,7 @@ Don't connect the phone yet. That comes in the next step.
 
 **You should see** the buttons on the phone within about ten seconds:
 
-![The buttons on the phone: three rows of five, each with an icon and a name](phone.png)
+![The buttons on the phone in three rows, each with an icon and a name, and a wide music player in the middle row](phone.png)
 
 If the browser asks something the first time it opens, answer it, and the buttons come after that. Tap once and the page fills the screen.
 
@@ -82,6 +82,7 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 
 - **Move a button:** drag it to another place.
 - **Give a button something else to do:** drag a function from the list on the right onto it.
+- **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back.
 - **Remove a button, or change how many there are:** click it, or choose another size.
 
 The phone changes right away. There is nothing to save.
@@ -111,6 +112,26 @@ A tap on a program's button brings its window to the front. It never starts a pr
 - **Changed your mind?** Choose **Cancel**, tap beside it, or wait eight seconds.
 
 ![A button that has grown, with Cancel and Start](start.png)
+
+### The music player
+
+The wide button shows what is playing on your PC: the song, the artist, the cover, and how far it is, such as 1:23/4:05. It works with YouTube Music, YouTube and other websites in your browser, with Spotify, and with every other player that tells Windows what it plays. You don't have to sign in or set up anything.
+
+- **Tap the arrows** to go back or to the next song.
+- **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
+- **When nothing is playing,** it says so and is darker.
+
+It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. With only two spots it leaves out the cover, and with one spot also the arrows.
+
+It starts in the red of YouTube Music, and you can give it another colour like any button. If you have YouTube Music as an app on your PC, its icon is on the player too. To take the icon off, click the player in the app on the PC and switch off **YouTube Music icon**.
+
+It can't like a song or choose a playlist, because Windows doesn't offer that. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
+
+### UniKey: Vietnamese or English
+
+If you type Vietnamese with [UniKey](https://www.unikey.org/), drag **UniKey** from the list onto a button. A tap changes between Vietnamese and English, the same as a click on UniKey's icon near the clock. The button shows a V for Vietnamese or an E for English, also after you change it with the keyboard.
+
+UniKey has to be open. The button was made with UniKey 4.3 RC5 for 64-bit Windows. With another version a tap should still work, but then the button can't show which language is on.
 
 ### The phone stays awake
 

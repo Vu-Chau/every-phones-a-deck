@@ -13,9 +13,10 @@ model from Anthropic (Claude Opus 5.6). Every commit names both.
 ## Parts from other people
 
 There are none in this repository. The setup downloads Google's Android tools from Google itself, after you accept
-Google's own licence. The icons of programs such as Edge are taken from the programs on your own PC, and stay there.
-The photo on the front page shows a few of them on the phone's screen.
+Google's own licence. The icons of programs such as Edge and YouTube Music are taken from the programs on your own PC, and stay there.
+The photo on the front page shows a few of them on the phone's screen. The covers in the music player come from the
+player on your PC and are not kept. The song and the cover in the guide's pictures are made up.
 
-This project has no connection to Elgato, Ajazz, Samsung, Google, Microsoft, Valve, AutoHotkey, Optus or Officeworks,
-and Anthropic doesn't endorse it.
+This project has no connection to Elgato, Ajazz, Samsung, Google, YouTube, Microsoft, Valve, AutoHotkey, Spotify,
+UniKey, Optus or Officeworks, and Anthropic doesn't endorse it.
 Product and company names belong to their owners.

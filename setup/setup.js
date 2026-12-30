@@ -1,14 +1,17 @@
+import { emptySpot, place, spansOf } from '/spans.js';
 import { iconOf, makeTile } from '/tile.js';
 
 const $ = (query) => document.querySelector(query);
 const deck = $('#deck');
 const list = $('aside');
-const functions = new Map(); // id -> { label, about, icon, picture, colour }
+const functions = new Map(); // id -> { label, about, icon, picture, colour, wide, logo }
 const past = []; // how it was before each change, for Undo
 let profiles; // [{ id, name, columns, rows, buttons: [{ id, on } or null] }], the same as in the file
 let layout; // the one of them that is on the phone, and in this app
 let changes = 0;
 let standard;
+let colours; // [{ id, name }]
+const logos = new Set(); // the icons of programs that this PC really has
 let version;
 let chosen = null; // the number of the chosen spot
 let dragged = null; // { spot } or { id }
@@ -16,6 +19,14 @@ let dragged = null; // { spot } or { id }
 const spotsShown = () => layout.columns * layout.rows;
 const spotOf = (id) => layout.buttons.findIndex((button) => button?.id === id);
 const nameOf = (id) => functions.get(id).label;
+const widthOf = (id) => functions.get(id).wide || 1;
+// How a function looks where it is now, with its own colour when it has one.
+function lookOf(id) {
+  const { colour, logo } = layout.buttons[spotOf(id)] || {};
+  const usual = functions.get(id);
+  return { ...usual, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
+}
+const inWords = (names) => new Intl.ListFormat('en').format(names);
 
 function say(text, problem = false) {
   $('#status').textContent = text;
@@ -86,19 +97,21 @@ function removeProfile() {
   });
 }
 
-const swap = (from, to) => change(`Moved ${nameOf(layout.buttons[from].id)}.`, ({ buttons }) => {
-  [buttons[from], buttons[to]] = [buttons[to], buttons[from]];
-});
-
-// Puts a function on a spot. One that already has a spot trades places.
-function put(id, spot) {
-  const from = spotOf(id);
-  chosen = spot;
-  if (from === spot) return draw();
-  return change(`${nameOf(id)} is on button ${spot + 1}.`, ({ buttons }) => {
-    if (from >= 0) buttons[from] = buttons[spot];
-    buttons[spot] = { id, on: true };
-  });
+// Puts a function on a spot. One that already has a spot trades places. From the list, it takes the
+// place of what was there, and for a wide one that can be more than one button.
+function put(id, spot, { show = true } = {}) {
+  if (spotOf(id) === spot) {
+    chosen = spot;
+    return draw();
+  }
+  const next = structuredClone(layout);
+  const { spot: now, off } = place(next, id, spot, widthOf);
+  if (show) next.buttons[now].on = true;
+  const span = spansOf(next, widthOf)[now];
+  chosen = now;
+  const where = span > 1 ? `buttons ${now + 1} to ${now + span}` : `button ${now + 1}`;
+  const gone = off.length ? ` It took the place of ${inWords(off.map(nameOf))}.` : '';
+  return change(`${nameOf(id)} is on ${where}.${gone}`, (copy) => { copy.buttons = next.buttons; });
 }
 
 const takeOff = (spot) => change(`Took off ${nameOf(layout.buttons[spot].id)}.`, ({ buttons }) => { buttons[spot] = null; });
@@ -146,11 +159,11 @@ function makeDropPlace(element, accepts, drop) {
   });
 }
 
-function makeSpot(button, spot) {
+function makeSpot(button, spot, span) {
   const tile = makeTile();
   const { element } = tile;
   if (button) {
-    tile.look(functions.get(button.id));
+    tile.look(lookOf(button.id));
     element.classList.toggle('off', !button.on);
     if (!button.on) element.querySelector('.label').textContent += ' (off)';
     makeDraggable(element, { spot });
@@ -159,25 +172,25 @@ function makeSpot(button, spot) {
     element.querySelector('.label').textContent = 'Empty';
   }
   element.dataset.spot = spot;
+  element.style.gridColumn = `span ${span}`;
   element.setAttribute('aria-pressed', String(chosen === spot));
   element.addEventListener('click', () => {
     chosen = chosen === spot ? null : spot;
     draw();
   });
   makeDropPlace(element, () => dragged.spot !== spot, (what) => {
-    chosen = spot;
     if (what.id) put(what.id, spot);
-    else swap(what.spot, spot);
+    else put(layout.buttons[what.spot].id, spot, { show: false });
   });
   return element;
 }
 
 function makeFunction(id) {
-  const { label, about, colour } = functions.get(id);
+  const { label, about, colour } = lookOf(id);
   const element = Object.assign(document.createElement('button'), { type: 'button', className: 'function' });
   const picture = Object.assign(document.createElement('span'), { className: 'picture' });
   picture.dataset.colour = colour;
-  picture.append(iconOf(functions.get(id)));
+  picture.append(iconOf(lookOf(id)));
   const words = document.createElement('span');
   words.append(Object.assign(document.createElement('b'), { textContent: label }), Object.assign(document.createElement('small'), { textContent: about }));
   element.append(picture, words);
@@ -190,7 +203,7 @@ function makeFunction(id) {
       chosen = spot;
       return draw();
     }
-    const empty = layout.buttons.findIndex((button, i) => !button && i < spotsShown());
+    const empty = emptySpot(layout, id, widthOf);
     if (empty >= 0) return put(id, empty);
     return say(`Choose a button first, then click ${label} to put it there.`);
   });
@@ -201,7 +214,7 @@ function makeFunction(id) {
 
 function drawChosen() {
   const button = chosen === null ? null : layout.buttons[chosen];
-  const about = button && functions.get(button.id);
+  const about = button && lookOf(button.id);
   const picture = $('#chosen .picture');
   picture.replaceChildren(...(about ? [iconOf(about)] : []));
   picture.dataset.colour = about ? about.colour : '';
@@ -216,10 +229,37 @@ function drawChosen() {
   $('#chosen .switch').hidden = !about;
   $('#chosen input').checked = Boolean(button?.on);
   $('#clear').hidden = !about;
+  $('#looks').classList.toggle('unused', !about);
+  if (!about) return;
+  const usual = functions.get(button.id);
+  $(`#colours [value="${about.colour}"]`).checked = true;
+  $('#colour').textContent = colours.find(({ id }) => id === about.colour).name;
+  $('#usual').hidden = about.colour === usual.colour;
+  $('#looks .switch').hidden = !logos.has(usual.logo);
+  $('#logo').checked = button.logo !== false;
+}
+
+function makeColour({ id, name }) {
+  const element = Object.assign(document.createElement('input'), { type: 'radio', name: 'colour', value: id, title: name, ariaLabel: name });
+  element.dataset.colour = id;
+  element.addEventListener('change', () => paint(id));
+  return element;
+}
+
+// Gives the chosen button a colour. The one it always had isn't noted, so it follows a new version.
+function paint(colour) {
+  const { id } = layout.buttons[chosen];
+  const { name } = colours.find((one) => one.id === colour);
+  change(`${nameOf(id)} has a new colour: ${name}.`, ({ buttons }) => {
+    if (colour === functions.get(id).colour) delete buttons[chosen].colour;
+    else buttons[chosen].colour = colour;
+  });
 }
 
 function draw() {
+  const spans = spansOf(layout, widthOf);
   if (chosen !== null && chosen >= spotsShown()) chosen = null;
+  while (chosen !== null && !spans[chosen]) chosen -= 1; // a wide button took this spot too
   const focused = document.activeElement?.dataset;
   const again = focused?.spot ? `[data-spot="${focused.spot}"]` : (focused?.id && `[data-id="${focused.id}"]`) || (focused?.profile && `[data-profile="${focused.profile}"]`);
 
@@ -236,7 +276,7 @@ function draw() {
 
   deck.style.setProperty('--columns', layout.columns);
   deck.style.setProperty('--rows', layout.rows);
-  deck.replaceChildren(...layout.buttons.slice(0, spotsShown()).map(makeSpot));
+  deck.replaceChildren(...spans.flatMap((span, spot) => (span ? [makeSpot(layout.buttons[spot], spot, span)] : [])));
   const onPhone = new Set(layout.buttons.slice(0, spotsShown()).filter((button) => button?.on).map(({ id }) => id));
   const ids = [...functions.keys()];
   $('#used').replaceChildren(...ids.filter((id) => onPhone.has(id)).map(makeFunction));
@@ -256,6 +296,11 @@ $('#chosen input').addEventListener('change', ({ target }) => {
 });
 $('#clear').addEventListener('click', () => takeOff(chosen));
 $('#undo').addEventListener('click', undo);
+$('#usual').addEventListener('click', () => paint(functions.get(layout.buttons[chosen].id).colour));
+$('#logo').addEventListener('change', ({ target }) => change(`The YouTube Music icon is ${target.checked ? 'on' : 'off'}.`, ({ buttons }) => {
+  if (target.checked) delete buttons[chosen].logo;
+  else buttons[chosen].logo = false;
+}));
 $('#add').addEventListener('click', addProfile);
 $('#remove').addEventListener('click', removeProfile);
 $('#name').addEventListener('change', ({ target }) => {
@@ -292,9 +337,14 @@ async function load() {
     if (before !== changes || dragged) return undefined; // something was changed here in the meantime
     if (version && version !== setup.version) return location.reload(); // the deck was updated
     const first = !version;
-    ({ version, standard } = setup);
+    ({ version, standard, colours } = setup);
     if (first) {
       for (const { id, ...rest } of setup.functions) functions.set(id, rest);
+      $('#colours').replaceChildren(...colours.map(makeColour));
+      await Promise.all(setup.functions.filter(({ logo }) => logo).map(({ logo }) => new Promise((resolve) => {
+        const image = Object.assign(new Image(), { onload: () => { logos.add(logo); resolve(); }, onerror: resolve });
+        image.src = `/pictures/${logo}.png`;
+      })));
       $('#size').replaceChildren(...setup.sizes.map(([columns, rows]) => new Option(`${columns * rows} buttons, ${columns} by ${rows}`, `${columns}x${rows}`)));
     }
     if (first || layout.id !== setup.active || JSON.stringify(profiles) !== JSON.stringify(setup.profiles)) {

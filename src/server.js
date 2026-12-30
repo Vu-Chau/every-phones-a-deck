@@ -1,9 +1,9 @@
 import http from 'node:http';
 import path from 'node:path';
-import { shown } from './layout.js';
+import { shown, tilesOf } from './layout.js';
 import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
 
-const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'grow.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'grow.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 const MAX_BODY = 1024;
 const allInOrder = (actions) => ({ columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) });
 
@@ -17,7 +17,11 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   const listeners = new Set();
   const busy = new Set(); // ids of buttons whose action is still running
   const looks = new Map(); // id -> how the button looks right now, when that can change
-  const lookOf = ({ id, label, icon, picture, colour }) => ({ id, label, icon, picture, colour, ...looks.get(id) });
+  function lookOf({ id, label, icon, picture, colour, player, logo }) {
+    const chosen = layout.get().buttons.find((button) => button?.id === id);
+    return { id, label, icon, picture, colour: chosen?.colour || colour, player, logo: chosen?.logo === false ? undefined : logo, ...looks.get(id) };
+  }
+  const widthOf = (id) => byId.get(id).wide || 1;
 
   const tokenOf = (req) => /(?:^|;\s*)deck=([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
 
@@ -82,8 +86,16 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
         version,
         columns: layout.get().columns,
         rows: layout.get().rows,
-        buttons: shown(layout.get()).map((id) => id && lookOf(byId.get(id))),
+        buttons: tilesOf(layout.get(), widthOf).map((tile) => tile && { ...lookOf(byId.get(tile.id)), span: tile.span }),
       });
+    }
+    // The picture that belongs to what is playing. The number at the end only makes the phone ask again.
+    if (route === 'GET /api/cover') {
+      const id = url.searchParams.get('of');
+      const picture = shown(layout.get()).includes(id) && byId.get(id).cover?.();
+      if (!picture) return send(res, 404, { message: 'No picture' });
+      res.writeHead(200, { 'Content-Type': picture.type, 'Cache-Control': 'no-store' });
+      return res.end(picture.data);
     }
     if (route === 'GET /api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });

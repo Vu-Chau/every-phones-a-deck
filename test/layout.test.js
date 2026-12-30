@@ -56,6 +56,13 @@ test('only a layout that is possible is accepted', () => {
   ]) assert.equal(checkLayout(wrong, ids), undefined, JSON.stringify(wrong));
 });
 
+test('a button can have a colour of its own, and nothing else', () => {
+  const [mine, odd, plain] = checkLayout({ ...size, buttons: [{ id: 'a', on: true, colour: 'moss', logo: false }, { id: 'b', on: true, colour: 'red;}', logo: 1, more: 'x' }, { id: 'c', on: false }] }, ids).buttons;
+  assert.deepEqual(mine, { id: 'a', on: true, colour: 'moss', logo: false });
+  assert.deepEqual(odd, { id: 'b', on: true });
+  assert.deepEqual(plain, { id: 'c', on: false });
+});
+
 test('a change in the app reaches the phone, and only what is on the phone works', async () => {
   const Cookie = (await ask(DECK, 'GET', `/pair?code=${pairing.newCode()}`)).headers['set-cookie'][0].split(';')[0];
   const press = async (id) => (await ask(DECK, 'POST', '/api/press', { headers: { Cookie }, body: { id } })).status;

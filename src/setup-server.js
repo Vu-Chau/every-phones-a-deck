@@ -7,21 +7,21 @@ const MAX_BODY = 32768;
 
 // The app on the PC that decides which button does what. It has a port of its own, which is never
 // passed on to the phone, so the phone can't open it or change anything.
-export function createSetupServer({ port, version = 'dev', actions, layout, setupDir, publicDir, picturesDir = '', phoneIsWatching = () => false, openPhone = () => false }) {
+export function createSetupServer({ port, version = 'dev', actions, colours = [], layout, setupDir, publicDir, picturesDir = '', phoneIsWatching = () => false, openPhone = () => false }) {
   const files = new Map([
     ['/', path.join(setupDir, 'index.html')],
     ...['setup.js', 'setup.css'].map((name) => [`/${name}`, path.join(setupDir, name)]),
-    ...['tile.js', 'tiles.css', 'icons.js', 'icon.svg'].map((name) => [`/${name}`, path.join(publicDir, name)]),
+    ...['tile.js', 'spans.js', 'tiles.css', 'icons.js', 'icon.svg'].map((name) => [`/${name}`, path.join(publicDir, name)]),
     ...pictureFiles(actions, picturesDir),
   ]);
-  const functions = actions.map(({ id, label, about, icon, picture, colour }) => ({ id, label, about, icon, picture, colour }));
+  const functions = actions.map(({ id, label, about, icon, picture, colour, wide, logo }) => ({ id, label, about, icon, picture, colour, wide, logo }));
 
   return http.createServer(async (req, res) => {
     const url = letIn(req, res, port);
     if (!url) return undefined;
     const route = `${req.method} ${url.pathname}`;
     if (req.method === 'GET' && files.has(url.pathname)) return sendFile(res, files.get(url.pathname));
-    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, functions, ...layout.all(), standard: layout.standard });
+    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, colours, functions, ...layout.all(), standard: layout.standard });
     if (route === 'POST /api/layout') {
       let next;
       try {

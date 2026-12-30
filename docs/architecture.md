@@ -27,10 +27,11 @@ flowchart TB
       LIST["Fixed list of functions<br/>src/actions.js"]
       LAYOUT["Profiles: which button does what<br/>src/layout.js"]
       PCJS["Runs scripts, follows the PC<br/>src/pc.js"]
+      MUSICJS["Follows what is playing<br/>src/music.js"]
     end
 
     SCRIPTS["AutoHotkey scripts<br/>pc/"]
-    WINDOWS["Windows: sound, screen, programs"]
+    WINDOWS["Windows: sound, screen, programs, players"]
     DATA[("layout.json")]
   end
 
@@ -45,7 +46,9 @@ flowchart TB
   SERVER --> LAYOUT
   SETUP --> LAYOUT
   LIST --> PCJS
+  LIST --> MUSICJS
   PCJS <-- "do this / this changed" --> SCRIPTS
+  SCRIPTS -- "song, artist, time, cover" --> MUSICJS
   SCRIPTS <--> WINDOWS
   LAYOUT <--> DATA
 ```
@@ -116,6 +119,62 @@ flowchart TD
 ```
 
 The grown button ignores touches in its first 0.4 seconds, so a double tap on the triangle can't start anything.
+
+## The music player
+
+Windows keeps a list of everything that plays, for its own controls next to the volume. The player reads that list, so it needs no account and doesn't care which program plays.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Page as public/player.js
+  participant Server as src/server.js
+  participant Music as src/music.js
+  participant Watch as pc/watch-music.ahk
+  participant Windows as Windows, list of players
+
+  Note over Music,Watch: only runs while the player is on the phone
+  loop every 0.5 seconds
+    Watch->>Windows: the current player: song, artist, time, playing?
+  end
+  Watch-->>Music: "now playing …" and "time …", when something changed
+  Music-->>Server: the new look
+  Server-->>Page: event "look" with song, artist and time
+  Watch->>Windows: the cover, up to 10 times after a new song
+  Watch-->>Music: "cover …"
+  Music-->>Page: event "look" with the number of the cover
+  Page->>Server: GET /api/cover
+  Server-->>Page: the picture, straight from memory
+  Page->>Server: POST /api/press with id "music" and choice "next"
+  Note over Server: pc/do.ahk presses the media key
+```
+
+- **The cover comes later than the name** in many players, sometimes seconds later. That is why the script keeps looking for a while after each new song.
+- **The phone counts the time by itself.** A player only says now and then where it was at some moment. The script works out where it is now, and tells the phone again only after a jump, a pause, another speed or another song. `src/music.js` works it out once more when a phone asks later.
+- **The page shows a pause right away** and takes it back after 2.5 seconds if Windows doesn't agree.
+- **AutoHotkey has no names for these Windows functions.** The script calls them by number. The numbers are the order in which Windows declares them, starting after the first six, which every such object has.
+- **AutoHotkey doesn't tell capitals apart.** A variable `cover` hides a function `Cover`, without a warning inside a `try`.
+
+## Wide buttons
+
+A function with `wide: 3` likes three spots. A saved layout has it on one spot only, and the spots to its right are empty. `public/spans.js` works out how wide it gets: it takes the empty spots to its right, as far as it likes and its row goes. In a tight place it is smaller. The server and the app on the PC use the same file, so they always agree, and older layouts stay valid.
+
+The same file decides what happens when a button is put somewhere. One that is on the phone already trades places, so none gets lost. One from the list takes the place of what was there.
+
+## Colours
+
+`COLOURS` in `src/actions.js` lists the colours to choose from, and `public/tiles.css` says what they look like. Text stays readable on each of them, which a free choice couldn't promise. `layout.json` only has a colour for a button that got another one, in that profile. All others follow `colour` in `src/actions.js`, so a new version can still change them. A button that is off is always dark.
+
+The music player also has `logo`, the icon of a program from this PC. `layout.json` notes `logo: false` when someone switched it off.
+
+## UniKey
+
+UniKey ignores keys that another program presses, so its own shortcut is no use to the deck. `pc/unikey.ahk` does two things instead:
+
+- **To switch,** it sends UniKey's hidden window the message that Windows sends after a click on UniKey's icon near the clock.
+- **To know which language is on,** it reads one number from UniKey's memory, and changes nothing there. UniKey does save its state in the registry, but only now and then. Where that number is depends on the version, so `UniKeyVersions` names each known one by the size of its file. As a check, UniKey's window number has to be next to it. In any other version the button switches but doesn't show the language.
+
+To add a version, find the new place in that program, and add a line to `UniKeyVersions`.
 
 ## Changing profiles
 
@@ -269,11 +328,15 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | Add a drawn icon | `public/icons.js` |
 | Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js` |
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
+| Another colour to choose from | A line in `COLOURS` in `src/actions.js`, one in `public/tiles.css`, and one for `.player` in `public/deck.css` |
 | How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
 | How dark dimmed buttons are | `#dark.dim` in `public/deck.css` |
 | Other sizes to choose from | `SIZES` in `src/layout.js` |
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
 | A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The button Profile is the example. |
+| How wide a button is | `wide` in `src/actions.js`. The rules for wide ones are in `public/spans.js`. |
+| How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
+| Another version of UniKey | `UniKeyVersions` in `pc/unikey.ahk` |
 | The buttons someone starts with | `STANDARD` in `src/actions.js` |
 | The Android app | `android/`, then `node tools/app.js`. It is only a frame around the page, so this is rare. |
 
@@ -312,13 +375,14 @@ The file holds only what is in Git, so no settings, keys or saved buttons.
 
 These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
 
-- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, and only one that exists counts.
+- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, and for the music player one of `previous`, `play` and `next`. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
 - **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
+- **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. They are never saved and never written to the log.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
 ### What it trusts

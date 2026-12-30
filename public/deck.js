@@ -1,6 +1,7 @@
 const { search } = new URL(import.meta.url);
 const { canGrow, makeTile } = await import(`/tile.js${search}`);
 const { grow, listenToTile } = await import(`/grow.js${search}`);
+const { makePlayer } = await import(`/player.js${search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
 const RETRY_MS = 3000;
@@ -196,12 +197,17 @@ export function start({ version, update }) {
     deck.style.setProperty('--rows', rows);
     deck.replaceChildren(...list.map((now) => {
       if (!now) return document.createElement('span'); // an empty spot
-      const button = makeTile();
-      listenToTile(button.element, {
-        canGrow: () => canGrow(looks.get(now.id)),
-        onTap: () => press(now.id),
-        onGrow: () => growTile(now.id),
-      });
+      const button = now.player
+        ? makePlayer({ id: now.id, span: now.span, onPress: (choice) => press(now.id, { choice }) })
+        : makeTile();
+      if (!now.player) {
+        listenToTile(button.element, {
+          canGrow: () => canGrow(looks.get(now.id)),
+          onTap: () => press(now.id),
+          onGrow: () => growTile(now.id),
+        });
+      }
+      button.element.style.gridColumn = `span ${now.span}`;
       buttons.set(now.id, button);
       show(now);
       return button.element;

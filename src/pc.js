@@ -73,7 +73,7 @@ export async function toggleScreen() {
 }
 
 // Some exit codes of the scripts aren't mistakes but something to say on the button. `says` holds the
-// words: 3 = what it needs isn't there, 4 = it is starting.
+// words: 3 = what it needs isn't there, 4 = it is starting, or for the small actions: Windows doesn't allow it.
 async function orSay(work, says) {
   try {
     await work;
@@ -86,7 +86,7 @@ async function orSay(work, says) {
 
 export const goTo = (program, says) => orSay(act('open.ahk', program), says);
 export const start = (program, says) => orSay(act('open.ahk', program, 'start'), says);
-export const simple = (name, whenNotThere) => orSay(act('do.ahk', name), { 3: whenNotThere });
+export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
 
 export async function switchMicrophone() {
   if (MICROPHONES.length < 2) return 'Not set up, see the guide';

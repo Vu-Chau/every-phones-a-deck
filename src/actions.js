@@ -1,4 +1,6 @@
 import { MICROPHONES } from './config.js';
+import { shown } from './layout.js';
+import { createMusic } from './music.js';
 import { goTo, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
 
 const MUTE = {
@@ -9,6 +11,12 @@ const MUTE = {
 const SCREEN = {
   on: { state: 'on', label: 'PC screen on', icon: 'screen' },
   off: { state: 'off', label: 'PC screen off', icon: 'screen-off' },
+};
+// UniKey, the program to type Vietnamese
+const UNIKEY = {
+  on: { state: 'on', label: 'Vietnamese', icon: 'key-v' },
+  off: { state: 'off', label: 'English', icon: 'key-e' },
+  closed: { state: 'off', label: 'UniKey is closed' },
 };
 const soundLook = (now) => {
   if (now === undefined) return {};
@@ -39,6 +47,14 @@ function profileLook({ active, profiles }) {
   return { label: list.find(({ id }) => id === active).label, choices: { question: 'Choose a profile', now: active, list } };
 }
 
+// The music player. It shows what is playing on the PC, and has three buttons of its own.
+let showMusic = () => {};
+const music = createMusic({ show: (look) => showMusic(look) });
+function watchMusic(show, { layout }) {
+  showMusic = show;
+  layout.follow(() => music.follow(shown(layout.get()).includes('music')));
+}
+
 // The complete list of things the phone may trigger. Which of them are on the phone, and where, is
 // chosen in the app on the PC. The phone only ever sends an id, and only one that is on it works.
 // - `run` does the real work on the PC. Without it, a button only says what it `would` do.
@@ -47,10 +63,14 @@ function profileLook({ active, profiles }) {
 // - `watch` keeps the button in step with the PC by calling `show` with a new look.
 // - `quick` buttons count every tap, also while the last one is still running.
 // - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
+// - `colour` is the one it has until someone chooses another, from COLOURS.
+// - `wide` is how many spots it likes to have, side by side. `player` makes it look like a music player,
+//   `cover` gives the picture for that, and `logo` is a program's own icon in its corner.
 export const ACTIONS = [
   { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
   { id: 'switch-mic', label: 'Switch microphone', about: 'Changes to your other microphone', icon: 'mic', colour: 'ochre', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
   { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
+  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
 
   program({ id: 'dota', label: 'Dota 2', icon: 'game', needs: 'Steam' }),
@@ -59,6 +79,7 @@ export const ACTIONS = [
   program({ id: 'chrome', label: 'Chrome', icon: 'globe' }),
   program({ id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder' }),
 
+  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => simple('play'), choose: (id) => (['previous', 'play', 'next'].includes(id) ? simple(id) : 'Not in this player'), cover: music.picture, watch: watchMusic },
   { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },
@@ -75,13 +96,19 @@ export const ACTIONS = [
   { id: 'screenshot', label: 'Screenshot', about: 'You pick a part of the screen', icon: 'screenshot', colour: 'moss', run: () => simple('screenshot') },
 ];
 
+// The colours to choose from for a button. How they look is in public/tiles.css.
+export const COLOURS = [
+  ['amber', 'Yellow'], ['ochre', 'Brown'], ['youtube', 'YouTube Music red'], ['wine', 'Dark red'],
+  ['moss', 'Green'], ['petrol', 'Blue-green'], ['steel', 'Grey-blue'], ['paper', 'Cream'],
+].map(([id, name]) => ({ id, name }));
+
 // How the phone looks until something else is chosen in the app.
 export const STANDARD = {
   columns: 5,
   rows: 3,
   buttons: [
     'mute', 'screen', 'dota', 'remote', 'edge',
-    'previous', 'play', 'next', 'files', 'profile',
+    'music', null, null, 'files', 'profile',
     'quieter', 'louder', 'sound', 'desktop', 'screenshot',
-  ].map((id) => ({ id, on: true })),
+  ].map((id) => id && { id, on: true }),
 };

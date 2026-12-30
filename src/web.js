@@ -56,5 +56,5 @@ export function letIn(req, res, port) {
   return new URL(req.url, `http://${host}`);
 }
 
-export const pictureFiles = (actions, folder) => new Map(actions.filter(({ picture }) => picture)
-  .map(({ picture }) => [`/pictures/${picture}.png`, path.join(folder, `${picture}.png`)]));
+export const pictureFiles = (actions, folder) => new Map(actions.flatMap(({ picture, logo }) => [picture, logo]).filter(Boolean)
+  .map((name) => [`/pictures/${name}.png`, path.join(folder, `${name}.png`)]));

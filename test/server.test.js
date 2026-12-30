@@ -19,6 +19,7 @@ let taps = 0;
 let finishSlow;
 let visits = 0;
 let starts = 0;
+let cover;
 const actions = [
   { id: 'real', label: 'Real', icon: 'mic', run: async () => { presses += 1; } },
   { id: 'broken', label: 'Broken', run: async () => { throw new Error('secret detail'); } },
@@ -26,8 +27,10 @@ const actions = [
   { id: 'slow', label: 'Slow', run: () => new Promise((resolve) => { slowRuns += 1; finishSlow = resolve; }) },
   { id: 'program', label: 'Program', run: async () => { visits += 1; return "Program isn't open"; }, start: async () => { starts += 1; return ''; } },
   { id: 'later', label: 'Later', would: 'Would do it' },
+  { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', run() {}, cover: () => cover },
 ];
-const { server, show } = createDeckServer({ port: PORT, pairing, actions, publicDir: folder, tapPhone: async () => { taps += 1; }, log() {} });
+const chosen = { columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) };
+const { server, show } = createDeckServer({ port: PORT, pairing, actions, layout: { get: () => chosen }, publicDir: folder, tapPhone: async () => { taps += 1; }, log() {} });
 
 function ask(method, url, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
@@ -123,11 +126,36 @@ test('pairing survives a restart, and the token itself is not stored', async () 
 test('a button shows how things are on the PC', async () => {
   const Cookie = await pair();
   const real = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons[0];
-  assert.deepEqual(await real(), { id: 'real', label: 'Real', icon: 'mic' });
+  assert.deepEqual(await real(), { id: 'real', label: 'Real', icon: 'mic', span: 1 });
   show('real', { state: 'off', label: 'Muted', icon: 'mic-off' });
-  assert.deepEqual(await real(), { id: 'real', state: 'off', label: 'Muted', icon: 'mic-off' });
+  assert.deepEqual(await real(), { id: 'real', state: 'off', label: 'Muted', icon: 'mic-off', span: 1 });
   show('real', {});
-  assert.deepEqual(await real(), { id: 'real', label: 'Real', icon: 'mic' });
+  assert.deepEqual(await real(), { id: 'real', label: 'Real', icon: 'mic', span: 1 });
+});
+
+test('a button gets the colour that was chosen for it, also when it changes', async () => {
+  const Cookie = await pair();
+  const player = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons.at(-1);
+  const usual = { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', span: 1 };
+  assert.deepEqual(await player(), usual);
+  Object.assign(chosen.buttons.at(-1), { colour: 'moss', logo: false });
+  show('player', { label: 'Song' });
+  assert.deepEqual(await player(), { id: 'player', label: 'Song', colour: 'moss', span: 1 });
+  chosen.buttons[chosen.buttons.length - 1] = { id: 'player', on: true };
+  show('player', {});
+  assert.deepEqual(await player(), usual);
+});
+
+test('only a paired device gets the picture of what is playing', async () => {
+  const Cookie = await pair();
+  const get = (of, headers = { Cookie }) => ask('GET', `/api/cover?of=${of}&n=1`, { headers });
+  assert.equal((await get('player')).status, 404); // nothing is playing
+  cover = { type: 'image/png', data: Buffer.from('picture') };
+  const answer = await get('player');
+  assert.deepEqual([answer.status, answer.headers['content-type'], answer.text], [200, 'image/png', 'picture']);
+  assert.equal((await get('player', {})).status, 401);
+  assert.equal((await get('real')).status, 404);
+  assert.equal((await get('unknown')).status, 404);
 });
 
 test('extra taps are ignored while an action is still running', async () => {

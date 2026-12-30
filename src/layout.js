@@ -1,12 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spansOf } from '../public/spans.js';
 
 export const SIZES = [[3, 2], [4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [5, 4], [6, 4]]; // columns, rows
 const SPOTS = 24; // the most that fit; a smaller size keeps the others in mind
 const PROFILES = 8;
 const NAME_LENGTH = 20;
 
-// A layout is { columns, rows, buttons }. Each button is null for an empty spot, or { id, on }.
+// A layout is { columns, rows, buttons }. Each button is null for an empty spot, or { id, on }. It can
+// also have a `colour` of its own, and `logo: false` when it should not show the icon of a program.
+const clean = ({ id, on, colour, logo }) => ({ id, on, ...(typeof colour === 'string' && /^[a-z]{1,20}$/.test(colour) && { colour }), ...(logo === false && { logo }) });
+
 // Returns a clean copy, or undefined when something in it isn't right.
 export function checkLayout(layout, ids) {
   const { columns, rows, buttons } = layout || {};
@@ -18,23 +22,30 @@ export function checkLayout(layout, ids) {
     if (!ids.includes(button?.id) || typeof button.on !== 'boolean' || used.has(button.id)) return undefined;
     used.add(button.id);
   }
-  return { columns, rows, buttons: Array.from({ length: SPOTS }, (_, i) => (buttons[i] ? { id: buttons[i].id, on: buttons[i].on } : null)) };
+  return { columns, rows, buttons: Array.from({ length: SPOTS }, (_, i) => (buttons[i] ? clean(buttons[i]) : null)) };
 }
 
 // A profile is a layout with an id and a name. The same goes for these: a clean copy, or undefined.
 export function checkProfiles(profiles, ids) {
   if (!Array.isArray(profiles) || !profiles.length || profiles.length > PROFILES) return undefined;
-  const clean = profiles.map((profile) => {
+  const list = profiles.map((profile) => {
     const layout = checkLayout(profile, ids);
     const name = typeof profile?.name === 'string' ? profile.name.trim() : '';
     return layout && /^p\d{1,4}$/.test(profile.id) && name && name.length <= NAME_LENGTH ? { id: profile.id, name, ...layout } : undefined;
   });
-  if (clean.includes(undefined) || new Set(clean.map(({ id }) => id)).size < clean.length) return undefined;
-  return clean;
+  if (list.includes(undefined) || new Set(list.map(({ id }) => id)).size < list.length) return undefined;
+  return list;
 }
 
 // What the phone shows, spot by spot: the id of a function, or null.
 export const shown = ({ columns, rows, buttons }) => Array.from({ length: columns * rows }, (_, i) => (buttons[i]?.on ? buttons[i].id : null));
+
+// The same as a list of buttons, each { id, span }, or null for an empty spot. A wide button is in it
+// once, and one that is off leaves its spots empty.
+export function tilesOf(layout, widthOf) {
+  const ids = shown(layout);
+  return spansOf(layout, widthOf).flatMap((span, spot) => (ids[spot] ? [{ id: ids[spot], span }] : Array(span).fill(null)));
+}
 
 // Keeps the profiles, and which of them is on the phone.
 export function createLayout({ file, ids, standard, log }) {

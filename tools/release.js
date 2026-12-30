@@ -46,7 +46,7 @@ for (const [name, always] of [['settings.local.json', true], ['secrets/paired.js
 }
 fs.writeFileSync(at('data', 'places.json'), JSON.stringify({ adb: ADB, ahk: AHK }, null, 2)); // for the deck
 fs.writeFileSync(at('data', 'node.txt'), process.execPath); // for the startup app
-if (ACTIONS.some(({ picture }) => picture && !fs.existsSync(at('data', 'pictures', `${picture}.png`)))) {
+if (ACTIONS.flatMap(({ picture, logo }) => [picture, logo]).some((name) => name && !fs.existsSync(at('data', 'pictures', `${name}.png`)))) {
   execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'tools', 'program-icons.ps1'), '-Folder', at('data', 'pictures')], { stdio: 'pipe' });
 }
 

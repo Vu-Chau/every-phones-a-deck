@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createMusic } from '../src/music.js';
+
+const PNG = Buffer.from('89504e470d0a1a0a00000000', 'hex').toString('base64');
+
+test('the player shows what Windows says', () => {
+  const looks = [];
+  const music = createMusic({ show: (look) => looks.push(look) });
+  const now = () => looks.at(-1);
+  music.read('now\tplaying\tĐường về nhà\tBa con mèo\r');
+  assert.deepEqual(now(), { state: 'playing', label: 'Đường về nhà', artist: 'Ba con mèo', cover: undefined });
+  music.read(`cover\t${PNG}`);
+  const { cover } = now();
+  assert.ok(cover);
+  assert.equal(music.picture().type, 'image/png');
+  music.read('now\tpaused\tĐường về nhà\tBa con mèo');
+  assert.deepEqual([now().state, now().cover], ['paused', cover]);
+  music.read(`cover\t${PNG}`);
+  assert.notEqual(now().cover, cover); // so that the phone asks for the new one
+  music.read(`cover\t${Buffer.from('<svg onload="x">').toString('base64')}`);
+  assert.equal(music.picture(), undefined); // only pictures of a known kind
+  music.read('now\tnone\t\t');
+  assert.deepEqual(now(), { cover: undefined });
+});
+
+test('the time goes on while it plays, and starts again with the next song', () => {
+  const looks = [];
+  let clock = 1000;
+  const music = createMusic({ show: (look) => looks.push(look), clock: () => clock });
+  const time = () => (({ position, length, rate }) => [position, length, rate])({ ...looks.at(-1) });
+  music.read('now\tplaying\tSong\tArtist');
+  music.read('time\t60\t240\t1');
+  assert.deepEqual(time(), [60, 240, 1]);
+  clock += 5000;
+  assert.deepEqual(time(), [65, 240, 1]); // a phone that asks later gets the time of that moment
+  music.read('time\t100\t240\t1.5');
+  clock += 2000;
+  assert.deepEqual(time(), [103, 240, 1.5]);
+  clock += 1e6;
+  assert.equal(time()[0], 240);
+  music.read('now\tpaused\tSong\tArtist');
+  music.read('time\t110\t240\t1');
+  clock += 5000;
+  assert.deepEqual(time(), [110, 240, 1]);
+  music.read('now\tplaying\tNext song\tArtist');
+  assert.deepEqual(time(), [undefined, undefined, undefined]);
+  music.read('time\t'); // a live programme has no end
+  assert.deepEqual(time(), [undefined, undefined, undefined]);
+});
+
+test('it only looks while the player is on the phone', () => {
+  const looks = [];
+  let started = 0;
+  let stopped = 0;
+  let crash;
+  const start = (read, onEnd) => {
+    started += 1;
+    crash = onEnd;
+    read('now\tplaying\tSong\tArtist');
+    return () => { stopped += 1; };
+  };
+  const music = createMusic({ show: (look) => looks.push(look), start });
+  music.follow(false);
+  assert.equal(started, 0);
+  music.follow(true);
+  music.follow(true);
+  assert.deepEqual([started, looks.at(-1).label], [1, 'Song']);
+  music.follow(false);
+  assert.deepEqual([stopped, looks.at(-1).label], [1, undefined]);
+  music.follow(true);
+  crash();
+  assert.equal(looks.at(-1).label, undefined);
+  music.follow(true); // after a crash, the next change starts it again
+  assert.deepEqual([started, stopped], [3, 1]);
+});
