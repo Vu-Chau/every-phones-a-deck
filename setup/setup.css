@@ -17,7 +17,7 @@ body {
 h1 { font-size: 1.75rem; line-height: 1.15; }
 h2 { font-size: 1.25rem; line-height: 1.2; }
 
-main { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem 1.75rem; overflow: auto; }
+main { display: grid; grid-auto-rows: max-content; align-content: start; gap: 1.25rem; padding: 1.5rem 1.75rem; overflow: auto; }
 #status { min-height: 1.35em; margin-top: .25rem; }
 #status.problem { color: var(--amber); font-weight: 700; }
 
@@ -27,7 +27,7 @@ main { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem 1.75re
   grid-template-columns: repeat(var(--columns, 5), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr));
   gap: 3px;
-  width: min(100%, calc((100vh - 27rem) * 2.13));
+  width: min(100%, calc((100vh - 27.75rem) * 2.13));
   aspect-ratio: 875 / 411;
   border: .75rem solid var(--night);
   border-left-width: 2rem;
@@ -53,15 +53,17 @@ main { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem 1.75re
 /* The colours to choose from. The row keeps its place while no button is chosen, so nothing jumps. */
 #looks { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; min-height: 2.75rem; margin-top: -.5rem; }
 #looks.unused { visibility: hidden; }
-#looks .switch { margin-left: auto; }
+/* Only the music player has this second row. */
+#player { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: .75rem; }
+#player .switch { margin-left: auto; }
 #colours { display: flex; gap: 3px; }
 #colours input { appearance: none; width: 2.5rem; height: 2.5rem; margin: 0; cursor: pointer; }
 #colours input:checked { box-shadow: inset 0 0 0 .2rem currentColor, inset 0 0 0 .4rem var(--slate); }
 
-nav, #profiles { display: flex; flex-wrap: wrap; gap: 3px; }
+nav, #profiles, #fits { display: flex; flex-wrap: wrap; gap: 3px; }
 nav { gap: .75rem; }
-#profiles button { border-color: transparent; background: var(--night); }
-#profiles button[aria-pressed="true"] { background: var(--ochre); font-weight: 700; }
+#profiles button, #fits button { border-color: transparent; background: var(--night); }
+#profiles button[aria-pressed="true"], #fits button[aria-pressed="true"] { background: var(--ochre); font-weight: 700; }
 #no-way-back { color: var(--amber); }
 
 footer { display: grid; gap: .75rem; }

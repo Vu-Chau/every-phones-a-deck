@@ -170,7 +170,9 @@ The same file decides what happens when a button is put somewhere. One that is o
 
 `COLOURS` in `src/actions.js` lists the colours to choose from, and `public/tiles.css` says what they look like. Text stays readable on each of them, which a free choice couldn't promise. `layout.json` only has a colour for a button that got another one, in that profile. All others follow `colour` in `src/actions.js`, so a new version can still change them. A button that is off is always dark.
 
-The music player also has `logo`, the icon of a program from this PC. It lies on the corner of the cover, or next to the song's name when there is no room for a cover. The cover is as big as one button. Buttons are rarely square, so its edges are cut a little: showing it whole left strips beside it that looked worse. `layout.json` notes `logo: false` when someone switched it off.
+The music player also has `logo`, the icon of a program from this PC. It lies on the corner of the cover, or next to the song's name when there is no room for a cover.
+
+The cover's space is as big as one button, which is rarely square. `FITS` in `src/actions.js` lists the ways to fill it: cut the edges, show it whole with a blurred copy behind it, whole on the player's colour, or stretched. `layout.json` notes it as `fit` when it isn't the first one. `layout.json` notes `logo: false` when someone switched it off.
 
 ## Speakers
 
@@ -189,7 +191,7 @@ UniKey ignores keys that another program presses, so its own shortcut is no use 
 
 To add a version, find the new place in that program, and add a line to `UniKeyVersions`.
 
-Its V and E are pictures inside UniKey's program file, with the numbers 129 and 130. `tools/program-icons.ps1` takes them from the UniKey that is running, or that starts with Windows. They are only 16 dots wide, so it makes them larger in sharp steps. Without them, the button has a drawn V and E.
+The V and the E are drawn, in `public/icons.js`. UniKey's own are only 16 dots wide and look bad on a button.
 
 ## Changing profiles
 
@@ -341,7 +343,7 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | Add a game from Steam | The same. What starts it is `steam://rungameid/` and the number of the game, which is in the address of its page in the Steam shop. |
 | How long to hold a button | `HOLD_MS` in `public/grow.js` |
 | Add a drawn icon | `public/icons.js` |
-| Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js`. If its look can bring other ones, `pictures` names them. |
+| Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js`. |
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
 | Another colour to choose from | A line in `COLOURS` in `src/actions.js`, one in `public/tiles.css`, and one for `.player` in `public/deck.css` |
 | How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
@@ -350,6 +352,7 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
 | A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The buttons Profile and Speakers are the examples. |
 | How wide a button is | `wide` in `src/actions.js`. The rules for wide ones are in `public/spans.js`. |
+| Another way to show the cover | A line in `FITS` in `src/actions.js`, and its look under `.player` in `public/deck.css` |
 | How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
 | Another version of UniKey | `UniKeyVersions` in `pc/unikey.ahk` |
 | The buttons someone starts with | `STANDARD` in `src/actions.js` |

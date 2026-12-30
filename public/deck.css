@@ -58,6 +58,11 @@ body {
 .player > * { min-width: 0; min-height: 0; background: linear-gradient(var(--shade), var(--shade)), var(--cell); }
 .player .cover { grid-area: cover; position: relative; display: grid; place-items: center; width: calc((100cqw - 2 * var(--gap)) / 3); overflow: hidden; }
 .player .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.player .cover .behind { display: none; }
+/* Other ways to fill that space, from FITS in src/actions.js */
+.player[data-fit="stretch"] .cover img { object-fit: fill; }
+.player:is([data-fit="whole"], [data-fit="blur"]) .cover img:not(.behind) { object-fit: contain; }
+.player[data-fit="blur"] .cover .behind { display: block; filter: blur(4cqh) brightness(.8); transform: scale(1.25); }
 .player .cover svg { width: 45cqh; height: 45cqh; opacity: .6; }
 .player .words { grid-area: words; display: grid; grid-template: "title title" auto "artist time" auto / 1fr auto; align-content: center; align-items: baseline; column-gap: .75rem; padding: 0 .75rem 0 .9rem; line-height: 1.2; }
 .player .words * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -73,10 +78,12 @@ body {
 .player .next { grid-area: next; }
 .player button:active, .player .cover:active, .player .words:active { box-shadow: inset 0 0 0 .5rem currentColor; }
 .player button:focus-visible { outline: .25rem solid currentColor; outline-offset: -.5rem; }
+/* A whole picture can leave space beside it or above it. The icon stays on its corner. --ratio is its width by its height. */
+.player:is([data-fit="whole"], [data-fit="blur"]) .logo { --space: calc((100cqw - 2 * var(--gap)) / 3); margin: 0 calc(max(0px, var(--space) - 100cqh * var(--ratio, 1)) / 2 + 4cqh) calc(max(0px, 100cqh - var(--space) / var(--ratio, 1)) / 2 + 4cqh) 0; }
 /* With less room, the picture goes first, then back and next. */
 .player:not([data-span="3"]) { grid-template: "words words words" 2fr "previous play next" 3fr / 1fr 1fr 1fr; }
 .player:not([data-span="3"]) .cover { display: none; }
-.player[data-span="2"] .logo { grid-area: words; place-self: center end; width: 28cqh; margin: 0 .75rem; filter: none; }
+.player[data-span="2"][data-fit] .logo { grid-area: words; place-self: center end; width: 28cqh; margin: 0 .75rem; filter: none; }
 .player[data-span="2"]:has(.logo) .words { padding-right: calc(28cqh + 1.5rem); }
 .player[data-span="1"] { grid-template: "words" 2fr "play" 3fr / 1fr; }
 .player[data-span="1"] :is(.previous, .next, .logo) { display: none; }

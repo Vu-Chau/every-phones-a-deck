@@ -57,6 +57,6 @@ export function letIn(req, res, port) {
 }
 
 // The names of all icons that come from programs on this PC
-export const picturesOf = (actions) => actions.flatMap(({ picture, logo, pictures = [] }) => [picture, logo, ...pictures]).filter(Boolean);
+export const picturesOf = (actions) => actions.flatMap(({ picture, logo }) => [picture, logo]).filter(Boolean);
 export const pictureFiles = (actions, folder) => new Map(picturesOf(actions)
   .map((name) => [`/pictures/${name}.png`, path.join(folder, `${name}.png`)]));

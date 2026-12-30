@@ -75,7 +75,12 @@ export function makePlayer({ id, span, onPress }) {
     if (!shownCover) return cover.replaceChildren(drawIcon('music'));
     const image = Object.assign(new Image(), { alt: '', draggable: false });
     const wanted = shownCover;
-    image.onload = () => { if (shownCover === wanted) cover.replaceChildren(image); };
+    image.onload = () => {
+      if (shownCover !== wanted) return;
+      const behind = Object.assign(image.cloneNode(), { className: 'behind' }); // for blurred edges
+      cover.replaceChildren(behind, image);
+      element.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight || 1);
+    };
     image.onerror = () => { if (shownCover === wanted) cover.replaceChildren(drawIcon('music')); };
     image.src = `/api/cover?of=${id}&n=${wanted}`;
     return undefined;
@@ -98,6 +103,7 @@ export function makePlayer({ id, span, onPress }) {
       now = look;
       heard = performance.now();
       element.dataset.colour = now.colour;
+      element.dataset.fit = now.fit || 'crop';
       clearTimeout(expecting);
       drawState(now.state);
       drawCover();

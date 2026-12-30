@@ -133,14 +133,14 @@ test('a button shows how things are on the PC', async () => {
   assert.deepEqual(await real(), { id: 'real', label: 'Real', icon: 'mic', span: 1 });
 });
 
-test('a button gets the colour that was chosen for it, also when it changes', async () => {
+test('a button gets the looks that were chosen for it, also when it changes', async () => {
   const Cookie = await pair();
   const player = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons.at(-1);
   const usual = { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', span: 1 };
   assert.deepEqual(await player(), usual);
-  Object.assign(chosen.buttons.at(-1), { colour: 'moss', logo: false });
+  Object.assign(chosen.buttons.at(-1), { colour: 'moss', fit: 'blur', logo: false });
   show('player', { label: 'Song' });
-  assert.deepEqual(await player(), { id: 'player', label: 'Song', colour: 'moss', span: 1 });
+  assert.deepEqual(await player(), { id: 'player', label: 'Song', colour: 'moss', fit: 'blur', span: 1 });
   chosen.buttons[chosen.buttons.length - 1] = { id: 'player', on: true };
   show('player', {});
   assert.deepEqual(await player(), usual);

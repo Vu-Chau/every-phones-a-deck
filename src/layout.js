@@ -8,8 +8,10 @@ const PROFILES = 8;
 const NAME_LENGTH = 20;
 
 // A layout is { columns, rows, buttons }. Each button is null for an empty spot, or { id, on }. It can
-// also have a `colour` of its own, and `logo: false` when it should not show the icon of a program.
-const clean = ({ id, on, colour, logo }) => ({ id, on, ...(typeof colour === 'string' && /^[a-z]{1,20}$/.test(colour) && { colour }), ...(logo === false && { logo }) });
+// also have a `colour` of its own, a `fit` for the cover in the music player, and `logo: false` when it
+// should not show the icon of a program.
+const isWord = (value) => typeof value === 'string' && /^[a-z]{1,20}$/.test(value);
+const clean = ({ id, on, colour, fit, logo }) => ({ id, on, ...(isWord(colour) && { colour }), ...(isWord(fit) && { fit }), ...(logo === false && { logo }) });
 
 // Returns a clean copy, or undefined when something in it isn't right.
 export function checkLayout(layout, ids) {

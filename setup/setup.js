@@ -4,13 +4,14 @@ import { iconOf, makeTile } from '/tile.js';
 const $ = (query) => document.querySelector(query);
 const deck = $('#deck');
 const list = $('aside');
-const functions = new Map(); // id -> { label, about, icon, picture, colour, wide, logo }
+const functions = new Map(); // id -> { label, about, icon, picture, colour, wide, player, logo }
 const past = []; // how it was before each change, for Undo
 let profiles; // [{ id, name, columns, rows, buttons: [{ id, on } or null] }], the same as in the file
 let layout; // the one of them that is on the phone, and in this app
 let changes = 0;
 let standard;
 let colours; // [{ id, name }]
+let fits; // the same, for the cover in the music player
 const logos = new Set(); // the icons of programs that this PC really has
 let version;
 let chosen = null; // the number of the chosen spot
@@ -229,13 +230,15 @@ function drawChosen() {
   $('#chosen .switch').hidden = !about;
   $('#chosen input').checked = Boolean(button?.on);
   $('#clear').hidden = !about;
+  const usual = about && functions.get(button.id);
   $('#looks').classList.toggle('unused', !about);
+  $('#player').hidden = !usual?.player;
   if (!about) return;
-  const usual = functions.get(button.id);
   $(`#colours [value="${about.colour}"]`).checked = true;
   $('#colour').textContent = colours.find(({ id }) => id === about.colour).name;
   $('#usual').hidden = about.colour === usual.colour;
-  $('#looks .switch').hidden = !logos.has(usual.logo);
+  for (const element of $('#fits').children) element.setAttribute('aria-pressed', element.value === (button.fit || fits[0].id));
+  $('#player .switch').hidden = !logos.has(usual.logo);
   $('#logo').checked = button.logo !== false;
 }
 
@@ -254,6 +257,16 @@ function paint(colour) {
     if (colour === functions.get(id).colour) delete buttons[chosen].colour;
     else buttons[chosen].colour = colour;
   });
+}
+
+// How the cover in the music player fills its space. The usual way isn't noted either.
+function makeFit({ id, name }) {
+  const element = Object.assign(document.createElement('button'), { type: 'button', value: id, textContent: name });
+  element.addEventListener('click', () => change(`The cover has a new look: ${name}.`, ({ buttons }) => {
+    if (id === fits[0].id) delete buttons[chosen].fit;
+    else buttons[chosen].fit = id;
+  }));
+  return element;
 }
 
 function draw() {
@@ -337,10 +350,11 @@ async function load() {
     if (before !== changes || dragged) return undefined; // something was changed here in the meantime
     if (version && version !== setup.version) return location.reload(); // the deck was updated
     const first = !version;
-    ({ version, standard, colours } = setup);
+    ({ version, standard, colours, fits } = setup);
     if (first) {
       for (const { id, ...rest } of setup.functions) functions.set(id, rest);
       $('#colours').replaceChildren(...colours.map(makeColour));
+      $('#fits').replaceChildren(...fits.map(makeFit));
       await Promise.all(setup.functions.filter(({ logo }) => logo).map(({ logo }) => new Promise((resolve) => {
         const image = Object.assign(new Image(), { onload: () => { logos.add(logo); resolve(); }, onerror: resolve });
         image.src = `/pictures/${logo}.png`;

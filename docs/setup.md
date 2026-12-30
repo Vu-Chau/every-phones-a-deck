@@ -125,6 +125,13 @@ It takes three spots next to each other. In the app on the PC you can drag it ar
 
 It starts in the red of YouTube Music, and you can give it another colour like any button. If you have YouTube Music as an app on your PC, its icon is on the corner of the cover. To take the icon off, click the player in the app on the PC and switch off **YouTube Music icon**.
 
+The cover fills a space as big as one button. In the app on the PC, click the player and choose how:
+
+- **Cropped:** fills the space, and its edges are cut a little.
+- **Blurred edges:** the whole cover, with a blurred copy of it behind. Good for videos, which are wide.
+- **Whole:** the whole cover, with the player's colour beside it.
+- **Stretched:** fills the space, but faces and text get a little wider.
+
 It can't like a song or choose a playlist, because Windows doesn't offer that. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
 
 ### Speakers: change where the sound comes out
@@ -138,7 +145,7 @@ The first time, the deck doesn't know yet which ones you used before. Choose the
 
 ### UniKey: Vietnamese or English
 
-If you type Vietnamese with [UniKey](https://www.unikey.org/), drag **UniKey** from the list onto a button. A tap changes between Vietnamese and English, the same as a click on UniKey's icon near the clock. The button shows UniKey's own V for Vietnamese or E for English, also after you change it with the keyboard.
+If you type Vietnamese with [UniKey](https://www.unikey.org/), drag **UniKey** from the list onto a button. A tap changes between Vietnamese and English, the same as a click on UniKey's icon near the clock. The button shows a red V for Vietnamese or a blue E for English, also after you change it with the keyboard.
 
 UniKey has to be open. The button was made with UniKey 4.3 RC5 for 64-bit Windows. With another version a tap should still work, but then the button can't show which language is on.
 

@@ -10,24 +10,13 @@ public static extern uint PrivateExtractIcons(string file, int index, int cx, in
 public static extern bool DestroyIcon(IntPtr icon);
 '@
 
-# Index: which icon in the program, or minus its number there. Zoom makes a very small one larger in
-# sharp steps.
-function Save-ProgramIcon([string]$Program, [string]$Name, [int]$Index = 0, [int]$Size = 128, [int]$Zoom = 1) {
+function Save-ProgramIcon([string]$Program, [string]$Name) {
   $icons = New-Object IntPtr[] 1
   $ids = New-Object uint32[] 1
-  $count = [Deck.Icons]::PrivateExtractIcons($Program, $Index, $Size, $Size, $icons, $ids, 1, 0)
+  $count = [Deck.Icons]::PrivateExtractIcons($Program, 0, 128, 128, $icons, $ids, 1, 0)
   if ($count -lt 1 -or $icons[0] -eq [IntPtr]::Zero) { "No icon in $Program"; return }
   $icon = [System.Drawing.Icon]::FromHandle($icons[0])
   $picture = $icon.ToBitmap()
-  if ($Zoom -gt 1) {
-    $small = $picture
-    $picture = New-Object System.Drawing.Bitmap ($Size * $Zoom), ($Size * $Zoom)
-    $canvas = [System.Drawing.Graphics]::FromImage($picture)
-    $canvas.InterpolationMode = 'NearestNeighbor'
-    $canvas.PixelOffsetMode = 'Half'
-    $canvas.DrawImage($small, 0, 0, $picture.Width, $picture.Height)
-    $canvas.Dispose(); $small.Dispose()
-  }
   $picture.Save((Join-Path $Folder "$Name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   $picture.Dispose(); $icon.Dispose(); [void][Deck.Icons]::DestroyIcon($icons[0])
   "Saved the icon for $Name"
@@ -38,15 +27,6 @@ Save-ProgramIcon "$env:SystemRoot\System32\mstsc.exe" 'remote'
 Save-ProgramIcon "$env:SystemRoot\explorer.exe" 'files'
 Save-ProgramIcon "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" 'edge'
 Save-ProgramIcon "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" 'chrome'
-
-# UniKey is a single file that can be anywhere, so ask Windows where: it is running, or starts with Windows.
-$unikey = Get-Process UniKeyNT -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Path
-if (-not $unikey) { $unikey = "$((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).UniKey)".Trim('"') }
-if ($unikey -and (Test-Path $unikey)) {
-  Save-ProgramIcon $unikey 'unikey' -Index -101 -Size 48
-  Save-ProgramIcon $unikey 'unikey-v' -Index -129 -Size 16 -Zoom 16
-  Save-ProgramIcon $unikey 'unikey-e' -Index -130 -Size 16 -Zoom 16
-}
 
 # YouTube Music, when it is installed as an app from Edge or Chrome.
 $music = Get-AppxPackage -Name 'music.youtube.com-*' -ErrorAction SilentlyContinue |

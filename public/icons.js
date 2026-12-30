@@ -1,4 +1,5 @@
-// Our own line icons, drawn on a 24 by 24 grid. Colour and line width come from the style sheet.
+// Our own line icons, drawn on a 24 by 24 grid. Colour and line width come from the style sheet, unless
+// an icon says otherwise.
 const SCREEN = '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>';
 const MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
 const SPEAKER = '<path d="M3 9.5v5h4l5 4v-13l-5 4z"/>';
@@ -22,8 +23,9 @@ const ICONS = {
   music: '<path d="M9 17.500V5.500l11-2v12"/><circle cx="6.300" cy="17.500" r="2.700"/><circle cx="17.300" cy="15.500" r="2.700"/>',
   resume: '<path d="M7 4.500v15l12-7.500z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
-  'key-v': '<rect x="3.500" y="3.500" width="17" height="17" rx="3"/><path d="M8 8l4 8.500L16 8"/>',
-  'key-e': '<rect x="3.500" y="3.500" width="17" height="17" rx="3"/><path d="M15.500 8h-6v8.500h6M9.500 12.200h5"/>',
+  // These two have their own colours, red and blue like the ones people know from UniKey.
+  'key-v': '<rect x="2" y="2" width="20" height="20" rx="3" fill="#fff1f0" stroke="#e05a55"/><path d="M7.300 7l4.700 10.200L16.700 7" stroke="#d01f1f" stroke-width="2.800"/>',
+  'key-e': '<rect x="2" y="2" width="20" height="20" rx="3" fill="#eef4ff" stroke="#5b8def"/><path d="M16 7H8.500v10H16M8.500 12h6" stroke="#2450c4" stroke-width="2.800"/>',
   play: '<path d="M4 5v14l9-7zM17 5v14M21 5v14"/>',
   next: '<path d="M5 5v14l10.5-7zM19 5v14"/>',
   desktop: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8 10l4 4 4-4"/>',

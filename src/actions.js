@@ -15,8 +15,8 @@ const SCREEN = {
 };
 // UniKey, the program to type Vietnamese
 const UNIKEY = {
-  on: { state: 'on', label: 'Vietnamese', icon: 'key-v', picture: 'unikey-v' },
-  off: { state: 'off', label: 'English', icon: 'key-e', picture: 'unikey-e' },
+  on: { state: 'on', label: 'Vietnamese', icon: 'key-v' },
+  off: { state: 'off', label: 'English', icon: 'key-e' },
   closed: { state: 'off', label: 'UniKey is closed' },
 };
 const soundLook = (now) => {
@@ -65,8 +65,7 @@ const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 // - `choose` does the same for a button with several things to choose from. It gets the chosen id.
 // - `watch` keeps the button in step with the PC by calling `show` with a new look.
 // - `quick` buttons count every tap, also while the last one is still running.
-// - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`. `pictures`
-//   are the other ones that a new look can bring.
+// - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
 // - `colour` is the one it has until someone chooses another, from COLOURS.
 // - `wide` is how many spots it likes to have, side by side. `player` makes it look like a music player,
 //   `cover` gives the picture for that, and `logo` is a program's own icon in its corner.
@@ -74,7 +73,7 @@ export const ACTIONS = [
   { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
   { id: 'switch-mic', label: 'Switch microphone', about: 'Changes to your other microphone', icon: 'mic', colour: 'ochre', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
   { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
-  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', picture: 'unikey', pictures: ['unikey-v', 'unikey-e'], colour: 'steel', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
+  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
 
   program({ id: 'dota', label: 'Dota 2', icon: 'game', needs: 'Steam' }),
@@ -106,6 +105,12 @@ export const COLOURS = [
   ['amber', 'Yellow'], ['ochre', 'Brown'], ['youtube', 'YouTube Music red'], ['wine', 'Dark red'],
   ['moss', 'Green'], ['petrol', 'Blue-green'], ['steel', 'Grey-blue'], ['paper', 'Cream'],
 ].map(([id, name]) => ({ id, name }));
+
+// How the cover can fill its space in the music player. The first one is the usual. How they look is in
+// public/deck.css.
+export const FITS = [
+  { id: 'crop', name: 'Cropped' }, { id: 'blur', name: 'Blurred edges' }, { id: 'whole', name: 'Whole' }, { id: 'stretch', name: 'Stretched' },
+];
 
 // How the phone looks until something else is chosen in the app.
 export const STANDARD = {

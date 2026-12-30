@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { ACTIONS, COLOURS, STANDARD } from './actions.js';
+import { ACTIONS, COLOURS, FITS, STANDARD } from './actions.js';
 import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION, WIFI_FILE } from './config.js';
 import { createLayout } from './layout.js';
 import { createPairing } from './pairing.js';
@@ -34,6 +34,7 @@ const openPage = () => openOnPhone({ adb: ADB, serial: phone, port, newCode: pai
 const setup = createSetupServer({
   ...shared,
   colours: COLOURS,
+  fits: FITS,
   port: setupPort,
   setupDir: SETUP_DIR,
   phoneIsWatching: deck.phoneIsWatching,
