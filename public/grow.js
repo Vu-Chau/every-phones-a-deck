@@ -29,7 +29,7 @@ export function listenToTile(element, { canGrow, onTap, onGrow }) {
   element.addEventListener('click', (event) => {
     if (held) held = false; // the finger that held the button lets go
     else if (canGrow() && event.target.closest('.more')) onGrow();
-    else onTap();
+    else onTap(event);
   });
 }
 
@@ -51,8 +51,8 @@ export function grow(over, { look, text, options, onClose }) {
   panel.append(icon, make('p', '', text), choices);
   layer.append(panel);
 
-  // Twice the button, in the same place, but always inside the screen.
-  const width = between(SMALLEST.width, over.offsetWidth * 2, deck.offsetWidth);
+  // Twice the button, in the same place, but always inside the screen. A wide button has the width already.
+  const width = between(SMALLEST.width, over.offsetWidth * (over.dataset.span > 1 ? 1 : 2), deck.offsetWidth);
   Object.assign(panel.style, { width: `${width}px`, minHeight: `${between(SMALLEST.height, over.offsetHeight * 2, deck.offsetHeight)}px` });
   document.body.append(layer);
   const height = Math.min(panel.offsetHeight, deck.offsetHeight); // more to choose from makes it taller

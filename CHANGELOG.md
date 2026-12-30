@@ -2,6 +2,13 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
+## Next
+
+- **The music player can start YouTube Music.** When it is closed and nothing plays, the player has the small triangle, like the button of a program: tap it, or hold the player, and choose Start. A normal tap still never starts anything.
+- **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.
+- **The phone's screen goes off with the PC's screen,** and comes on again with it. Before, it only dimmed.
+- **The Edge and Chrome buttons no longer go to a website that is installed as an app,** such as Facebook. They go to the browser itself.
+
 ## 1.2.0 (30 December 2026)
 
 **Coming from an older version? Delete the file `CLAUDE.md` in the project's folder.** It held our own working rules, such as pushing to GitHub without asking. An AI program that opens the folder reads such a file by itself, and could have taken them for yours. The new version doesn't have it.

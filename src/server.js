@@ -7,7 +7,7 @@ const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'playe
 const MAX_BODY = 1024;
 const allInOrder = (actions) => ({ columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) });
 
-export function createDeckServer({ port, version = 'dev', pairing, actions, layout = { get: () => allInOrder(actions) }, publicDir, picturesDir = '', tapPhone = async () => {}, log = console.log }) {
+export function createDeckServer({ port, version = 'dev', pairing, actions, layout = { get: () => allInOrder(actions) }, publicDir, picturesDir = '', tapPhone = async () => {}, sleepPhone = async () => {}, log = console.log }) {
   const byId = new Map(actions.map((action) => [action.id, action]));
   const files = new Map([
     ['/', path.join(publicDir, 'index.html')],
@@ -17,6 +17,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   const listeners = new Set();
   const busy = new Set(); // ids of buttons whose action is still running
   const looks = new Map(); // id -> how the button looks right now, when that can change
+  let screenOn = true; // the PC's
   function lookOf({ id, label, icon, picture, colour, player, logo, long }) {
     const { buttons, iconSize } = layout.get();
     const chosen = buttons.find((button) => button?.id === id) || {};
@@ -98,6 +99,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     if (route === 'GET /api/deck') {
       return send(res, 200, {
         version,
+        screenOn,
         columns: layout.get().columns,
         rows: layout.get().rows,
         buttons: tilesOf(layout.get(), widthOf).map((tile) => tile && { ...lookOf(byId.get(tile.id)), span: tile.span }),
@@ -130,6 +132,17 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
         return send(res, 500, {});
       }
     }
+    // The phone's page asks for this when nobody has touched it for a while. Only while the PC's screen is off.
+    if (route === 'POST /api/sleep') {
+      if (screenOn) return send(res, 409, {});
+      try {
+        await sleepPhone();
+        return send(res, 200, {});
+      } catch (error) {
+        log(`Could not turn the phone's screen off: ${error.message.split('\n')[0]}`);
+        return send(res, 500, {});
+      }
+    }
     return send(res, 404, { message: 'Not found' });
   });
 
@@ -144,6 +157,10 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     server,
     reloadPages: () => tell('reload'),
     layoutChanged: () => tell('layout'),
+    pcScreen(on) {
+      screenOn = on;
+      tell('screen', { on });
+    },
     phoneIsWatching: (onlyInApp = false) => [...listeners].some((res) => (onlyInApp ? res.inApp : res.onPhone)),
     show(id, look) {
       looks.set(id, look);

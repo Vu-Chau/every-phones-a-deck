@@ -129,9 +129,13 @@ flowchart TD
 
 The grown button ignores touches in its first 0.4 seconds, so a double tap on the triangle can't start anything.
 
+**Websites as apps.** Facebook and YouTube Music are websites that someone installed as an app, from Edge, Chrome or the Store. Their windows belong to the browser, so the program's name says nothing. But Windows has an id for each such app. `pc/programs.ahk` asks each browser window for its id, and the start menu for the name that belongs to it. That is also why the buttons Edge and Chrome leave these windows alone. To start one, it looks for that name in the whole start menu. That takes about a second, so `watch-pc.ahk` does it at most every five minutes, and only for an app that is closed. When two browser profiles have the same app, Windows' own list of what was started last decides.
+
 ## The music player
 
 Windows keeps a list of everything that plays, for its own controls next to the volume. The player reads that list, so it needs no account and doesn't care which program plays.
+
+While that list is empty and YouTube Music is closed, the player looks like the button of [a closed program](#a-program-that-is-closed), with the same triangle. If YouTube Music isn't on the PC, there is no triangle.
 
 ```mermaid
 sequenceDiagram
@@ -303,6 +307,29 @@ sequenceDiagram
 
 This is the same over Wi-Fi, but without a code: the phone has to be paired already.
 
+### The phone sleeps
+
+The page and our app keep the phone awake. A page can't turn the screen off, so the PC does it, with `adb`:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Windows
+  participant Js as src/start.js
+  participant Page as Page on the phone
+  participant Phone
+
+  Windows->>Js: the PC's screen is off (pc/watch-pc.ahk)
+  Js->>Page: event "screen", off
+  Note over Page: 15 seconds without a touch
+  Page->>Js: POST /api/sleep, refused while the PC's screen is on
+  Js->>Phone: adb: sleep
+  Windows->>Js: the PC's screen is on
+  Js->>Phone: adb: wake up, only if the deck is what it showed last
+```
+
+If the phone can't be reached at that moment, the page dims as usual. To wake it, the deck tries again as soon as the phone is connected.
+
 A code works once and for two minutes. The cookie works for a year. The PC keeps only a hash of it, so the file with paired phones is of no use to someone who copies it.
 
 ## Without the cable
@@ -389,6 +416,7 @@ Some things to keep to:
 |---|---|
 | Add a function | A line in `src/actions.js`, and what it does in `pc/do.ahk`. It then shows up in the app to change the buttons. |
 | Add a program | A line in `pc/programs.ahk`: how to recognise its window, and what starts it. Then a line with `program({ … })` and the same name in `src/actions.js`. |
+| Add a website that is installed as an app | The same, with `website` and its name in the start menu instead of `window` and `start`. |
 | Add a game from Steam | The same. What starts it is `steam://rungameid/` and the number of the game, which is in the address of its page in the Steam shop. |
 | How long to hold a button | `HOLD_MS` in `public/grow.js` |
 | Add a drawn icon | `public/icons.js` |
@@ -396,6 +424,7 @@ Some things to keep to:
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
 | Another colour to choose from | A line in `COLOURS` in `src/actions.js`, one in `public/tiles.css`, and one for `.player` in `public/deck.css` |
 | How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
+| How long until the phone's screen goes off, after the PC's | `SLEEP_AFTER_MS` in `public/deck.js` |
 | How dark dimmed buttons are | `#dark.dim` in `public/deck.css` |
 | Other sizes to choose from | `SIZES` in `src/layout.js` |
 | How small and large the icons can be | `ICON_SIZES` in `src/layout.js` |
@@ -450,6 +479,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, and for the music player one of `previous`, `play` and `next`. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
 - **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
+- **The phone can ask for two things besides a button:** one tap on itself for full screen, and its own screen to go off. The second only works while the PC's screen is off.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
 - **Only a paired phone works,** and only the PC can start the pairing.

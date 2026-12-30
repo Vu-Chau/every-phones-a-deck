@@ -3,7 +3,8 @@ import { ACTIONS, COLOURS, FITS, NAMES, REST, STANDARD, weather } from './action
 import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION, WIFI_FILE } from './config.js';
 import { createLayout } from './layout.js';
 import { createPairing } from './pairing.js';
-import { openOnPhone, tapPhone, watchPhones, works } from './phone.js';
+import { watch } from './pc.js';
+import { openOnPhone, sleepPhone, tapPhone, wakePhone, watchPhones, works } from './phone.js';
 import { createDeckServer } from './server.js';
 import { createSetupServer } from './setup-server.js';
 import { followWifi } from './wifi.js';
@@ -25,10 +26,22 @@ function stop(error) {
 process.on('uncaughtException', stop);
 
 let phone; // the connected phone, as Google's tool calls it
+async function goToSleep() {
+  if (!phone) throw new Error('no phone is connected');
+  await sleepPhone({ adb: ADB, serial: phone });
+  log("The phone's screen went off, like the PC's");
+}
+// The phone's screen follows the PC's. When the phone isn't connected yet, it wakes as soon as it is.
+let wakes = false;
+async function wake() {
+  if (!wakes || !phone) return;
+  wakes = false;
+  await wakePhone({ adb: ADB, serial: phone }).catch(() => { wakes = true; });
+}
 const pairing = createPairing(PAIRED_FILE);
 const layout = createLayout({ file: LAYOUT_FILE, ids: ACTIONS.map(({ id }) => id), standard: STANDARD, log });
 const shared = { version: VERSION, actions: ACTIONS, layout, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR };
-const deck = createDeckServer({ ...shared, port, pairing, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), log });
+const deck = createDeckServer({ ...shared, port, pairing, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), sleepPhone: goToSleep, log });
 deck.server.on('error', stop);
 const openPage = () => openOnPhone({ adb: ADB, serial: phone, port, newCode: pairing.newCode, pageIsOpen: deck.phoneIsWatching });
 const setup = createSetupServer({
@@ -55,6 +68,11 @@ deck.server.listen(port, '127.0.0.1', () => {
   log(`The deck (${VERSION}) is running on http://localhost:${port}`);
   for (const { id, watch } of ACTIONS) watch?.((look) => deck.show(id, look), { layout, log });
   layout.follow(deck.layoutChanged);
+  watch('screen', (now) => {
+    deck.pcScreen(now !== 'off');
+    wakes = now === 'on';
+    wake();
+  });
   if (preview) return log(`Open this once to look at the page: http://localhost:${port}/pair?code=${pairing.newCode()}\nChange the buttons: http://localhost:${setupPort}`);
   followWifi({ file: WIFI_FILE, pageIsOpen: deck.phoneIsWatching, works: (serial) => works({ adb: ADB, serial }), log });
   return watchPhones({
@@ -62,6 +80,7 @@ deck.server.listen(port, '127.0.0.1', () => {
     log,
     onReady: (serial) => {
       phone = serial;
+      wake();
       return openPage();
     },
   });

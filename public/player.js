@@ -1,6 +1,7 @@
 // The music player: what is playing on the PC, with its picture, and buttons for back, pause and next.
 // As everywhere on the deck there is little to miss: a tap next to the three buttons pauses or plays.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
+const { canGrow } = await import(`/tile.js${new URL(import.meta.url).search}`);
 const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
@@ -35,8 +36,10 @@ export function makePlayer({ id, span, onPress }) {
   next.append(drawIcon('next'));
   next.setAttribute('aria-label', 'Next');
   element.append(cover, words, previous, play, next);
+  const more = make('span', 'more'); // the triangle, to start a player
 
   let now = {};
+  const hasSong = () => now.state === 'playing' || now.state === 'paused';
   let shownCover;
   let answering;
   let expecting;
@@ -54,13 +57,13 @@ export function makePlayer({ id, span, onPress }) {
     play.setAttribute('aria-label', state === 'playing' ? 'Pause' : 'Play');
   }
   function drawWords() {
-    artistLine.show(now.state ? now.artist : 'Start a song on the PC', now);
-    titleLine.show(now.state ? now.label : 'Nothing is playing', now);
+    artistLine.show(hasSong() ? now.artist : now.program ? `${now.program} is closed` : 'Start a song on the PC', now);
+    titleLine.show(hasSong() ? now.label : 'Nothing is playing', now);
   }
   function drawTime() {
     const { length, position, rate, state } = now;
     const at = state === 'playing' ? position + ((performance.now() - heard) / 1000) * rate : position;
-    const text = state && length && !answering ? `${clock(Math.min(at, length))}/${clock(length)}` : '';
+    const text = hasSong() && length && !answering ? `${clock(Math.min(at, length))}/${clock(length)}` : '';
     const wider = text.length !== time.textContent.length;
     time.textContent = text;
     if (wider) artistLine.fit(); // it has another space now
@@ -95,19 +98,19 @@ export function makePlayer({ id, span, onPress }) {
     return undefined;
   }
 
-  element.addEventListener('click', (event) => {
+  function tap(event) {
     const what = event.target.closest('button')?.dataset.what || 'play';
-    if (what === 'play' && now.state) { // shows it right away, and what Windows says a moment later
+    if (what === 'play' && hasSong()) { // shows it right away, and what Windows says a moment later
       drawState(element.dataset.state === 'playing' ? 'paused' : 'playing');
       clearTimeout(expecting);
       expecting = setTimeout(() => drawState(now.state), ANSWER_MS);
     }
     onPress(what);
-  });
-  element.addEventListener('contextmenu', (event) => event.preventDefault());
+  }
 
   return {
     element,
+    tap,
     look(look) {
       now = look;
       heard = performance.now();
@@ -117,6 +120,8 @@ export function makePlayer({ id, span, onPress }) {
       drawState(now.state);
       drawCover();
       drawLogo();
+      if (canGrow(now)) element.append(more);
+      else more.remove();
       if (!answering) drawWords();
       drawTime();
     },

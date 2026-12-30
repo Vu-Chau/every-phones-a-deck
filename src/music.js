@@ -7,19 +7,23 @@ const KINDS = [ // how a picture file of each kind begins
 ];
 
 // Turns the lines of pc/watch-music.ahk into how the player on the phone looks.
-export function createMusic({ show, start = startWatcher, clock = Date.now }) {
+// While nothing plays and `program` is closed, the player can start that one.
+export function createMusic({ show, program, start = startWatcher, clock = Date.now }) {
   let song = {};
   let picture;
   let time; // { position, length, rate, at }, where it was at a moment of this PC's clock
   let number = 0; // a new one for each picture, so that the phone asks for it
   let watcher;
+  let canStart = false;
 
+  const isClosed = () => !song.state && canStart;
   function tell() {
+    if (isClosed()) return show({ state: 'closed', program });
     const look = { ...song, cover: picture && number };
     const { position, length, rate, at } = time || {};
     // The position is worked out anew each time someone reads it, because a phone can ask for it later.
     if (time) Object.defineProperty(look, 'position', { enumerable: true, get: () => Math.min(length, position + (song.state === 'playing' ? ((clock() - at) / 1000) * rate : 0)) });
-    show(time ? Object.assign(look, { length, rate }) : look);
+    return show(time ? Object.assign(look, { length, rate }) : look);
   }
   function read(line) {
     const [what, ...rest] = line.replace(/\r$/, '').split('\t');
@@ -53,6 +57,11 @@ export function createMusic({ show, start = startWatcher, clock = Date.now }) {
   return {
     read,
     picture: () => picture,
+    isClosed,
+    follows(state) {
+      canStart = state === 'closed'; // not when it isn't on this PC
+      tell();
+    },
     // Only looks while the player is on the phone.
     follow(wanted) {
       if (Boolean(watcher) === wanted) return;

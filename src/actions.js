@@ -38,7 +38,7 @@ const program = ({ id, needs, ...looks }) => ({
   ...looks,
   run: () => goTo(id, { 3: `${looks.label} isn't open` }),
   start: () => start(id, { 3: `${needs || looks.label} isn't on this PC`, 4: `${looks.label} is starting` }),
-  watch: (show) => watch(id, (now) => show(now === 'closed' ? { state: 'closed' } : {})),
+  watch: (show) => watch(id, (now) => show(['closed', 'missing'].includes(now) ? { state: 'closed' } : {})),
 });
 
 // The set of buttons on the phone. With more than one, the button carries the name of the one that is
@@ -49,11 +49,15 @@ function profileLook({ active, profiles }) {
   return { label: list.find(({ id }) => id === active).label, choices: { question: 'Choose a profile', now: active, list } };
 }
 
-// The music player. It shows what is playing on the PC, and has three buttons of its own.
+// The music player. It shows what is playing on the PC, and has three buttons of its own. While nothing
+// plays, it can start YouTube Music, in the same way as the button of a program.
+const PLAYER = 'YouTube Music';
 let showMusic = () => {};
-const music = createMusic({ show: (look) => showMusic(look) });
+const music = createMusic({ show: (look) => showMusic(look), program: PLAYER });
+const playMusic = (what) => (music.isClosed() ? `${PLAYER} isn't open` : simple(what));
 function watchMusic(show, { layout }) {
   showMusic = show;
+  watch('youtube-music', music.follows);
   layout.follow(() => music.follow(shown(layout.get()).includes('music')));
 }
 
@@ -92,9 +96,10 @@ export const ACTIONS = [
   program({ id: 'remote', label: 'Remote Desktop', icon: 'remote' }),
   program({ id: 'edge', label: 'Edge', icon: 'globe' }),
   program({ id: 'chrome', label: 'Chrome', icon: 'globe' }),
+  program({ id: 'facebook', label: 'Facebook', icon: 'globe' }),
   program({ id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder' }),
 
-  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => simple('play'), choose: (id) => (['previous', 'play', 'next'].includes(id) ? simple(id) : 'Not in this player'), cover: music.picture, watch: watchMusic },
+  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => playMusic('play'), start: () => start('youtube-music', { 3: `${PLAYER} isn't on this PC` }), choose: (id) => (['previous', 'play', 'next'].includes(id) ? playMusic(id) : 'Not in this player'), cover: music.picture, watch: watchMusic },
   { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },

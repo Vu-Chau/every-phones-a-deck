@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cableOf, openCommand, pickPhone } from '../src/phone.js';
+import { cableOf, openCommand, pickPhone, WAKE } from '../src/phone.js';
 import { addressOf } from '../src/wifi.js';
 
 const CABLE = 'ABC123\tdevice\n';
@@ -43,6 +43,12 @@ test('only the phone we know is looked for on the Wi-Fi', () => {
   assert.equal(addressOf(services, 'ABC123'), '10.0.0.5:43000');
   assert.equal(addressOf(services, 'ABC12'), undefined);
   assert.equal(addressOf('', 'ABC123'), undefined);
+});
+
+test('the phone only wakes when the deck is what it showed last', () => {
+  const [check, ...rest] = WAKE.split('; ');
+  assert.match(check, /local\.phonedeck\|com\.android\.chrome' \|\| exit 0$/);
+  assert.deepEqual(rest, ['input keyevent KEYCODE_WAKEUP', 'wm dismiss-keyguard']);
 });
 
 test('the PC opens our own app, and Chrome only without it', () => {

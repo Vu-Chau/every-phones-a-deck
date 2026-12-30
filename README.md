@@ -6,7 +6,7 @@ It started as a way to recycle an old Samsung Galaxy A70 instead of buying somet
 
 ![The old Samsung Galaxy A70 on a stand in front of the PC's screen, with fifteen buttons on it](docs/photo.jpg)
 
-- **Twenty-five functions so far:** mute your microphones, turn the screen off, change the volume, switch to other speakers, see the temperature and the chance of rain, take a screenshot, go to a program or start it, and switch UniKey between Vietnamese and English.
+- **Twenty-six functions so far:** mute your microphones, turn the screen off, change the volume, switch to other speakers, see the temperature and the chance of rain, take a screenshot, go to a program such as Edge or Facebook or start it, and switch UniKey between Vietnamese and English.
 - **A music player:** the song, the artist, the cover and the time of what is playing on the PC, with buttons for back, pause and next. It works with YouTube Music, Spotify and most other players, without signing in anywhere.
 - **You choose the buttons** in an app on the PC. Drag them around, give them other colours and make their icons larger or smaller, and the phone changes right away.
 - **Profiles:** make a set of buttons for gaming, another one for work, and change between them on the phone.
@@ -36,7 +36,7 @@ On your phone and PC it is simply called "Phone deck".
 
 ## Use it
 
-The deck starts with Windows and opens on the phone when the phone is connected, with the cable or, after [one more step](docs/setup.md#7-without-the-cable-optional), over your Wi-Fi. The phone stays awake as long as the deck is on, so leave it on a charger. After five minutes without a touch, the buttons dim a little to spare the screen, and they still work with one tap. When the PC is off, the phone goes black until the PC is back.
+The deck starts with Windows and opens on the phone when the phone is connected, with the cable or, after [one more step](docs/setup.md#7-without-the-cable-optional), over your Wi-Fi. The phone stays awake as long as the PC's screen is on, so leave it on a charger. After five minutes without a touch, the buttons dim a little to spare the screen, and they still work with one tap. When the PC's screen goes off, the phone's screen goes off too, and both come on again together. When the PC itself is off, the phone goes black until the PC is back.
 
 Click the icon with four coloured squares near the clock to **choose what each button does** and to make profiles. With the right mouse button, that icon also restarts or pauses the deck, and opens the log.
 

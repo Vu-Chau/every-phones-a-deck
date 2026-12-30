@@ -8,8 +8,9 @@
 ; "default 1" when the first of the given microphones is the Windows default (0 = none of them),
 ; "sound 40" (percent) or "sound muted", and "screen on" or "screen off" each time Windows turns the screen on or off.
 ; "speakers" has the id of the default ones, then the id and the name of each that is connected, with tabs.
-; It also writes "dota open" or "dota closed", and the same for the other programs in programs.ahk,
-; and "unikey on" (Vietnamese), "unikey off" (English), "unikey unknown" or "unikey closed".
+; It also writes "dota open" or "dota closed", and the same for the other programs in programs.ahk. An app
+; can also be "missing" when it isn't on this PC. For UniKey it writes "unikey on" (Vietnamese),
+; "unikey off" (English), "unikey unknown" or "unikey closed".
 ; Stops by itself when the deck (its process id is the first argument) is gone.
 Persistent
 deckPid := A_Args.Length ? Integer(A_Args[1]) : 0
@@ -74,7 +75,8 @@ Look() {
 LookAtPrograms() {
     static last := Map()
     for name in Programs {
-        state := WindowOf(name) ? "open" : "closed"
+        app := Programs[name].HasProp("website") ? Programs[name].website : ""
+        state := WindowOf(name) ? "open" : (app && !AppsNamed(app).Length) ? "missing" : "closed"
         if (last.Get(name, "") = state)
             continue
         last[name] := state

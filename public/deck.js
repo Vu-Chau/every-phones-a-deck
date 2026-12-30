@@ -6,6 +6,7 @@ const { makePlayer } = await import(`/player.js${search}`);
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
 const RETRY_MS = 3000;
 const REST_AFTER_MS = 5 * 60 * 1000; // without a touch
+const SLEEP_AFTER_MS = 15 * 1000; // the same, while the PC's screen is off
 const SECOND_TAP_MS = 400;
 
 const deck = document.querySelector('#deck');
@@ -38,12 +39,14 @@ async function keepAwake() {
   } catch { /* battery saver can refuse this; the deck still works */ }
 }
 
-// A layer over the buttons, for two things:
+// A layer over the buttons, for these things:
 // - The phone never sleeps, because it only wakes with a double tap or its power button. Without a
 //   touch for a while, the page rests instead. While the PC is there, the buttons stay visible and
 //   only dim, which is easier on the screen, and a tap still presses. Without the PC there is nothing
 //   to press, so the page goes black: on this kind of screen (AMOLED) that means the pixels are off.
 //   A tap brings it back, and so does the PC.
+// - While the PC's screen is off, the phone's screen can really go off: nobody sits there, and it comes
+//   on again together with the PC's. The page can't do that, so it asks the PC.
 // - When the page comes into view, the PC taps the phone once, so it goes full screen by itself.
 // The layer catches those taps, and the second tap of a double tap, so none of them press a button.
 function makeLayer() {
@@ -53,18 +56,29 @@ function makeLayer() {
   let clear;
   let expectingTap = false;
   let withPc = false;
+  let screenOn = true; // the PC's
+
+  async function rest() {
+    const inFront = document.visibilityState === 'visible'; // and not another app on the phone
+    if (!screenOn && inFront && /Android/.test(navigator.userAgent)) {
+      const asleep = await fetch('/api/sleep', { method: 'POST', signal: AbortSignal.timeout(8000) }).then(({ ok }) => ok, () => false);
+      if (asleep) return;
+    }
+    layer.classList.remove('lifted');
+    layer.classList.toggle('dim', withPc);
+    layer.hidden = false;
+  }
+  function restLater() {
+    clearTimeout(idle);
+    idle = setTimeout(rest, screenOn ? REST_AFTER_MS : SLEEP_AFTER_MS);
+  }
 
   function light() {
     clearTimeout(clear);
     if (layer.classList.contains('dim')) layer.hidden = true; // so that this tap reaches the button
     layer.classList.remove('dim');
     layer.classList.add('lifted');
-    clearTimeout(idle);
-    idle = setTimeout(() => {
-      layer.classList.remove('lifted');
-      layer.classList.toggle('dim', withPc);
-      layer.hidden = false;
-    }, REST_AFTER_MS);
+    restLater();
   }
   function hideSoon() {
     clearTimeout(clear);
@@ -89,6 +103,12 @@ function makeLayer() {
       if (withPc === now) return;
       withPc = now;
       wake();
+    },
+    pcScreen(on) {
+      if (screenOn === on) return;
+      screenOn = on;
+      if (on) wake();
+      else restLater();
     },
     async fill() {
       if (!canFill() || expectingTap) return;
@@ -145,10 +165,11 @@ export function start({ version, update }) {
     fillScreen();
     grown?.close();
     const look = looks.get(id);
+    const { program = look.label } = look; // the music player starts another one than itself
     const { question, now, list } = look.choices || {};
     const close = grow(buttons.get(id).element, {
-      look,
-      text: question || `${look.label} isn't open`,
+      look: look.program ? { ...look, picture: look.logo } : look,
+      text: question || `${program} isn't open`,
       options: list
         ? list.map((one) => ({ label: one.label, strong: one.id === now, onChoose: () => one.id !== now && press(id, { choice: one.id }) }))
         : [{ label: 'Cancel' }, { label: 'Start', strong: true, onChoose: () => press(id, { start: true }) }],
@@ -186,11 +207,12 @@ export function start({ version, update }) {
       showUnpaired();
       return false;
     }
-    const { buttons: list, columns, rows, version: newest } = await response.json();
+    const { buttons: list, columns, rows, screenOn, version: newest } = await response.json();
     if (newest !== version && !version.startsWith(`${newest}-`)) {
       update(newest);
       return false;
     }
+    layer.pcScreen(screenOn);
     grown?.close();
     buttons.clear();
     deck.style.setProperty('--columns', columns);
@@ -200,13 +222,11 @@ export function start({ version, update }) {
       const button = now.player
         ? makePlayer({ id: now.id, span: now.span, onPress: (choice) => press(now.id, { choice }) })
         : makeTile();
-      if (!now.player) {
-        listenToTile(button.element, {
-          canGrow: () => canGrow(looks.get(now.id)),
-          onTap: () => press(now.id),
-          onGrow: () => growTile(now.id),
-        });
-      }
+      listenToTile(button.element, {
+        canGrow: () => canGrow(looks.get(now.id)),
+        onTap: (event) => (now.player ? button.tap(event) : press(now.id)),
+        onGrow: () => growTile(now.id),
+      });
       button.element.style.gridColumn = `span ${now.span}`;
       buttons.set(now.id, button);
       show(now);
@@ -228,6 +248,7 @@ export function start({ version, update }) {
     events.addEventListener('look', (event) => {
       show(JSON.parse(event.data));
     });
+    events.addEventListener('screen', (event) => layer.pcScreen(JSON.parse(event.data).on));
     events.addEventListener('layout', () => draw().catch(() => {})); // changed in the app on the PC
     events.addEventListener('reload', () => update(`dev-${Date.now()}`)); // only while working on the page
     events.onerror = () => {

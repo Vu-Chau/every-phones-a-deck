@@ -89,9 +89,20 @@ const TAP = [
 ].join('; ');
 export const tapPhone = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', TAP], { windowsHide: true, timeout: 3000 });
 
+// Turns the phone's screen off, and on again. It only goes on when the deck is what the phone showed
+// last. A phone with a PIN then asks for it.
+const APP = 'local.phonedeck';
+export const WAKE = [
+  `dumpsys window | grep mFocusedApp | grep -qE '${APP}|com.android.chrome' || exit 0`,
+  'input keyevent KEYCODE_WAKEUP',
+  'wm dismiss-keyguard',
+].join('; ');
+const onScreen = (command) => ({ adb, serial }) => run(adb, ['-s', serial, 'shell', command], { windowsHide: true, timeout: 5000 });
+export const sleepPhone = onScreen('input keyevent KEYCODE_SLEEP');
+export const wakePhone = onScreen(WAKE);
+
 export const works = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', 'true'], { windowsHide: true, timeout: 4000 }).then(() => true, () => false);
 
-const APP = 'local.phonedeck';
 const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
 
 // Lets the phone reach this PC's page through that connection. If the page is already open there,

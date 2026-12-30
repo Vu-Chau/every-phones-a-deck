@@ -116,6 +116,8 @@ A tap on a program's button brings its window to the front. It never starts a pr
 
 ![A button that has grown, with Cancel and Start](start.png)
 
+**Facebook** needs Facebook as an app on your PC. You can get it from the Microsoft Store, or open facebook.com in Edge and choose **Install this site as an app** in the menu with the three dots, under **More tools** or **Apps**. The button then finds it by itself. To give it Facebook's own icon, double-click **Set up** again.
+
 ### The music player
 
 The wide button shows what is playing on your PC: the song, the artist, the cover, and how far it is, such as 1:23/4:05. It works with YouTube Music, YouTube and other websites in your browser, with Spotify, and with every other player that tells Windows what it plays. You don't have to sign in or set up anything.
@@ -123,6 +125,7 @@ The wide button shows what is playing on your PC: the song, the artist, the cove
 - **Tap the arrows** to go back or to the next song.
 - **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
 - **When nothing is playing,** it says so and is darker.
+- **When YouTube Music is closed,** the player has a small triangle. Tap it, or hold the player, and choose **Start**. This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last.
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. With only two spots it leaves out the cover, and with one spot also the arrows.
 
@@ -183,9 +186,12 @@ UniKey has to be open. The button was made with UniKey 4.3 RC5 for 64-bit Window
 
 ### The phone stays awake
 
-As long as the deck on the PC is on, the phone doesn't sleep and the buttons stay visible. Leave the phone on a charger, because its screen is on all day.
+As long as the PC's screen is on, the phone doesn't sleep and the buttons stay visible. Leave the phone on a charger, because its screen is on all day.
 
 - **After five minutes without a touch, the buttons dim a little.** The same bright picture all day can leave marks on some screens. A tap on a dimmed button works right away, and everything is bright again.
+- **When the PC's screen goes off,** the phone's screen goes off too, after 15 seconds without a touch. It doesn't matter whether you used the button **PC screen** or Windows did it by itself. When the PC's screen comes on, the phone's screen does too. If another app was open on the phone, it stays off.
+- **To use the phone while the PC's screen is off,** wake it as you always do, with its power button or a double tap. A tap on **PC screen** then turns the PC's screen on.
+- **A phone with a PIN, pattern or password** asks for it each time it comes on. [This is how to do without](#later).
 - **When the PC is off or out of reach,** the phone says "Waiting for the PC" and goes black after five minutes. The buttons come back by themselves together with the PC.
 - **To let the phone sleep anyway,** press its power button.
 
@@ -320,6 +326,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Use the deck [without the cable](#7-without-the-cable-optional) and a normal charger, or try another port, a USB hub with its own power supply, or a less bright screen. |
 | One button says "Didn't work on the PC" | Click the icon near the clock with the right mouse button and choose **Open the log**. The last lines say what went wrong. |
 | A program's button says "isn't open" | A tap only goes to a program that is open. To start it, tap the small triangle or hold the button. |
+| "Facebook isn't on this PC" | The button needs Facebook as an app. [How to get it](#go-to-a-program-or-start-it) |
 | "Steam isn't on this PC" | The Dota 2 button starts the game through Steam. Install Steam, or give that button something else to do. |
 | The antivirus program complains about AutoHotkey | Some do, because AutoHotkey can press keys. Allow it only if you got it from autohotkey.com. |
 
@@ -329,7 +336,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 
 **Another place for the folder.** Click the icon near the clock with the right mouse button and choose **Close until the next sign-in**. Move the folder, then double-click **Set up** in the new place.
 
-**The phone's lock screen.** The deck keeps the phone awake, so you rarely see it. To get rid of it, choose **None** in Settings, Lock screen, Screen lock type. Some Samsung phones don't offer None. If you use no PIN or pattern, this line in the black window from above does the same. `false` instead of `true` brings it back:
+**The phone's lock screen.** The deck keeps the phone awake while the PC's screen is on, so you see it only after that. To get rid of it, choose **None** in Settings, Lock screen, Screen lock type. Some Samsung phones don't offer None. If you use no PIN or pattern, this line in the black window from above does the same. `false` instead of `true` brings it back:
 
 ```powershell
 downloads\platform-tools\adb shell locksettings set-disabled true

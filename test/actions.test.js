@@ -38,9 +38,10 @@ test('the page knows every choice for a long name', () => {
 
 test('the programs on the list are the ones the scripts know', () => {
   const script = fs.readFileSync(new URL('../pc/programs.ahk', import.meta.url), 'utf8');
-  const known = [...script.matchAll(/^ +"(\w+)", \{window: /gm)].map(([, name]) => name);
+  const known = [...script.matchAll(/^ +"([\w-]+)", \{(?:window|website): /gm)].map(([, name]) => name);
   assert.ok(known.length);
-  assert.deepEqual(ACTIONS.filter(({ start }) => start).map(({ id }) => id).sort(), known.sort());
+  const started = ACTIONS.filter(({ start }) => start).map(({ id }) => (id === 'music' ? 'youtube-music' : id));
+  assert.deepEqual(started.sort(), known.sort());
 });
 
 test('the standard layout fills fifteen spots', () => {

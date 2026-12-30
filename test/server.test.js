@@ -30,7 +30,8 @@ const actions = [
   { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', long: 'Names', run() {}, cover: () => cover },
 ];
 const chosen = { columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) };
-const { server, show } = createDeckServer({ port: PORT, pairing, actions, layout: { get: () => chosen }, publicDir: folder, tapPhone: async () => { taps += 1; }, log() {} });
+let sleeps = 0;
+const { server, show, pcScreen } = createDeckServer({ port: PORT, pairing, actions, layout: { get: () => chosen }, publicDir: folder, tapPhone: async () => { taps += 1; }, sleepPhone: async () => { sleeps += 1; }, log() {} });
 
 function ask(method, url, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
@@ -192,4 +193,19 @@ test('only the paired page can ask for the tap that makes it full screen', async
   assert.equal(taps, 0);
   assert.equal((await ask('POST', '/api/tap', { headers: { Origin: HOME, Cookie } })).status, 200);
   assert.equal(taps, 1);
+});
+
+test("the phone's screen only goes off while the PC's screen is off", async () => {
+  const Cookie = await pair();
+  const sleep = (headers) => ask('POST', '/api/sleep', { headers: { Origin: HOME, ...headers } });
+  const says = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).screenOn;
+  assert.deepEqual([(await sleep({ Cookie })).status, await says()], [409, true]);
+  pcScreen(false);
+  assert.equal(await says(), false);
+  assert.equal((await sleep({})).status, 401);
+  assert.equal((await sleep({ Cookie, Origin: 'https://example.com' })).status, 403);
+  assert.equal(sleeps, 0);
+  assert.deepEqual([(await sleep({ Cookie })).status, sleeps], [200, 1]);
+  pcScreen(true);
+  assert.equal((await sleep({ Cookie })).status, 409);
 });

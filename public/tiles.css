@@ -63,8 +63,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .button { position: relative; isolation: isolate; } /* nothing in a button comes above what covers it */
 .button svg, .button img { pointer-events: none; }
 .button .label { position: relative; z-index: 1; } /* a tap on the name is a normal tap */
-.button .more { position: absolute; right: 0; bottom: 0; width: max(28%, 2.75rem); height: max(34%, 2.75rem); }
-.button .more::after {
+:is(.button, .player) .more { position: absolute; right: 0; bottom: 0; width: max(28%, 2.75rem); height: max(34%, 2.75rem); }
+:is(.button, .player) .more::after {
   content: "";
   position: absolute;
   right: .55rem;

@@ -7,13 +7,13 @@ const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
 
 const now = new Map(); // 'mics', 'default', 'sound', 'speakers', 'screen', 'unikey' or a program -> its state, once known
-const followers = new Map(); // the same names -> functions to call on each change
+const followers = new Map(); // the same names -> lists of functions to call on each change
 const waiters = new Set();
 let watching = false;
 
 function changed(what, state) {
   now.set(what, state);
-  followers.get(what)?.(state);
+  for (const follower of followers.get(what) || []) follower(state);
   for (const waiter of [...waiters]) waiter(what);
 }
 
@@ -39,7 +39,7 @@ function startWatching() {
 }
 
 export function watch(what, onChange) {
-  followers.set(what, onChange);
+  followers.set(what, [...(followers.get(what) || []), onChange]);
   startWatching();
 }
 

@@ -28,15 +28,18 @@ Save-ProgramIcon "$env:SystemRoot\explorer.exe" 'files'
 Save-ProgramIcon "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" 'edge'
 Save-ProgramIcon "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" 'chrome'
 
-# YouTube Music, when it is installed as an app from Edge or Chrome.
-$music = Get-AppxPackage -Name 'music.youtube.com-*' -ErrorAction SilentlyContinue |
-  ForEach-Object { Join-Path $_.InstallLocation 'Images\Square44x44Logo.targetsize-256.png' } | Where-Object { Test-Path $_ } | Select-Object -Last 1
-$link = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'YouTube Music*.lnk' -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($music) { Copy-Item $music (Join-Path $Folder 'youtube-music.png') -Force; 'Saved the icon for youtube-music' }
-elseif ($link) {
+# A website that is installed as an app from Edge, Chrome or the Store.
+function Save-WebsiteIcon([string[]]$Package, [string]$Title, [string]$Name) {
+  $picture = $Package | ForEach-Object { Get-AppxPackage -Name $_ -ErrorAction SilentlyContinue } |
+    ForEach-Object { Join-Path $_.InstallLocation 'Images\Square44x44Logo.targetsize-256.png' } | Where-Object { Test-Path $_ } | Select-Object -Last 1
+  if ($picture) { Copy-Item $picture (Join-Path $Folder "$Name.png") -Force; return "Saved the icon for $Name" }
+  $link = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "$Title*.lnk" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (!$link) { return }
   $icon = (New-Object -ComObject WScript.Shell).CreateShortcut($link.FullName).IconLocation -replace ',-?\d+$', ''
-  if ($icon -and (Test-Path $icon)) { Save-ProgramIcon $icon 'youtube-music' }
+  if ($icon -and (Test-Path $icon)) { Save-ProgramIcon $icon $Name }
 }
+Save-WebsiteIcon 'music.youtube.com-*' 'YouTube Music' 'youtube-music'
+Save-WebsiteIcon 'FACEBOOK.FACEBOOK', 'www.facebook.com-*' 'Facebook' 'facebook'
 
 $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
 $list = if ($steam) { Join-Path $steam 'steamapps\libraryfolders.vdf' }

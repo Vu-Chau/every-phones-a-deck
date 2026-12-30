@@ -11,7 +11,13 @@ if !Programs.Has(name)
 if !WindowOf(name) {
     if !(A_Args.Length > 1 && A_Args[2] = "start")
         ExitApp 3
-    start := Programs[name].start
+    if Programs[name].HasProp("website") {
+        ids := AppsNamed(Programs[name].website)
+        if !ids.Length
+            ExitApp 3
+        start := "shell:AppsFolder\" LastUsed(ids)
+    } else
+        start := Programs[name].start
     game := start ~= "^steam:"                  ; Steam starts it, and starts itself first if needed
     if (game && !RegRead("HKCR\steam\shell\open\command", , ""))
         ExitApp 3
@@ -21,8 +27,13 @@ if !WindowOf(name) {
         ExitApp 3
     if game
         ExitApp 4
-    if !WinWait(Programs[name].window, , 4, OurApp)
-        ExitApp 1
+    latest := A_TickCount + 6000
+    while !WindowOf(name) {
+        if (A_TickCount > latest)
+            ExitApp 1
+        Sleep 100
+    }
 }
-WinActivate WindowOf(name)
-ExitApp WinWaitActive(Programs[name].window, , 2, OurApp) ? 0 : 1
+window := WindowOf(name)
+WinActivate window
+ExitApp WinWaitActive(window, , 2) ? 0 : 1
