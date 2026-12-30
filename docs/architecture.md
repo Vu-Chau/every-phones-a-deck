@@ -193,6 +193,7 @@ sequenceDiagram
 
 - **The cover comes later than the name** in many players, sometimes seconds later. That is why the script keeps looking for a while after each new song.
 - **The phone counts the time by itself.** A player only says now and then where it was at some moment. The script works out where it is now, and tells the phone again only after a jump, a pause, another speed or another song. `src/music.js` works it out once more when a phone asks later.
+- **The thin line above the buttons** is the same time, as `--at` from 0 to 1. It isn't there when a player doesn't say how long the song is.
 - **The page shows a pause right away** and takes it back after 2.5 seconds if Windows doesn't agree.
 - **AutoHotkey has no names for these Windows functions.** The script calls them by number. The numbers are the order in which Windows declares them, starting after the first six, which every such object has.
 - **AutoHotkey doesn't tell capitals apart.** A variable `cover` hides a function `Cover`, without a warning inside a `try`.
@@ -291,7 +292,9 @@ The row with the icon can shrink and the rows with text can't. So a large icon g
 - **The bar follows the finger at once,** and the PC a moment later. The page sends one level at a time and skips the ones in between, because each takes about a fifth of a second. For 1.5 seconds after that, an older level from the PC doesn't move the bar back.
 - **It moves by as much as the finger does,** and never jumps to where the finger is. A stray touch at the right end would otherwise be 100 %.
 - **`watch-pc.ahk` reports `sound` and `volume`.** The first is for the Sound button and only says that the PC is muted, the second also has the level then.
-- **Windows shows its small window only after a press of a volume key.** So `pc/volume.ahk` presses the key for that direction, waits until Windows has done its step of two, and then sets the exact level. It leaves the key out while Remote Desktop is in front, which would send it to the other PC. The level is right without the key too.
+- **The PC shows it with a window of our own.** Windows' small window with the volume only comes after a press of a volume key, and Windows 11 left the song out of it. So `src/volume-bar.js` starts `pc/volume-bar.ahk` at the first change from the phone and then writes lines to it: the colour, the song, its cover, and `show`. The window reads the level itself, so it follows a finger that slides. It goes away 2.5 seconds after the last change, and the script ends when the deck does.
+- **Nobody loses a click or a letter to that window.** It never comes to the front, and clicks go through it (`+E0x08000020`).
+- **Its colour is `barColour` in `layout.json`,** one for each profile, and it isn't there when it is dark. `BAR_COLOURS` in `src/volume-bar.js` repeats the colours of `public/tiles.css`, because the script can't read a style sheet. A test compares them. `bar: true` in `src/actions.js` marks the functions that offer the choice. A new colour shows the bar at once, see `src/start.js`.
 
 ## Speakers
 
@@ -536,6 +539,7 @@ Some things to keep to:
 | How long someone can stop a shutdown or a restart | `SECONDS` in `src/power.js`, and `WARNS_MS` in `src/timer.js` for a later one |
 | How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
 | How the volume bar looks and moves | `public/slider.js`, and `.slider` in `public/deck.css` |
+| How the volume bar on the PC looks, and how long it stays | `pc/volume-bar.ahk` |
 | How large a step of Quieter and Louder is | `StepVolume` in `pc/do.ahk` |
 | Another version of UniKey | `UniKeyVersions` in `pc/unikey.ahk` |
 | The buttons someone starts with | `STANDARD` in `src/actions.js` |

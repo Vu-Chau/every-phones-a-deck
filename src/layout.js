@@ -9,7 +9,7 @@ const PROFILES = 8;
 const NAME_LENGTH = 20;
 
 // A layout is { columns, rows, buttons }, with an `iconSize` for all its icons when that isn't the usual
-// one. Each button is null for an empty spot, or { id, on }. It can also have these of its own:
+// one, and a `barColour` for the volume bar on the PC's screen. Each button is null for an empty spot, or { id, on }. It can also have these of its own:
 // - `wide` and `high`, how many spots it covers, when that isn't the usual size
 // - `iconSize`, instead of the one for all
 // - `colour`, and `otherColour` for when it is off or paused
@@ -37,7 +37,7 @@ function clean(button) {
 
 // Returns a clean copy, or undefined when something in it isn't right.
 export function checkLayout(layout, ids) {
-  const { columns, rows, buttons, iconSize } = layout || {};
+  const { columns, rows, buttons, iconSize, barColour } = layout || {};
   if (!SIZES.some(([c, r]) => c === columns && r === rows)) return undefined;
   if (!Array.isArray(buttons) || buttons.length > SPOTS) return undefined;
   const used = new Set();
@@ -46,7 +46,7 @@ export function checkLayout(layout, ids) {
     if (!ids.includes(button?.id) || typeof button.on !== 'boolean' || used.has(button.id)) return undefined;
     used.add(button.id);
   }
-  return { columns, rows, ...(isIconSize(iconSize) && { iconSize }), buttons: Array.from({ length: SPOTS }, (_, i) => (buttons[i] ? clean(buttons[i]) : null)) };
+  return { columns, rows, ...(isIconSize(iconSize) && { iconSize }), ...(isWord(barColour) && { barColour }), buttons: Array.from({ length: SPOTS }, (_, i) => (buttons[i] ? clean(buttons[i]) : null)) };
 }
 
 // A profile is a layout with an id and a name. The same goes for these: a clean copy, or undefined.

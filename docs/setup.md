@@ -123,7 +123,7 @@ A tap on a program's button brings its window to the front. Usually it doesn't s
 
 ### The music player
 
-The wide button shows what is playing on your PC: the song, the artist, the cover, and how far it is, such as 1:23/4:05. It works with YouTube Music, YouTube and other websites in your browser, with Spotify, and with every other player that tells Windows what it plays. You don't have to sign in or set up anything.
+The wide button shows what is playing on your PC: the song, the artist, the cover, and how far it is, such as 1:23/4:05. A thin line above the three buttons shows that too. It works with YouTube Music, YouTube and other websites in your browser, with Spotify, and with every other player that tells Windows what it plays. You don't have to sign in or set up anything.
 
 - **Tap the arrows** to go back or to the next song.
 - **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
@@ -180,7 +180,13 @@ Drag **Volume** from the list onto a button. It takes two spots next to each oth
 - **Tap the bar** to mute the PC, and again for the sound. Sliding also brings the sound back.
 - **Tap one of the two buttons below it** for a little less or more.
 
-The PC shows each change in the small window with the bar that you know from the keys on a keyboard, also with the separate buttons **Quieter**, **Louder** and **Sound**. While Remote Desktop is in front, it doesn't, because the other PC could get the change too.
+**The PC shows each change too,** for a moment and just above the taskbar, with the song that plays:
+
+![A small dark bar with the cover of a song, its name and artist, and below them the volume as a line and as 69%](volume-bar.png)
+
+- It comes for **Volume**, **Quieter**, **Louder** and **Sound**. The volume keys on a keyboard still bring up Windows' own bar.
+- **To give it another colour,** click one of these four buttons in the app on the PC and choose one at **Bar on the PC's screen**. The bar shows right away how it looks. Each profile has its own.
+- You can click through it, and it never interrupts what you type.
 
 ### Speakers: change where the sound comes out
 

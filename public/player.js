@@ -51,7 +51,9 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   back.setAttribute('aria-label', 'Back to the player');
   const from = make('span', 'from'); // the name of the playlist
   back.append(drawIcon('back'), from);
-  element.append(cover, words, previous, play, next, back, songs);
+  const progress = make('span', 'progress'); // a thin line for how far the song is
+  progress.append(make('span', ''));
+  element.append(cover, words, progress, previous, play, next, back, songs);
 
   let now = {};
   const hasSong = () => now.state === 'playing' || now.state === 'paused';
@@ -78,6 +80,8 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   function drawTime() {
     const { length, position, rate, state } = now;
     const at = state === 'playing' ? position + ((performance.now() - heard) / 1000) * rate : position;
+    progress.hidden = !hasSong() || !length;
+    progress.style.setProperty('--at', length ? Math.min(Math.max(at / length, 0), 1) : 0);
     const text = hasSong() && length && !answering ? `${clock(Math.min(at, length))}/${clock(length)}` : '';
     const wider = text.length !== time.textContent.length;
     time.textContent = text;

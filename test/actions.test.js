@@ -61,7 +61,7 @@ test('the power button only offers, and never does anything by itself', async ()
 
 test('the volume button only sets a level from 0 to 100', async () => {
   const volume = ACTIONS.find(({ id }) => id === 'volume');
-  for (const wrong of ['', '101', '-5', '+5', '4.5', '050', '40 muted', 'shut-down', 'toString']) assert.equal(await volume.choose(wrong), 'Nothing to choose', wrong);
+  for (const wrong of ['', '101', '-5', '+5', '4.5', '050', '40 muted', 'shut-down', 'toString']) assert.equal(await volume.choose(wrong, {}), 'Nothing to choose', wrong);
   assert.ok(fs.readFileSync(new URL('../pc/do.ahk', import.meta.url), 'utf8').includes('case "volume":'));
 });
 

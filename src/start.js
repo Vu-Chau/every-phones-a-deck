@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { ACTIONS, COLOURS, FITS, NAMES, REST, STANDARD, weather } from './actions.js';
+import { ACTIONS, COLOURS, FITS, NAMES, REST, showVolume, STANDARD, weather } from './actions.js';
 import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION, WIFI_FILE } from './config.js';
 import { createLayout } from './layout.js';
 import { createPairing } from './pairing.js';
@@ -68,6 +68,13 @@ deck.server.listen(port, '127.0.0.1', () => {
   log(`The deck (${VERSION}) is running on http://localhost:${port}`);
   for (const { id, watch } of ACTIONS) watch?.((look) => deck.show(id, look), { layout, log });
   layout.follow(deck.layoutChanged);
+  // Another colour for the volume bar shows on the PC's screen right away.
+  let bar = layout.get();
+  layout.follow(() => {
+    const now = layout.get();
+    if (now.id === bar.id && now.barColour !== bar.barColour) showVolume(layout);
+    bar = now;
+  });
   watch('screen', (now) => {
     deck.pcScreen(now !== 'off');
     wakes = now === 'on';

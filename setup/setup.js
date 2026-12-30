@@ -44,7 +44,7 @@ function say(text, problem = false) {
 
 // `active` is only sent when this app changes which profile is on the phone.
 let saving = Promise.resolve();
-function save(what, active) {
+function save(what, active, onPc = false) {
   const body = JSON.stringify({ profiles, active });
   changes += 1;
   saving = saving.then(async () => {
@@ -52,7 +52,7 @@ function save(what, active) {
       const response = await fetch('/api/layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(5000) });
       const { onPhone, message } = await response.json();
       if (!response.ok) return say(`Not saved: ${message}`, true);
-      return say(`${what} ${onPhone ? 'The phone shows it now.' : 'The phone shows it as soon as the deck is open there.'}`);
+      return say(onPc ? what : `${what} ${onPhone ? 'The phone shows it now.' : 'The phone shows it as soon as the deck is open there.'}`);
     } catch {
       return say('Not saved, because the deck is not running. Start it with its icon near the clock.', true);
     }
@@ -66,14 +66,14 @@ function use(list, id) {
 
 // `edit` changes a copy of the profile, or the whole list. It returns the id of another profile to
 // go to, if any.
-function change(what, edit) {
+function change(what, edit, onPc) {
   const next = structuredClone(profiles);
   const goTo = edit(next.find(({ id }) => id === layout.id), next);
   if (JSON.stringify(next) === JSON.stringify(profiles)) return;
   past.push({ profiles, id: layout.id });
   use(next, goTo || layout.id);
   draw();
-  save(what, goTo);
+  save(what, goTo, onPc);
 }
 
 function goTo(id) {
@@ -301,6 +301,7 @@ function drawChosen() {
   $('#looks').classList.toggle('unused', !about);
   for (const part of ['#player', '#song-sizes', '#offers']) $(part).hidden = !usual?.player;
   $('#other').hidden = !usual?.other;
+  $('#bar').hidden = !usual?.bar;
   $('#program').hidden = !usual?.program;
   $('#weather').hidden = !usual?.town;
   $('#long').hidden = !usual?.long;
@@ -317,6 +318,9 @@ function drawChosen() {
     $(`#others [value="${other.id}"]`).checked = true;
     $('#other-colour').textContent = other.name;
   }
+  const bar = [DARK, ...colours].find(({ id }) => id === layout.barColour) || DARK;
+  $(`#bars [value="${bar.id}"]`).checked = true;
+  $('#bar-colour').textContent = bar.name;
   if (document.activeElement !== $('#town')) $('#town').value = town || '';
   drawSource();
   $('#colour').textContent = colours.find(({ id }) => id === about.colour).name;
@@ -398,6 +402,15 @@ function paintOther(colour, name) {
     if (colour === DARK.id) delete buttons[chosen].otherColour;
     else buttons[chosen].otherColour = colour;
   });
+}
+
+// The volume bar on the PC's screen has one colour, whichever button changes the volume.
+function paintBar(colour) {
+  const { name } = [DARK, ...colours].find((one) => one.id === colour);
+  change(`The volume bar on the PC's screen has a new colour: ${name}.`, (next) => {
+    if (colour === DARK.id) delete next.barColour;
+    else next.barColour = colour;
+  }, true);
 }
 
 // The town for the weather. The deck asks for it, this page never talks to the internet.
@@ -550,6 +563,7 @@ $('#name').addEventListener('keydown', ({ key, target }) => {
 });
 $('#standard').addEventListener('click', () => change('Back to the standard layout.', (next) => {
   delete next.iconSize;
+  delete next.barColour;
   Object.assign(next, structuredClone(standard));
 }));
 $('#size').addEventListener('change', ({ target }) => {
@@ -582,6 +596,7 @@ async function load() {
       for (const slider of document.querySelectorAll('[type="range"]')) Object.assign(slider, { min: iconSizes.least, max: iconSizes.most });
       $('#colours').replaceChildren(...makeColours('colour', colours, paint));
       $('#others').replaceChildren(...makeColours('other', [DARK, ...colours], paintOther));
+      $('#bars').replaceChildren(...makeColours('bar', [DARK, ...colours], paintBar));
       $('#fits').replaceChildren(...makeWays('fit', fits, () => 'The cover has a new look'));
       const longName = () => functions.get(layout.buttons[chosen].id).long;
       $('#names').replaceChildren(...makeWays('names', names, longName));

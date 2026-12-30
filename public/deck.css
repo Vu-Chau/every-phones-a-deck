@@ -43,7 +43,7 @@ body {
 
 /* The music player. Its parts lie edge to edge like the buttons, and it gets darker when it is silent.
    The cover is as big as one button, or a square when the player is high, with the player's icon on its corner. */
-.player { --cell: var(--slate); --shade: rgb(15 23 28 / .6); container-type: size; --cover: min(100cqw / 2.2, max((100cqw - (var(--cells) - 1) * var(--gap)) / var(--cells), 100cqh)); --row: min((100cqh - 2 * var(--gap)) / 2.3, 6.5rem); display: grid; grid-template: "cover words words words" 2fr "cover previous play next" 3fr / auto 1fr 1fr 1fr; gap: var(--gap); min-width: 0; touch-action: manipulation; cursor: pointer; }
+.player { --cell: var(--slate); --line: clamp(.2rem, 2.4cqh, .45rem); --shade: rgb(15 23 28 / .6); container-type: size; --cover: min(100cqw / 2.2, max((100cqw - (var(--cells) - 1) * var(--gap)) / var(--cells), 100cqh)); --row: min((100cqh - 2 * var(--gap)) / 2.3, 6.5rem); display: grid; grid-template: "cover words words words" 2fr "cover previous play next" 3fr / auto 1fr 1fr 1fr; gap: var(--gap); min-width: 0; touch-action: manipulation; cursor: pointer; }
 .player[data-colour] { background: none; }
 .player[data-colour="amber"] { --cell: var(--amber); }
 .player[data-colour="ochre"] { --cell: var(--ochre); }
@@ -64,8 +64,12 @@ body {
 .player:is([data-fit="whole"], [data-fit="blur"]) .cover img:not(.behind) { object-fit: contain; }
 .player[data-fit="blur"] .cover .behind { display: block; filter: blur(4cqh) brightness(.8); transform: scale(1.25); }
 .player .cover svg { width: 45cqh; height: 45cqh; opacity: .6; }
-.player .words { grid-area: words; display: grid; grid-template: "title title" max-content "artist time" max-content / 1fr auto; align-content: safe center; align-items: baseline; column-gap: .75rem; padding: .2rem .75rem .2rem .9rem; line-height: 1.2; }
+.player .words { grid-area: words; display: grid; grid-template: "title title" max-content "artist time" max-content / 1fr auto; align-content: safe center; align-items: baseline; column-gap: .75rem; padding: .2rem .75rem calc(var(--line) + .2rem) .9rem; line-height: 1.2; }
 .player .time { white-space: nowrap; }
+/* A thin line right above the three buttons */
+.player .progress { grid-area: words; align-self: end; height: var(--line); background: color-mix(in srgb, currentColor 30%, transparent); pointer-events: none; }
+.player .progress[hidden] { display: none; }
+.player .progress span { display: block; height: 100%; background: currentColor; transform: scaleX(var(--at, 0)); transform-origin: left; }
 .player b { grid-area: title; font-size: calc(clamp(.8rem, 15cqh, max(1.8rem, min(5cqw, 3rem))) * var(--song-size, 1) * var(--shrink, 1)); }
 .player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, max(1.5rem, min(4.2cqw, 2.5rem))) * var(--artist-size, 1) * var(--shrink, 1)); }
 .player .time { grid-area: time; font-size: calc(clamp(.75rem, 13cqh, max(1.5rem, min(4.2cqw, 2.5rem))) * min(1, var(--artist-size, 1))); font-variant-numeric: tabular-nums; }

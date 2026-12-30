@@ -69,6 +69,12 @@ test('all icons of a profile can have another size, within the limits', () => {
   assert.deepEqual([49, 176, 100.5, '120', null, undefined].map(sizeOf), Array(6).fill(undefined));
 });
 
+test('a profile can have a colour for the volume bar on the PC', () => {
+  const barOf = (barColour) => checkLayout({ ...size, buttons: on('a'), barColour }, ids).barColour;
+  assert.equal(barOf('wine'), 'wine');
+  assert.deepEqual(['a b', 'red;}', 7, null, undefined].map(barOf), Array(5).fill(undefined));
+});
+
 test('a change in the app reaches the phone, and only what is on the phone works', async () => {
   const Cookie = (await ask(DECK, 'GET', `/pair?code=${pairing.newCode()}`)).headers['set-cookie'][0].split(';')[0];
   const press = async (id) => (await ask(DECK, 'POST', '/api/press', { headers: { Cookie }, body: { id } })).status;

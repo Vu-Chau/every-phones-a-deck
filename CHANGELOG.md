@@ -10,9 +10,10 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **Any button can cover more than one spot.** In the app on the PC, pull its corner, or use the buttons for width and height. The ones in its way move to empty spots or go back to the list. The music player needs a width of two, and shows a larger cover when it is higher.
 - **One tap can start a closed program,** if you want that. It is a switch for each program in the app on the PC, also for YouTube Music in the music player. Without it, only the small triangle starts it, as before.
 - **A volume button with a bar to slide,** and Quieter and Louder below it. A tap on the bar mutes the PC.
-- **The PC shows each change of the volume** in Windows' own small window, as with the keys of a keyboard. Louder now also ends muting, like those keys.
+- **The PC shows each change of the volume** from the phone in a small bar above the taskbar, with the song that plays. You choose its colour. Louder now also ends muting, like the keys of a keyboard.
 - **The UniKey button can start UniKey** when it is closed, like the buttons of other programs.
 - **Layouts with 2, 3, 4 and 5 large buttons,** next to the ones with 6 to 24.
+- **A thin line in the music player** shows how far the song is.
 - **The song's name and the artist can be larger or smaller,** each with a slider in the app on the PC.
 - **A power button.** A tap opens three choices: shut down, restart and sleep.
 - **Shut down later.** Set a time, or how long from now. The button then counts down.

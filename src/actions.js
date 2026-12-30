@@ -7,6 +7,7 @@ import { createQueue, isInQueue } from './queue.js';
 import { createRecent } from './recent.js';
 import { createSpeakers } from './speakers.js';
 import { createTimer } from './timer.js';
+import { createVolumeBar } from './volume-bar.js';
 import { createWeather } from './weather.js';
 
 const MUTE = {
@@ -34,10 +35,15 @@ const volumeLook = (now) => {
   const [level, muted] = now.split(' ');
   return { level: Number(level), state: muted ? 'off' : 'on' };
 };
-// The parts of the volume button: a level from 0 to 100, one step, or muting.
-function changeVolume(what) {
-  if (['quieter', 'louder', 'sound'].includes(what)) return simple(what, NO_SPEAKERS);
-  return /^(?:\d{1,2}|100)$/.test(what) ? setVolume(Number(what)) : 'Nothing to choose';
+// 'quieter' or 'louder' for one step, 'sound' to mute or not, or a level from 0 to 100. The PC's screen shows
+// it, with the song that plays, as far as the music player knows it.
+const volumeBar = createVolumeBar();
+export const showVolume = (layout) => volumeBar.show(music.now(), music.picture(), layout.get().barColour);
+function changeVolume(what, layout) {
+  const isLevel = /^(?:\d{1,2}|100)$/.test(what);
+  if (!isLevel && !['quieter', 'louder', 'sound'].includes(what)) return 'Nothing to choose';
+  showVolume(layout);
+  return isLevel ? setVolume(Number(what)) : simple(what, NO_SPEAKERS);
 }
 // number: 1 for the first microphone in the settings, 2 for the second, 0 for any other
 const microphoneLook = (number) => ({ label: MICROPHONES[number - 1] ? `${MICROPHONES[number - 1].name} mic` : 'Other mic' });
@@ -156,10 +162,10 @@ export const ACTIONS = [
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },
 
-  { id: 'quieter', label: 'Quieter', about: 'Turns the sound down a little', icon: 'quieter', colour: 'wine', quick: true, run: () => simple('quieter', NO_SPEAKERS) },
-  { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, run: () => simple('louder', NO_SPEAKERS) },
-  { id: 'volume', label: 'Volume', about: 'A bar to slide, with Quieter and Louder', icon: 'volume', colour: 'wine', other: 'When muted', wide: 2, least: 2, slider: true, quick: true, run: () => simple('sound', NO_SPEAKERS), choose: changeVolume, watch: (show) => watch('volume', (now) => show(volumeLook(now))) },
-  { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', other: 'When muted', run: () => simple('sound', NO_SPEAKERS), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
+  { id: 'quieter', label: 'Quieter', about: 'Turns the sound down a little', icon: 'quieter', colour: 'wine', quick: true, bar: true, run: ({ layout }) => changeVolume('quieter', layout) },
+  { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, bar: true, run: ({ layout }) => changeVolume('louder', layout) },
+  { id: 'volume', label: 'Volume', about: 'A bar to slide, with Quieter and Louder', icon: 'volume', colour: 'wine', other: 'When muted', wide: 2, least: 2, slider: true, quick: true, bar: true, run: ({ layout }) => changeVolume('sound', layout), choose: (what, { layout }) => changeVolume(what, layout), watch: (show) => watch('volume', (now) => show(volumeLook(now))) },
+  { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', other: 'When muted', bar: true, run: ({ layout }) => changeVolume('sound', layout), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
   { id: 'speakers', label: 'Speakers', about: 'Changes to the ones you used before', icon: 'speakers', colour: 'wine', long: 'Long speaker name', run: () => speakers.back(), choose: (id) => speakers.choose(id), watch: (show) => watch('speakers', (now) => show(speakers.read(now))) },
 
   { id: 'weather', label: 'Weather', about: 'Temperature, and the chance of rain', icon: 'sun-cloud', colour: 'petrol', town: true, long: 'Long town name', run: async () => weather.tell(), watch: watchWeather },
