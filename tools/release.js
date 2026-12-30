@@ -80,4 +80,10 @@ console.log('The deck is running it now.');
 // Keep the newest few. The names start with a number that only grows.
 const number = (name) => Number(/^r(\d+)-/.exec(name)?.[1]);
 const old = fs.readdirSync(at('releases')).filter((name) => number(name) && name !== version).sort((a, b) => number(b) - number(a)).slice(KEEP - 1);
-for (const name of old) fs.rmSync(at('releases', name), { recursive: true });
+for (const name of old) {
+  try {
+    fs.rmSync(at('releases', name), { recursive: true });
+  } catch (error) {
+    console.log(`The old version ${name} is still in use (${error.code}). The next release tries again.`);
+  }
+}

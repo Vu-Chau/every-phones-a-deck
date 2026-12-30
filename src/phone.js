@@ -1,8 +1,12 @@
 import { execFile } from 'node:child_process';
 import net from 'node:net';
+import path from 'node:path';
 import { promisify } from 'node:util';
 
-const run = promisify(execFile);
+// The tool keeps running in the folder it was started from, and locks it. So that is its own folder, not the
+// one of this version of the deck, which gets deleted some day.
+const runFile = promisify(execFile);
+const run = (adb, args, options) => runFile(adb, args, { cwd: path.dirname(adb), windowsHide: true, ...options });
 const ADB_PORT = 5037;
 const RETRY_MS = 5000;
 
@@ -44,7 +48,7 @@ export function watchPhones({ adb, onReady, log }) {
 
   async function follow() {
     try {
-      await run(adb, ['start-server'], { windowsHide: true });
+      await run(adb, ['start-server']);
     } catch (error) {
       note(`Google's phone tool did not start: ${error.message}`);
       return setTimeout(follow, RETRY_MS);
@@ -87,7 +91,7 @@ const TAP = [
   '[ $a -lt $b ] && m=$((a / 2)) || m=$((b / 2))', // on the page, upright and sideways
   'input tap $m $m',
 ].join('; ');
-export const tapPhone = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', TAP], { windowsHide: true, timeout: 3000 });
+export const tapPhone = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', TAP], { timeout: 3000 });
 
 // Turns the phone's screen off, and on again. It only goes on when the deck is what the phone showed
 // last. A phone with a PIN then asks for it.
@@ -97,11 +101,11 @@ export const WAKE = [
   'input keyevent KEYCODE_WAKEUP',
   'wm dismiss-keyguard',
 ].join('; ');
-const onScreen = (command) => ({ adb, serial }) => run(adb, ['-s', serial, 'shell', command], { windowsHide: true, timeout: 5000 });
+const onScreen = (command) => ({ adb, serial }) => run(adb, ['-s', serial, 'shell', command], { timeout: 5000 });
 export const sleepPhone = onScreen('input keyevent KEYCODE_SLEEP');
 export const wakePhone = onScreen(WAKE);
 
-export const works = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', 'true'], { windowsHide: true, timeout: 4000 }).then(() => true, () => false);
+export const works = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', 'true'], { timeout: 4000 }).then(() => true, () => false);
 
 const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
 
@@ -111,7 +115,7 @@ const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
 // Over Wi-Fi this never sends a code that pairs, because anyone there could pretend to be the phone.
 // Such a device gets a page that can do nothing. On the cable, someone has plugged it in.
 export async function openOnPhone({ adb, serial, port, newCode, pageIsOpen }) {
-  const onPhone = (...args) => run(adb, ['-s', serial, ...args], { windowsHide: true, timeout: 15000 });
+  const onPhone = (...args) => run(adb, ['-s', serial, ...args], { timeout: 15000 });
   await onPhone('reverse', `tcp:${port}`, `tcp:${port}`);
   const hasApp = await onPhone('shell', `pm path ${APP}`).then(({ stdout }) => stdout.includes('package:'), () => false);
   const until = Date.now() + PAGE_RETURNS_MS;

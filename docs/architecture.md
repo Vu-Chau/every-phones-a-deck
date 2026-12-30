@@ -524,6 +524,8 @@ flowchart TD
   L --> E
 ```
 
+The newest three versions stay on the PC, and a release deletes older ones. If a program still uses one of those, its folder stays until the next release.
+
 A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, which checks the programs, downloads the phone tool (`tools/download.ps1`), makes the first release, starts the startup app (`tools/startup.ps1`) and waits for the phone.
 
 ## Changing it
