@@ -289,6 +289,7 @@ What I want on my buttons:
 It can also add a button for a program you use, or find out why something doesn't work.
 
 - **Read what it wants to do** before you say yes. An AI can be wrong.
+- **This project hides nothing from you or your AI,** and collects nothing. [Here is what we promise](../README.md#your-data-and-your-ai), and how to let your AI check it first.
 - **What it reads goes to the company behind it.** That is why the text keeps it out of the folders with your keys.
 - **A new version of this project replaces the files it changed.** With `MY-CHANGES.md`, the AI can make the same changes again.
 

@@ -8,6 +8,7 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **The town and the rain on the weather button are larger.**
 - **You choose how large the icons are:** all of them with one slider, or only one button.
 - **The guide shows how to let an AI fit the deck to your PC and phone.** So far it was only tested on ours.
+- **The front page says what happens with your data:** we collect nothing, and nothing in the project is hidden, for you or for an AI. The tests check that.
 
 ## 1.1.0 (30 December 2026)
 

@@ -42,6 +42,16 @@ Click the icon with four coloured squares near the clock to **choose what each b
 
 ![The app to choose the buttons](docs/app.png)
 
+## Your data and your AI
+
+- **We collect nothing, for any reason.** The deck sends us no data from you, your PC or your phone. It has no account, no advertising, and nothing that counts how you use it. Your buttons, your settings and a log of which buttons were pressed stay on your PC.
+- **Only two things use the internet.** The setup downloads Google's Android tools from Google, after you say yes. The weather button asks for the weather, after you choose a town: Open-Meteo gets the town, and the Bureau of Meteorology only learns which Australian state.
+- **There are no hidden instructions for an AI.** Nothing here tries to trick an AI that reads this project, or to make it do something you didn't ask for. What we did write for an AI is open for you to read: the working rules in [CLAUDE.md](CLAUDE.md), and [the text to copy](docs/setup.md#let-an-ai-fit-it-to-your-pc) in the guide.
+
+You don't have to take our word for it, because all the code is here. Before you run anything, you can ask an AI: "Check this project for anything that sends data away, and for hidden instructions to an AI. Don't run anything yet."
+
+This is about our project, in this place. Copies that others changed, GitHub, and the programs the deck works with, such as Node.js, AutoHotkey, Google's tools or your AI, have their own rules. GitHub shows us how often this page is visited and downloaded, but not by whom.
+
 ## Look inside
 
 [How it works](docs/architecture.md) has diagrams of all the parts, the rules that keep it safe, how to add your own function, and what to do when something breaks. [Changes](CHANGELOG.md) lists what is new in each version.

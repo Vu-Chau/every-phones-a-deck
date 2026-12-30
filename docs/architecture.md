@@ -446,7 +446,8 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
-- **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log.
+- **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log. The project's owner gets nothing at all.
+- **Nothing is hidden, for people or for an AI.** `test/promise.test.js` fails when the code gets an address on the internet that isn't on its list, or when a file has characters or comments that people don't see. The front page promises this, so change both together.
 - **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. They are never saved and never written to the log.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
