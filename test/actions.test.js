@@ -41,7 +41,9 @@ test('the programs on the list are the ones the scripts know', () => {
   const known = [...script.matchAll(/^ +"([\w-]+)", \{(?:window|website): /gm)].map(([, name]) => name);
   assert.ok(known.length);
   const started = ACTIONS.filter(({ start }) => start).map(({ id }) => id);
-  assert.deepEqual([...started, 'youtube-music'].sort(), known.sort()); // that one belongs to the music player
+  const others = { music: 'youtube-music', unikey: undefined }; // the player opens that one, and UniKey has no window to go to
+  assert.deepEqual(started.map((id) => (id in others ? others[id] : id)).filter(Boolean).sort(), known.sort());
+  assert.ok(fs.readFileSync(new URL('../pc/do.ahk', import.meta.url), 'utf8').includes('case "start-unikey":'));
 });
 
 test('the power button only offers, and never does anything by itself', async () => {

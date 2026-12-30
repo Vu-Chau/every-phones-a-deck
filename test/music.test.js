@@ -39,6 +39,7 @@ test('while nothing plays, it offers the last songs and the liked ones', () => {
   assert.deepEqual([ids(), music.canChoose()], [undefined, false]);
   music.follows('closed');
   assert.deepEqual([ids(), label('open'), music.canChoose()], [['liked', 'open'], 'Open Some player', true]);
+  assert.equal(looks.at(-1).state, 'closed'); // so that one tap can open it, if someone chose that
 
   music.read('now\tplaying\tFirst\tSomeone');
   assert.deepEqual([ids(), music.canChoose()], [undefined, false]);
@@ -50,6 +51,7 @@ test('while nothing plays, it offers the last songs and the liked ones', () => {
   music.read('now\tnone\t\t');
   music.follows('open');
   assert.deepEqual([ids(), label('AAAAAAAAAAA'), label('open')], [['liked', 'CCCCCCCCCCC', 'AAAAAAAAAAA', 'open'], 'First', 'Go to Some player']);
+  assert.equal(looks.at(-1).state, undefined);
   assert.equal(recent.picture('AAAAAAAAAAA').type, 'image/png');
   assert.deepEqual(createRecent({ file }).list(), recent.list()); // also after a restart
 

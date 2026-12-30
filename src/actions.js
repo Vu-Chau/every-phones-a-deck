@@ -22,7 +22,7 @@ const SCREEN = {
 const UNIKEY = {
   on: { state: 'on', label: 'Vietnamese', icon: 'key-v' },
   off: { state: 'off', label: 'English', icon: 'key-e' },
-  closed: { state: 'off', label: 'UniKey is closed' },
+  closed: { state: 'closed' },
 };
 const soundLook = (now) => {
   if (now === undefined) return {};
@@ -57,7 +57,8 @@ function profileLook({ active, profiles }) {
 // The music player. It shows what is playing on the PC, and has three buttons of its own. While nothing
 // plays, Windows has nothing to continue. So it then offers the last songs from YouTube Music instead,
 // if that is an app on this PC. Choosing one opens the app if needed, because that is what it says. While
-// something plays or is paused, holding the player asks for the 'queue': the songs that come next.
+// something plays or is paused, holding the player asks for the 'queue': the songs that come next. Someone
+// can choose that a tap opens the closed app first. The songs are then there when the player is held.
 const PLAYER = 'YouTube Music';
 let showMusic = () => {};
 const recent = createRecent({ file: RECENT_FILE });
@@ -126,7 +127,7 @@ export const ACTIONS = [
   { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', other: 'When muted', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
   { id: 'switch-mic', label: 'Switch microphone', about: 'Changes to your other microphone', icon: 'mic', colour: 'ochre', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
   { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', other: 'When off', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
-  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', other: 'On English', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
+  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', other: 'On English', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), start: () => simple('start-unikey', "UniKey isn't on this PC"), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
   { id: 'power', label: 'Power', about: 'Shut down, restart or sleep', icon: 'power', colour: 'steel', run: power.tap, choose: power.choose, watch: (show, tools) => power.start({ show, ...tools }) },
   { id: 'timer', label: 'Shut down later', about: 'In an hour, or at a time you choose', icon: 'timer', colour: 'amber', other: 'When not set', run: async () => 'Choose a time', choose: timer.choose, watch: (show, tools) => timer.start({ show, ...tools }) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
@@ -138,7 +139,7 @@ export const ACTIONS = [
   program({ id: 'facebook', label: 'Facebook', icon: 'globe' }),
   program({ id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder' }),
 
-  { id: 'music', label: 'Music player', about: 'What is playing, on two spots or more', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, least: 2, player: true, logo: 'youtube-music', quick: true, run: () => playMusic('play'), choose: playMusic, cover: (song) => (song ? recent.picture(song) : music.picture()), watch: watchMusic },
+  { id: 'music', label: 'Music player', about: 'What is playing, on two spots or more', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, least: 2, player: true, logo: 'youtube-music', quick: true, run: () => playMusic('play'), start: () => playMusic('open'), choose: playMusic, cover: (song) => (song ? recent.picture(song) : music.picture()), watch: watchMusic },
   { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },

@@ -27,7 +27,7 @@ export function createMusic({ show, program, recent, start = startWatcher, clock
   ];
   const remember = () => link && song.state && recent.add({ ...link, title: song.label, artist: song.artist, picture });
   function tell() {
-    if (canChoose()) return show({ songs: choices() });
+    if (canChoose()) return show({ songs: choices(), ...(programIs === 'closed' && { state: 'closed' }) });
     const look = { ...song, cover: picture && number };
     const { position, length, rate, at } = time || {};
     // The position is worked out anew each time someone reads it, because a phone can ask for it later.

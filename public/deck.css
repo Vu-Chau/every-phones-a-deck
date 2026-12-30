@@ -113,6 +113,11 @@ body {
 .player:not([data-span="3"]) .song .picture { display: none; }
 .player:not([data-span="3"]) .song .names { grid-column: 1 / -1; }
 .player.choosing[data-span="1"] > .songs { grid-template-columns: 1fr; }
+/* One large button that opens the closed program. */
+.player .opener .song { grid-template: 3fr 2fr / 1fr; text-align: center; }
+.player .opener .song .picture { display: grid; grid-template: minmax(0, 1fr) / 1fr; place-items: end center; width: auto; }
+.player .opener .song .picture :is(svg, img) { width: auto; height: min(75%, calc(4rem * var(--icon, 1))); }
+.player .opener .song .names { grid-column: 1; align-content: start; }
 /* The playlist that plays now, after holding the player. A strip on the left goes back. */
 .player.queue { grid-template-areas: none; grid-template-columns: auto minmax(0, 1fr); }
 .player.queue > .back { grid-area: 1 / 1 / -1 / 2; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .3rem; width: 2.75rem; padding: .5rem 0; font: inherit; }

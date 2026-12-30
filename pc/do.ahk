@@ -21,6 +21,7 @@ switch A_Args.Length ? A_Args[1] : "" {
     case "minimize": ExitApp MinimizeFront() ? 0 : 3
     case "lock": DllCall("LockWorkStation")
     case "unikey": ExitApp SwitchUniKey()
+    case "start-unikey": ExitApp StartUniKey()
     case "last-window": ExitApp GoToLastWindow() ? 0 : 3
     case "shut-down": ExitApp ShutDownWith("/s /hybrid") && ShutDownWith("/s") ? 4 : 0     ; hybrid = like the start menu
     case "restart": ExitApp ShutDownWith("/r") ? 4 : 0

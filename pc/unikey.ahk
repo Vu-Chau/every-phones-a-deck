@@ -37,6 +37,35 @@ ReadNumber(process, place, type) {
     return DllCall("ReadProcessMemory", "Ptr", process, "Ptr", place, "Ptr", bytes, "UPtr", type = "Int" ? 4 : 8, "Ptr", 0) ? NumGet(bytes, type) : 0
 }
 
+; Starts UniKey. Returns 0 = done, 3 = it isn't on this PC, 1 = it didn't open.
+StartUniKey() {
+    if DllCall("FindWindow", "Str", "UniKey MainWnd", "Ptr", 0, "Ptr")
+        return 0
+    file := UniKeyFile()
+    if !file
+        return 3
+    SplitPath file, , &folder
+    Run '"' file '"', folder
+    loop 50 {
+        Sleep 100
+        if DllCall("FindWindow", "Str", "UniKey MainWnd", "Ptr", 0, "Ptr")
+            return 0
+    }
+    return 1
+}
+
+; UniKey is one file that people put anywhere. It adds itself to the start menu, and when it starts with
+; Windows, its place is there too.
+UniKeyFile() {
+    places := []
+    try places.Push(ComObject("Shell.Application").NameSpace("shell:AppsFolder").ParseName("longpk.unikey.win8").ExtendedProperty("System.Link.TargetParsingPath"))
+    places.Push(Trim(RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "UniKey", ""), '" '))
+    for file in places
+        if (file ~= "i)\\UniKey\w*\.exe$" && FileExist(file))
+            return file
+    return ""
+}
+
 ; Returns 0 = done, 3 = UniKey isn't open, 4 = it runs as administrator, which keeps other programs out.
 SwitchUniKey() {
     window := DllCall("FindWindow", "Str", "UniKey MainWnd", "Ptr", 0, "Ptr")

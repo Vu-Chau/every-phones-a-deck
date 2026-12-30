@@ -31,7 +31,7 @@ const usualOf = (id) => functions.get(id);
 function lookOf(id) {
   const { colour, iconSize, logo, starts } = layout.buttons[spotOf(id)] || {};
   const usual = functions.get(id);
-  return { ...usual, ...(starts && usual.program && { about: 'Goes to it, or starts it' }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
+  return { ...usual, ...(starts && { about: usual.about.replace('. The triangle starts it', ', or starts it') }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
 }
 const inWords = (names) => new Intl.ListFormat('en').format(names);
 
@@ -327,6 +327,7 @@ function drawChosen() {
   $('#logo').parentElement.hidden = !logos.has(usual.logo);
   $('#logo').checked = button.logo !== false;
   $('#starts').checked = Boolean(button.starts);
+  $('#starts').nextElementSibling.textContent = `${usual.player ? 'Open YouTube Music' : 'Start it'} with one tap when it is closed`;
   $('#liked').checked = button.liked !== false;
   $('#recent').checked = button.recent !== false;
   drawSize('#song-size', button.songSize);
@@ -513,7 +514,11 @@ $('#chosen input').addEventListener('change', ({ target }) => {
 $('#clear').addEventListener('click', () => takeOff(chosen));
 $('#undo').addEventListener('click', undo);
 $('#usual').addEventListener('click', () => paint(functions.get(layout.buttons[chosen].id).colour));
-$('#starts').addEventListener('change', ({ target }) => change(`${nameOf(layout.buttons[chosen].id)}: ${target.checked ? 'one tap starts it when it is closed.' : 'only the small triangle starts it, or holding the button.'}`, ({ buttons }) => {
+function sayStarts(id, oneTap) {
+  if (functions.get(id).player) return oneTap ? 'When YouTube Music is closed, one tap on the player opens it. Hold the player for the songs.' : 'When YouTube Music is closed, the player shows the songs.';
+  return `${nameOf(id)}: ${oneTap ? 'one tap starts it when it is closed.' : 'only the small triangle starts it, or holding the button.'}`;
+}
+$('#starts').addEventListener('change', ({ target }) => change(sayStarts(layout.buttons[chosen].id, target.checked), ({ buttons }) => {
   if (target.checked) buttons[chosen].starts = true;
   else delete buttons[chosen].starts;
 }));

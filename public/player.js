@@ -1,11 +1,12 @@
 // The music player: what is playing on the PC, with its picture, and buttons for back, pause and next.
 // As everywhere on the deck there is little to miss: a tap next to the three buttons pauses or plays.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
-const { iconOf } = await import(`/tile.js${new URL(import.meta.url).search}`);
+const { iconOf, startsNow } = await import(`/tile.js${new URL(import.meta.url).search}`);
 const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
 const OPENS_WITHIN_MS = 15000; // a player that has to start first
+const SECOND_TAP_MS = 700;
 const QUEUE_CLOSES_AFTER_MS = 20000; // without a touch
 const make = (tag, className) => Object.assign(document.createElement(tag), { className });
 
@@ -17,7 +18,8 @@ function clock(seconds) {
 }
 
 // While nothing plays, it shows a list of songs to choose from. While something plays or is paused, holding
-// it shows the ones that come next. `onPress` gets 'previous', 'play', 'next', 'queue' to ask for those, or
+// it shows the ones that come next. When someone chose that one tap opens the closed program, it is one large
+// button for that, and holding it shows the list. `onPress` gets 'previous', 'play', 'next', 'queue' to ask for those, or
 // the id of a song. It returns what the PC answers.
 export function makePlayer({ id, span: cells, high = 1, onPress }) {
   const element = make('div', 'player');
@@ -116,9 +118,16 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   let closing;
   let shownSongs = '';
   let tiles = new Map(); // id -> { tile, say }
+  let held = false; // whether the songs are shown because someone held the button that opens the program
+  let grewAt = -Infinity; // when that button turned into the list
+  const isOpener = () => Boolean(now.songs) && startsNow(now) && !held;
+  function opener() {
+    const open = now.songs.find((song) => song.id === 'open');
+    return [{ ...open, detail: now.songs.length > 1 ? 'Hold for your songs' : '' }];
+  }
   let waiting;
   function drawSongs() {
-    const list = now.songs || queue?.list;
+    const list = isOpener() ? opener() : now.songs || queue?.list;
     element.classList.toggle('choosing', Boolean(list));
     element.classList.toggle('queue', Boolean(queue));
     const wanted = JSON.stringify([list, now.names, now.rest]);
@@ -126,6 +135,8 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     shownSongs = wanted;
     const before = waiting;
     stopWaiting();
+    if (songs.classList.contains('opener') && !isOpener()) grewAt = performance.now();
+    songs.classList.toggle('opener', isOpener());
     songs.classList.toggle('scrolls', Boolean(queue) || list.length > (span > 1 ? 4 : 2));
     tiles = new Map(list.map((song) => {
       const tile = Object.assign(make('button', 'song'), { type: 'button' });
@@ -161,13 +172,19 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   }
   const closeLater = () => {
     clearTimeout(closing);
-    if (queue) closing = setTimeout(closeQueue, QUEUE_CLOSES_AFTER_MS);
+    if (queue || held) closing = setTimeout(closeQueue, QUEUE_CLOSES_AFTER_MS);
   };
   function closeQueue() {
     clearTimeout(closing);
     queue = undefined;
+    held = false;
     drawSongs();
     drawWords();
+  }
+  function holdOpener() {
+    held = true;
+    drawSongs();
+    closeLater();
   }
   async function openQueue() {
     titleLine.show('Reading the playlist…', { names: 'shrink' });
@@ -214,6 +231,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     const what = event.target.closest('button')?.dataset.what || 'play';
     if (queue) return choose(what);
     if (now.songs && what === 'play') return undefined; // between two songs
+    if (now.songs && performance.now() - grewAt < SECOND_TAP_MS) return undefined; // it was meant for the button that was there before
     if (what === 'play' && hasSong()) { // shows it right away, and what Windows says a moment later
       drawState(element.dataset.state === 'playing' ? 'paused' : 'playing');
       clearTimeout(expecting);
@@ -225,8 +243,8 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   return {
     element,
     tap,
-    canHold: () => hasSong() && !queue,
-    hold: openQueue,
+    canHold: () => (hasSong() && !queue) || (isOpener() && now.songs.length > 1),
+    hold: () => (isOpener() ? holdOpener() : openQueue()),
     look(look) {
       now = look;
       heard = performance.now();
@@ -244,6 +262,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
       drawLogo();
       if (!now.songs && !queue) stopWaiting();
       if (queue && !hasSong()) closeQueue();
+      if (!startsNow(now)) held = false;
       drawSongs();
       markPlaying();
       if (!answering) drawWords();

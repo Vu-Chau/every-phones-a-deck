@@ -147,6 +147,7 @@ This works with YouTube Music as an app on your PC, because the deck reads the l
 - **Scroll with your finger** to see more. The list begins with **Liked songs** and then has the last 20 songs that played.
 - **Tap a song** to play it. YouTube Music opens on the PC, and the song starts after a few seconds. **Liked songs** plays the ones you gave a thumbs up.
 - **At the end of the list** is **Open YouTube Music**, to choose something else there. If it is already open, it says **Go to YouTube Music**.
+- **Would you rather open YouTube Music with one tap?** Click the player in the app on the PC and switch on **Open YouTube Music with one tap when it is closed**. While YouTube Music is closed, the whole player is then one button that opens it. Hold it to see the songs.
 
 This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last. Each song opens in a new window, and the deck closes the old window of YouTube Music, in which nothing plays.
 
@@ -233,7 +234,9 @@ Change either one with the buttons under it, and the other one follows. Hold a b
 
 If you type Vietnamese with [UniKey](https://www.unikey.org/), drag **UniKey** from the list onto a button. A tap changes between Vietnamese and English, the same as a click on UniKey's icon near the clock. The button shows a red V for Vietnamese or a blue E for English, also after you change it with the keyboard.
 
-UniKey has to be open. The button was made with UniKey 4.3 RC5 for 64-bit Windows. With another version a tap should still work, but then the button can't show which language is on.
+When UniKey is closed, the button has a small triangle, like [other programs](#go-to-a-program-or-start-it): tap it, or hold the button, to start UniKey. The switch **Start it with one tap when it is closed** is there for this button too. The deck finds UniKey by itself when it is in the start menu, where UniKey 4.3 puts itself, or when it starts with Windows.
+
+The button was made with UniKey 4.3 RC5 for 64-bit Windows. With another version a tap should still work, but then the button can't show which language is on.
 
 ### The phone stays awake
 

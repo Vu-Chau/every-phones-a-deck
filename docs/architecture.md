@@ -131,6 +131,8 @@ The grown button ignores touches in its first 0.4 seconds, so a double tap on th
 
 **Someone can choose that one tap starts it,** for each program in the app on the PC. `layout.json` then has `starts: true` for that button. The page leaves out the triangle, and a tap on the closed program sends the same `start: true` as the Start in a grown button.
 
+**The music player has the same switch,** for YouTube Music. Its look is then also `state: 'closed'`, with the songs next to it. With `starts`, `public/player.js` draws one large button instead of the list and sends the choice `open`. Holding it shows the list for 20 seconds. When the program has opened, the list comes back, and touches in its first 0.7 seconds don't count: a second tap must not start a song.
+
 **The power button** grows at a normal tap, because it has nothing else to do. Its choices have `opens: true` for that. For shut down and restart, `src/power.js` first shows a notice on the PC's screen for ten seconds. In that time, a tap on the button or a click in the notice stops it. `pc/do.ahk` then does one of three things:
 
 - **Shut down and restart** use Windows' own `shutdown.exe`, without `/f`. So a program with unsaved work can hold it up, and Windows asks on the screen.
@@ -314,10 +316,11 @@ About both:
 
 ## UniKey
 
-UniKey ignores keys that another program presses, so its own shortcut is no use to the deck. `pc/unikey.ahk` does two things instead:
+UniKey ignores keys that another program presses, so its own shortcut is no use to the deck. `pc/unikey.ahk` does this instead:
 
 - **To switch,** it sends UniKey's hidden window the message that Windows sends after a click on UniKey's icon near the clock.
 - **To know which language is on,** it reads one number from UniKey's memory, and changes nothing there. UniKey does save its state in the registry, but only now and then. Where that number is depends on the version, so `UniKeyVersions` names each known one by the size of its file. As a check, UniKey's window number has to be next to it. In any other version the button switches but doesn't show the language.
+- **To start it,** `UniKeyFile` looks for its file. UniKey is a single file that people put anywhere, but version 4.3 adds itself to the start menu as `longpk.unikey.win8`, and its own setting to start with Windows has the place too. It isn't in `pc/programs.ahk`, because it has no window to go to.
 
 To add a version, find the new place in that program, and add a line to `UniKeyVersions`.
 
