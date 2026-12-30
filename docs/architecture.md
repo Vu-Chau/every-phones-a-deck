@@ -665,6 +665,21 @@ Someone who keeps programs elsewhere can say so in `settings.local.json`. All of
 
 The startup app gives the deck its version, port and data folder as `DECK_VERSION`, `DECK_PORT` and `DECK_DATA`. For a trial next to the real one, set `DECK_HOME` to another folder and `DECK_PORT` to another port, and keep the phone away from it, unplugged and with Wireless debugging off: the Android app only knows port 8484.
 
+## Ideas for later
+
+Nothing here is built yet.
+
+### Our own secure connection over Wi-Fi, without Wireless debugging
+
+**Why:** after a restart of the phone, someone has to tap Allow for Wireless debugging. It also gives the PC far more power over the phone than the deck needs.
+
+- **Swap keys over the cable, once.** That is the moment someone proves that both belong together, as with pairing today. The PC and the app each keep the key of the other one, and refuse everyone else on the network. Everything between them is encrypted, with what Android and Node.js bring, never with something we make up.
+- **The PC still goes to the phone.** The app waits for a connection and passes the page through it, as `adb reverse` does now. So the PC opens no port, the firewall needs no exception, and both servers stay on `127.0.0.1`.
+- **It closes a gap.** Today the PC can't check over Wi-Fi which phone it really is. With its key it could.
+- **What the app has to do itself then,** because `adb` does it today: open the deck, the tap for full screen, waking the screen and switching it off. Find out first how much of that Android allows an app. The rest could keep using `adb` where it is there.
+- **To solve first:** how the PC finds the phone when its address changes, and how the app keeps waiting while Android saves battery.
+- **The cable stays as it is,** also for the first pairing and for installing the app.
+
 ## Versions it was made with
 
 | What | Version | Where from |
