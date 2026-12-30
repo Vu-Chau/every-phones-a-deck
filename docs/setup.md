@@ -170,6 +170,18 @@ With the sliders **Song name** and **Artist** you make those larger or smaller, 
 
 The player can't like a song or show all your playlists. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
 
+### Volume: a bar to slide
+
+Drag **Volume** from the list onto a button. It takes two spots next to each other, so it can replace **Quieter** and **Louder**: both are in it.
+
+![The volume button on the phone: a bar over its whole width with the level, and below it Quieter and Louder](volume.png)
+
+- **Slide your finger along the bar** to change the volume. It moves as far as your finger does, wherever you begin. So touching it by accident never makes the PC loud all at once.
+- **Tap the bar** to mute the PC, and again for the sound. Sliding also brings the sound back.
+- **Tap one of the two buttons below it** for a little less or more.
+
+The PC shows each change in the small window with the bar that you know from the keys on a keyboard, also with the separate buttons **Quieter**, **Louder** and **Sound**. While Remote Desktop is in front, it doesn't, because the other PC could get the change too.
+
 ### Speakers: change where the sound comes out
 
 Drag **Speakers** from the list onto a button. It shows the name of the ones in use, such as your headset or the speakers on your desk.

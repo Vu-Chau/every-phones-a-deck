@@ -284,6 +284,15 @@ The row with the icon can shrink and the rows with text can't. So a large icon g
 - **Running** moves the text with a copy of it behind, so it goes round without a jump. It stops while the screen is dark, and doesn't start on a phone that is set to show less movement.
 - The size is worked out again when the button changes its size.
 
+## The volume
+
+`slider: true` in `src/actions.js` makes a button a bar to slide with two buttons, drawn by `public/slider.js`. It sends `quieter`, `louder`, `sound` to mute or not, or a level from `0` to `100`.
+
+- **The bar follows the finger at once,** and the PC a moment later. The page sends one level at a time and skips the ones in between, because each takes about a fifth of a second. For 1.5 seconds after that, an older level from the PC doesn't move the bar back.
+- **It moves by as much as the finger does,** and never jumps to where the finger is. A stray touch at the right end would otherwise be 100 %.
+- **`watch-pc.ahk` reports `sound` and `volume`.** The first is for the Sound button and only says that the PC is muted, the second also has the level then.
+- **Windows shows its small window only after a press of a volume key.** So `pc/volume.ahk` presses the key for that direction, waits until Windows has done its step of two, and then sets the exact level. It leaves the key out while Remote Desktop is in front, which would send it to the other PC. The level is right without the key too.
+
 ## Speakers
 
 `pc/watch-pc.ahk` looks every 0.6 seconds which speakers are connected and which are the default, and `src/speakers.js` turns that into a button:
@@ -526,6 +535,8 @@ Some things to keep to:
 | Smaller lines on a button | `detail` and `foot` in its look. The button Weather is the example. |
 | How long someone can stop a shutdown or a restart | `SECONDS` in `src/power.js`, and `WARNS_MS` in `src/timer.js` for a later one |
 | How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
+| How the volume bar looks and moves | `public/slider.js`, and `.slider` in `public/deck.css` |
+| How large a step of Quieter and Louder is | `StepVolume` in `pc/do.ahk` |
 | Another version of UniKey | `UniKeyVersions` in `pc/unikey.ahk` |
 | The buttons someone starts with | `STANDARD` in `src/actions.js` |
 | The Android app | `android/`, then `node tools/app.js`. It is only a frame around the page, so this is rare. |

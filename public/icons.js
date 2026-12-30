@@ -38,6 +38,7 @@ const ICONS = {
   quieter: `${SPEAKER}<path d="M16 12h5"/>`,
   louder: `${SPEAKER}<path d="M16 12h5M18.5 9.500v5"/>`,
   sound: `${SPEAKER}<path d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>`,
+  volume: '<path d="M3 8h18"/><circle cx="14" cy="8" r="2.800" fill="currentColor"/><path d="M4 17.500h5M15 17.500h5M17.500 15v5"/>',
   'sound-off': `${SPEAKER}<path d="M16 9.500l5 5M21 9.500l-5 5"/>`,
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>',
   moon: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',

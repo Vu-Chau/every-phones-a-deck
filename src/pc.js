@@ -6,7 +6,7 @@ import { AHK, MICROPHONES, ROOT } from './config.js';
 const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
 
-const now = new Map(); // 'mics', 'default', 'sound', 'speakers', 'screen', 'unikey' or a program -> its state, once known
+const now = new Map(); // 'mics', 'default', 'sound', 'volume', 'speakers', 'screen', 'unikey' or a program -> its state, once known
 const followers = new Map(); // the same names -> lists of functions to call on each change
 const waiters = new Set();
 let watching = false;
@@ -92,6 +92,8 @@ export const goTo = (program, says) => orSay(act('open.ahk', program), says);
 export const start = (program, says) => orSay(act('open.ahk', program, 'start'), says);
 // Plays a song in the app of YouTube Music, or a list when there is no song.
 export const playSong = (program, { id, list }, says) => orSay(act('open.ahk', program, 'play', id || '-', list || '-'), says);
+export const NO_SPEAKERS = 'No speakers';
+export const setVolume = (level) => orSay(act('do.ahk', 'volume', String(level)), { 3: NO_SPEAKERS });
 export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
 
 // What YouTube Music plays next, as { from, songs }, or undefined when `title` doesn't play there.

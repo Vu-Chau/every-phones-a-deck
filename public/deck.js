@@ -2,6 +2,7 @@ const { search } = new URL(import.meta.url);
 const { canGrow, makeTile, startsNow } = await import(`/tile.js${search}`);
 const { grow, listenToTile } = await import(`/grow.js${search}`);
 const { makePlayer } = await import(`/player.js${search}`);
+const { makeSlider } = await import(`/slider.js${search}`);
 const { aheadOf, makeTimer } = await import(`/timer.js${search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
@@ -143,8 +144,9 @@ export function start({ version, update }) {
   const layer = makeLayer();
 
   // `more` says what was chosen in a grown button: { start: true } or { choice: an id }.
-  async function press(id, more = {}) {
-    navigator.vibrate?.(15);
+  // `slides` is while a finger still moves.
+  async function press(id, more = {}, slides = false) {
+    if (!slides) navigator.vibrate?.(15);
     fillScreen();
     if (more.start) buttons.get(id)?.answer('Starting');
     if (more.choice) buttons.get(id)?.opening?.(more.choice);
@@ -244,13 +246,15 @@ export function start({ version, update }) {
     deck.style.setProperty('--rows', rows);
     deck.replaceChildren(...list.map((now) => {
       if (!now) return document.createElement('span'); // an empty spot
-      const button = now.player
-        ? makePlayer({ id: now.id, span: now.span, high: now.high, onPress: (choice) => press(now.id, { choice }) })
-        : makeTile();
+      const onPress = (choice, slides) => press(now.id, { choice }, slides);
+      const inParts = now.player || now.slider; // it has buttons of its own
+      const button = (now.player && makePlayer({ id: now.id, span: now.span, high: now.high, onPress }))
+        || (now.slider && makeSlider({ onPress }))
+        || makeTile();
       listenToTile(button.element, {
-        canGrow: () => (now.player ? button.canHold() : canGrow(looks.get(now.id))),
+        canGrow: () => (inParts ? button.canHold() : canGrow(looks.get(now.id))),
         opens: () => looks.get(now.id).choices?.opens || looks.get(now.id).timer,
-        onTap: (event) => (now.player ? button.tap(event) : press(now.id, startsNow(looks.get(now.id)) ? { start: true } : {})),
+        onTap: (event) => (inParts ? button.tap(event) : press(now.id, startsNow(looks.get(now.id)) ? { start: true } : {})),
         onGrow: () => (now.player ? button.hold() : growTile(now.id)),
       });
       button.element.style.gridArea = `span ${now.high || 1} / span ${now.span}`; // the grid fills its rows in this order

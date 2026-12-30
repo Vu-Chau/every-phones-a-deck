@@ -1,7 +1,7 @@
 import { MICROPHONES, RECENT_FILE, SPEAKERS_FILE, TIMER_FILE, WEATHER_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
-import { announce, goTo, playInQueue, playSong, power as goOff, readQueue, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warn, watch } from './pc.js';
+import { announce, goTo, NO_SPEAKERS, playInQueue, playSong, power as goOff, readQueue, setVolume, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warn, watch } from './pc.js';
 import { createPower } from './power.js';
 import { createQueue, isInQueue } from './queue.js';
 import { createRecent } from './recent.js';
@@ -28,6 +28,17 @@ const soundLook = (now) => {
   if (now === undefined) return {};
   return now === 'muted' ? { state: 'off', label: 'Sound muted', icon: 'sound-off' } : { state: 'on', label: `Sound ${now}%` };
 };
+// now: the level, such as "40", or "40 muted"
+const volumeLook = (now) => {
+  if (now === undefined) return {};
+  const [level, muted] = now.split(' ');
+  return { level: Number(level), state: muted ? 'off' : 'on' };
+};
+// The parts of the volume button: a level from 0 to 100, one step, or muting.
+function changeVolume(what) {
+  if (['quieter', 'louder', 'sound'].includes(what)) return simple(what, NO_SPEAKERS);
+  return /^(?:\d{1,2}|100)$/.test(what) ? setVolume(Number(what)) : 'Nothing to choose';
+}
 // number: 1 for the first microphone in the settings, 2 for the second, 0 for any other
 const microphoneLook = (number) => ({ label: MICROPHONES[number - 1] ? `${MICROPHONES[number - 1].name} mic` : 'Other mic' });
 
@@ -119,7 +130,8 @@ const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 // - `colour` is the one it has until someone chooses another, from COLOURS. A button that is off is dark.
 //   With `other`, someone can choose a colour for that too, and it says when that is.
 // - `wide` is how many spots it likes to have, side by side, and `least` how many it needs. `player` makes it look like a music player,
-//   `cover` gives the picture for that, and `logo` is a program's own icon in its corner.
+//   `cover` gives the picture for that, and `logo` is a program's own icon in its corner. `slider` makes it a bar
+//   to slide, with two buttons.
 // - `town` lets someone choose a town for it in the app.
 // - `long` is for a button whose text can be too long, and says which text. It lets someone choose from
 //   NAMES and REST.
@@ -144,9 +156,10 @@ export const ACTIONS = [
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },
 
-  { id: 'quieter', label: 'Quieter', about: 'Turns the sound down a little', icon: 'quieter', colour: 'wine', quick: true, run: () => simple('quieter') },
-  { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, run: () => simple('louder') },
-  { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', other: 'When muted', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
+  { id: 'quieter', label: 'Quieter', about: 'Turns the sound down a little', icon: 'quieter', colour: 'wine', quick: true, run: () => simple('quieter', NO_SPEAKERS) },
+  { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, run: () => simple('louder', NO_SPEAKERS) },
+  { id: 'volume', label: 'Volume', about: 'A bar to slide, with Quieter and Louder', icon: 'volume', colour: 'wine', other: 'When muted', wide: 2, least: 2, slider: true, quick: true, run: () => simple('sound', NO_SPEAKERS), choose: changeVolume, watch: (show) => watch('volume', (now) => show(volumeLook(now))) },
+  { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', other: 'When muted', run: () => simple('sound', NO_SPEAKERS), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
   { id: 'speakers', label: 'Speakers', about: 'Changes to the ones you used before', icon: 'speakers', colour: 'wine', long: 'Long speaker name', run: () => speakers.back(), choose: (id) => speakers.choose(id), watch: (show) => watch('speakers', (now) => show(speakers.read(now))) },
 
   { id: 'weather', label: 'Weather', about: 'Temperature, and the chance of rain', icon: 'sun-cloud', colour: 'petrol', town: true, long: 'Long town name', run: async () => weather.tell(), watch: watchWeather },

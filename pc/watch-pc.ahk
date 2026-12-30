@@ -6,7 +6,7 @@
 #Include unikey.ahk
 ; Only looks: writes "mics on", "mics muted" or "mics none" each time the microphones change,
 ; "default 1" when the first of the given microphones is the Windows default (0 = none of them),
-; "sound 40" (percent) or "sound muted", and "screen on" or "screen off" each time Windows turns the screen on or off.
+; "sound 40" (percent) or "sound muted", "volume 40" or "volume 40 muted" for the level in both cases, and "screen on" or "screen off" each time Windows turns the screen on or off.
 ; "speakers" has the id of the default ones, then the id and the name of each that is connected, with tabs.
 ; It also writes "dota open" or "dota closed", and the same for the other programs in programs.ahk. An app
 ; can also be "missing" when it isn't on this PC. For UniKey it writes "unikey on" (Vietnamese),
@@ -17,7 +17,7 @@ deckPid := A_Args.Length ? Integer(A_Args[1]) : 0
 names := A_Args.Clone()          ; the rest are parts of microphone names
 if names.Length
     names.RemoveAt(1)
-last := "", lastDefault := -1, lastSound := ""
+last := "", lastDefault := -1, lastSound := "", lastVolume := ""
 Look()
 SetTimer(Look, 400)
 LookAtPrograms()
@@ -52,7 +52,7 @@ Report(line) {
 }
 
 Look() {
-    global last, lastDefault, lastSound
+    global last, lastDefault, lastSound, lastVolume
     if !ProcessExist(deckPid)
         ExitApp
     try {
@@ -65,11 +65,14 @@ Look() {
     if (number != lastDefault)
         Report("default " (lastDefault := number))
     try
-        sound := SoundGetMute() ? "muted" : Round(SoundGetVolume())
+        level := Round(SoundGetVolume()), muted := SoundGetMute()
     catch
         return   ; no speakers right now
+    sound := muted ? "muted" : level, volume := level (muted ? " muted" : "")
     if (sound != lastSound)
         Report("sound " (lastSound := sound))
+    if (volume != lastVolume)
+        Report("volume " (lastVolume := volume))
 }
 
 LookAtPrograms() {

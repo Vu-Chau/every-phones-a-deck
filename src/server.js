@@ -3,7 +3,7 @@ import path from 'node:path';
 import { shown, tilesOf } from './layout.js';
 import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
 
-const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'line.js', 'grow.js', 'timer.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'line.js', 'grow.js', 'timer.js', 'slider.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 const MAX_BODY = 1024;
 const allInOrder = (actions) => ({ columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) });
 
@@ -18,7 +18,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   const busy = new Set(); // ids of buttons whose action is still running
   const looks = new Map(); // id -> how the button looks right now, when that can change
   let screenOn = true; // the PC's
-  function lookOf({ id, label, icon, picture, colour, player, logo, long, start }) {
+  function lookOf({ id, label, icon, picture, colour, player, slider, logo, long, start }) {
     const { buttons, iconSize } = layout.get();
     const chosen = buttons.find((button) => button?.id === id) || {};
     return {
@@ -30,6 +30,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
       colour: chosen.colour || colour,
       otherColour: chosen.otherColour,
       player,
+      slider,
       fit: chosen.fit,
       songSize: chosen.songSize,
       artistSize: chosen.artistSize,
@@ -65,7 +66,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     try {
       const work = () => (choice === undefined ? action.run({ layout }) : action.choose(choice, { layout }));
       const answer = await (start ? action.start() : work());
-      log(`${start ? 'Started' : 'Done'}: ${action.label}`);
+      if (!action.slider || choice === undefined) log(`${start ? 'Started' : 'Done'}: ${action.label}`); // sliding sends many
       return send(res, 200, typeof answer === 'object' ? answer : { message: answer || '' }); // some have more to say than a text
     } catch (error) {
       log(`Failed: ${action.label}: ${error.message}`);

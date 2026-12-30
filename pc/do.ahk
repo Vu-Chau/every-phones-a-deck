@@ -3,6 +3,7 @@
 #SingleInstance Off
 #Include audio.ahk
 #Include unikey.ahk
+#Include volume.ahk
 ; Small actions. Exit codes: 0 = done, 2 = not on the list, 3 = there is nothing to do it with,
 ; 4 = Windows doesn't allow it.
 switch A_Args.Length ? A_Args[1] : "" {
@@ -12,9 +13,10 @@ switch A_Args.Length ? A_Args[1] : "" {
     case "previous": Send "{Media_Prev}"
     case "play": Send "{Media_Play_Pause}"
     case "next": Send "{Media_Next}"
-    case "quieter": SoundSetVolume "-5"
-    case "louder": SoundSetVolume "+5"
-    case "sound": SoundSetMute -1                      ; -1 = the other way round
+    case "quieter": ExitApp StepVolume(-5)
+    case "louder": ExitApp StepVolume(5)
+    case "sound": ExitApp ToggleSound()
+    case "volume": ExitApp A_Args.Length = 2 ? SetVolume(A_Args[2]) : 2
     case "desktop": ExitApp ToggleDesktop() ? 0 : 3
     case "screenshot": Run "ms-screenclip:"
     case "all-windows": ComObject("Shell.Application").WindowSwitcher()
