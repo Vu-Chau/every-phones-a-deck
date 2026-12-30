@@ -55,9 +55,9 @@ main { display: grid; grid-auto-rows: max-content; align-content: start; gap: 1.
 #looks.unused { visibility: hidden; }
 /* More rows, for the buttons that need them */
 .more { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: .75rem; }
-#icon-size label, #icon-sizes { display: flex; align-items: center; gap: .75rem; }
+:is(#icon-size, #song-sizes) label, #icon-sizes { display: flex; align-items: center; gap: .75rem; }
 [type="range"] { width: 10rem; accent-color: var(--amber); cursor: pointer; }
-#icon-size output, #icon-sizes output { min-width: 3rem; font-variant-numeric: tabular-nums; }
+:is(#icon-size, #song-sizes, #icon-sizes) output { min-width: 3rem; font-variant-numeric: tabular-nums; }
 #when { min-width: 5.5rem; }
 #weather a { color: inherit; }
 #town { width: 17rem; margin-left: .5rem; }

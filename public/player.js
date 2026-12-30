@@ -6,6 +6,7 @@ const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
 const OPENS_WITHIN_MS = 15000; // a player that has to start first
+const QUEUE_CLOSES_AFTER_MS = 20000; // without a touch
 const make = (tag, className) => Object.assign(document.createElement(tag), { className });
 
 // 83 seconds is 1:23
@@ -15,8 +16,9 @@ function clock(seconds) {
   return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
-// While nothing plays, it shows a list of songs to choose from. `onPress` gets 'previous', 'play', 'next'
-// or the id of one of those.
+// While nothing plays, it shows a list of songs to choose from. While something plays or is paused, holding
+// it shows the ones that come next. `onPress` gets 'previous', 'play', 'next', 'queue' to ask for those, or
+// the id of a song. It returns what the PC answers.
 export function makePlayer({ id, span, onPress }) {
   const element = make('div', 'player');
   element.dataset.span = span;
@@ -38,7 +40,12 @@ export function makePlayer({ id, span, onPress }) {
   next.append(drawIcon('next'));
   next.setAttribute('aria-label', 'Next');
   const songs = make('div', 'songs');
-  element.append(cover, words, previous, play, next, songs);
+  const back = Object.assign(make('button', 'back'), { type: 'button' });
+  back.dataset.what = 'back';
+  back.setAttribute('aria-label', 'Back to the player');
+  const from = make('span', 'from'); // the name of the playlist
+  back.append(drawIcon('back'), from);
+  element.append(cover, words, previous, play, next, back, songs);
 
   let now = {};
   const hasSong = () => now.state === 'playing' || now.state === 'paused';
@@ -101,18 +108,21 @@ export function makePlayer({ id, span, onPress }) {
   }
 
   // The songs to choose from. A finger scrolls through them when they don't all fit.
+  let queue; // { list, at }, while the ones that come next are shown
+  let closing;
   let shownSongs = '';
   let tiles = new Map(); // id -> { tile, say }
   let waiting;
   function drawSongs() {
-    const list = now.songs;
+    const list = now.songs || queue?.list;
     element.classList.toggle('choosing', Boolean(list));
+    element.classList.toggle('queue', Boolean(queue));
     const wanted = JSON.stringify([list, now.names, now.rest]);
     if (!list || wanted === shownSongs) return;
     shownSongs = wanted;
     const before = waiting;
     stopWaiting();
-    songs.classList.toggle('scrolls', list.length > (span > 1 ? 4 : 2));
+    songs.classList.toggle('scrolls', Boolean(queue) || list.length > (span > 1 ? 4 : 2));
     tiles = new Map(list.map((song) => {
       const tile = Object.assign(make('button', 'song'), { type: 'button' });
       tile.dataset.what = song.id;
@@ -136,6 +146,50 @@ export function makePlayer({ id, span, onPress }) {
     for (const { draw } of tiles.values()) draw();
     if (before) tellOn(before.choice, before.text, before.until - performance.now());
   }
+  // The one that plays is lit. The same song can be in the list twice, so the next one from here on.
+  function markPlaying() {
+    if (!queue) return;
+    const isIt = ({ label }) => label === now.label;
+    const later = queue.list.findIndex((song, i) => i >= queue.at && isIt(song));
+    const at = later < 0 ? queue.list.findIndex(isIt) : later;
+    for (const { tile } of tiles.values()) tile.classList.toggle('plays', tile.dataset.what === queue.list[at]?.id);
+    queue.at = Math.max(at, 0);
+  }
+  const closeLater = () => {
+    clearTimeout(closing);
+    if (queue) closing = setTimeout(closeQueue, QUEUE_CLOSES_AFTER_MS);
+  };
+  function closeQueue() {
+    clearTimeout(closing);
+    queue = undefined;
+    drawSongs();
+    drawWords();
+  }
+  async function openQueue() {
+    titleLine.show('Reading the playlist…', { names: 'shrink' });
+    const answer = await onPress('queue');
+    if (!answer?.list || !hasSong()) {
+      if (!answering) drawWords();
+      return;
+    }
+    queue = { list: answer.list, at: 0 };
+    from.textContent = answer.from || '';
+    drawSongs();
+    drawWords();
+    markPlaying();
+    songs.scrollTop = tiles.get(queue.list[queue.at].id).tile.offsetTop - songs.offsetTop;
+    closeLater();
+  }
+  async function choose(what) {
+    if (what === 'back') return closeQueue();
+    if (what === 'play') return undefined; // between two songs
+    const answer = await onPress(what);
+    if (answer && !answer.message) closeQueue();
+    return undefined;
+  }
+  songs.addEventListener('scroll', closeLater);
+  element.addEventListener('pointerdown', closeLater);
+
   function stopWaiting() {
     clearTimeout(waiting?.timer);
     waiting?.tile.classList.remove('waits');
@@ -154,6 +208,7 @@ export function makePlayer({ id, span, onPress }) {
 
   function tap(event) {
     const what = event.target.closest('button')?.dataset.what || 'play';
+    if (queue) return choose(what);
     if (now.songs && what === 'play') return undefined; // between two songs
     if (what === 'play' && hasSong()) { // shows it right away, and what Windows says a moment later
       drawState(element.dataset.state === 'playing' ? 'paused' : 'playing');
@@ -166,26 +221,36 @@ export function makePlayer({ id, span, onPress }) {
   return {
     element,
     tap,
+    canHold: () => hasSong() && !queue,
+    hold: openQueue,
     look(look) {
       now = look;
       heard = performance.now();
       element.dataset.fit = now.fit || 'crop';
       element.style.setProperty('--icon', (now.iconSize || 100) / 100);
+      const [songSize, artistSize] = [now.songSize, now.artistSize].map((size) => (size || 100) / 100);
+      element.style.setProperty('--song-size', songSize);
+      element.style.setProperty('--artist-size', artistSize);
+      // Larger names get more of the height, and the three buttons under them less.
+      const more = Math.min(1.6, Math.max(1, songSize * 0.53 + artistSize * 0.47));
+      element.style.gridTemplateRows = `${2 * more}fr ${5 - 2 * more}fr`;
       clearTimeout(expecting);
       drawState(now.state);
       drawCover();
       drawLogo();
-      if (!now.songs) stopWaiting();
+      if (!now.songs && !queue) stopWaiting();
+      if (queue && !hasSong()) closeQueue();
       drawSongs();
+      markPlaying();
       if (!answering) drawWords();
       drawTime();
     },
     opening(choice) {
-      if (now.songs) tellOn(choice, 'Opening…', OPENS_WITHIN_MS);
+      if (now.songs || queue) tellOn(choice, 'Opening…', OPENS_WITHIN_MS);
     },
     answer(message) {
       if (!message) return;
-      if (now.songs) {
+      if (now.songs || queue) {
         tellOn(waiting?.choice, message, ANSWER_MS);
         return;
       }

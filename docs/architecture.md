@@ -206,11 +206,38 @@ flowchart TD
 ```
 
 - **An app plays by itself when it is opened with a song's address.** A normal start and the play key don't do that. The browser gets the address the way the entries in an app's menu in the start menu give it: `--app-id` with `--app-launch-url-for-shortcuts-menu-item`. `BrowserOf` in `pc/open.ahk` finds the browser, the profile and the app's number in the start menu. This was tried with Edge. For Chrome it is written after Chrome's shortcuts, but not tried.
-- **Such an address always opens another window.** That is why the old ones are closed, and why the list is only there while nothing plays.
+- **Such an address always opens another window.** That is why the old ones are closed, and why this list is only there while nothing plays. While something plays, there is [another one](#the-playlist-that-plays-now).
 - **The address comes from the window itself,** through UI Automation, the part of Windows that screen readers use. `AddressOf` only asks windows of the YouTube Music app, never another tab or window. The first answer is often empty, so it asks again. It is only there while the window shows the song's page and has its name in the title.
 - **The address is taken apart and checked.** Only the ids of the song and the list are kept, in letters, digits, `-` and `_`. `pc/open.ahk` checks them again and puts them into the one address that is in `pc/programs.ahk`.
 - **Liked songs** is the list `LM`, which each account of YouTube Music has.
-- **`recent: false`** on the player's button in `layout.json` switches the memory off. `src/recent.js` then deletes the file.
+- **`liked: false`** on the player's button in `layout.json` takes the liked songs off the list. **`recent: false`** switches the memory off, and `src/recent.js` then deletes the file.
+
+### The playlist that plays now
+
+Windows says which song plays, but not which ones come next. The window of the YouTube Music app does, under "Up next". So when someone holds the player, the deck reads it there, once, with the part of Windows that screen readers use. That takes about half a second.
+
+```mermaid
+sequenceDiagram
+  participant Page as public/player.js
+  participant Queue as src/queue.js
+  participant Script as pc/queue.ahk
+  participant App as The YouTube Music window
+  Page->>Queue: hold: choice "queue"
+  Queue->>Script: list, with the title of what plays
+  Script->>App: which of the windows has this title at its bottom?
+  Script->>App: everything on the page, in one go
+  Script-->>Queue: name of the playlist, and each title and artist
+  Queue-->>Page: at most 200 songs, as q0, q1, q2 …
+  Page->>Queue: tap: choice "q12"
+  Queue->>Script: play, with number and title
+  Script->>App: presses the button of that song
+```
+
+- **The window isn't opened, closed or brought to the front.** `Press` in `pc/page.ahk` presses a button on the page without the mouse, also behind other windows. So the playlist goes on from the chosen song.
+- **The list can have moved** before someone taps. So the script takes the song with the same title that is nearest to the number.
+- **It finds the parts by their class,** such as `ytmusic-player-queue-item`, because the words on the page depend on the language. When YouTube Music changes its page, look at `ReadSongs`, `OpenerIn` and `PlaysIn` in `pc/queue.ahk` first.
+- **The phone gets no titles to send back.** It only sends a number, and `src/queue.js` knows which song that is.
+- **Tapping the song that plays** does nothing, or goes on with it when it is paused.
 
 ## Wide buttons
 
@@ -229,6 +256,8 @@ The cover's space is as big as one button, which is rarely square. `FITS` in `sr
 ## Icon sizes
 
 `layout.json` keeps `iconSize`, in percent: one for all icons of a profile, and one for each button that has its own. Neither is there when it is the usual size. The limits are `ICON_SIZES` in `src/layout.js`. The page turns the number into `--icon`, and the rules in `public/tiles.css` and `public/deck.css` multiply the size of the icon by it.
+
+The music player also has `songSize` and `artistSize`, with the same limits, for its two names. `public/player.js` gives a larger name more of the height.
 
 The row with the icon can shrink and the rows with text can't. So a large icon gives way to a long text, and nothing is pushed off the button.
 
@@ -520,7 +549,7 @@ The file holds only what is in Git, so no settings, keys or saved buttons.
 
 These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
 
-- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, for Power one of `shut-down`, `restart` and `sleep`, for Shut down later a number of minutes, a time or `cancel`, and for the music player one of `previous`, `play`, `next`, `liked`, `open` or the id of a song in its list. Anything else does nothing.
+- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, for Power one of `shut-down`, `restart` and `sleep`, for Shut down later a number of minutes, a time or `cancel`, and for the music player one of `previous`, `play`, `next`, `liked`, `open`, `queue`, or the id of a song in one of its two lists. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
 - **A tap on a program's button never starts it.** Only the word `start` next to the name does, and only for a function that has something to start. In the list of songs a tap does start YouTube Music, because that is what the list is for.
 - **Switching the PC off takes two taps.** A tap on Power only opens the choices, and a request without a choice does nothing.
@@ -531,7 +560,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
 - **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log. The project's owner gets nothing at all.
 - **Nothing is hidden, for people or for an AI.** `test/promise.test.js` fails when the code gets an address on the internet that isn't on its list, or when a file has characters or comments that people don't see. It also fails when the project has a file that AI programs follow by themselves, such as `CLAUDE.md`: that would steer the AI of everyone who downloads it. The front page promises all this, so change both together. The test only runs in a Git checkout: in a download, people may change their own copy as they like.
-- **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. The last 20 songs from the YouTube Music app are kept in `recent.json` on the PC, unless someone switches that off. They are never written to the log, and the deck sends them nowhere. Only when someone taps one, the YouTube Music app opens it.
+- **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. The last 20 songs from the YouTube Music app are kept in `recent.json` on the PC, unless someone switches that off. They are never written to the log, and the deck sends them nowhere. Only when someone taps one, the YouTube Music app opens it. The playlist that plays now is only read when someone holds the player, and isn't kept in a file.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
 ### What it trusts

@@ -14,13 +14,14 @@ export function createMusic({ show, program, recent, start = startWatcher, clock
   let time; // { position, length, rate, at }, where it was at a moment of this PC's clock
   let number = 0; // a new one for each picture, so that the phone asks for it
   let watcher;
+  let offersLiked = true;
   let programIs; // 'open', 'closed' or 'missing', once known
 
   let link; // { id, list }, where the song is in YouTube Music, once known
 
   const canChoose = () => !song.state && ['open', 'closed'].includes(programIs);
   const choices = () => [
-    { id: 'liked', label: 'Liked songs', icon: 'heart' },
+    ...(offersLiked ? [{ id: 'liked', label: 'Liked songs', icon: 'heart' }] : []),
     ...recent.list().map(({ id, title, artist, cover }) => ({ id, label: title, detail: artist, cover: Boolean(cover) })),
     { id: 'open', label: `${programIs === 'closed' ? 'Open' : 'Go to'} ${program}`, icon: 'music' },
   ];
@@ -72,6 +73,9 @@ export function createMusic({ show, program, recent, start = startWatcher, clock
     picture: () => picture,
     canChoose,
     tell,
+    now: () => song,
+    // Whether the list has the liked songs, which someone can switch off.
+    offerLiked(wanted) { offersLiked = wanted; },
     follows(state) {
       programIs = state;
       tell();

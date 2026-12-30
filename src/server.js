@@ -31,6 +31,8 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
       otherColour: chosen.otherColour,
       player,
       fit: chosen.fit,
+      songSize: chosen.songSize,
+      artistSize: chosen.artistSize,
       ...(long && { names: chosen.names || 'shrink', rest: chosen.rest || 'wrap' }),
       logo: chosen.logo === false ? undefined : logo,
       ...looks.get(id),
@@ -61,9 +63,9 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     busy.add(id);
     try {
       const work = () => (choice === undefined ? action.run({ layout }) : action.choose(choice, { layout }));
-      const message = await (start ? action.start() : work());
+      const answer = await (start ? action.start() : work());
       log(`${start ? 'Started' : 'Done'}: ${action.label}`);
-      return send(res, 200, { message: message || '' });
+      return send(res, 200, typeof answer === 'object' ? answer : { message: answer || '' }); // some have more to say than a text
     } catch (error) {
       log(`Failed: ${action.label}: ${error.message}`);
       return send(res, 500, { message: "Didn't work on the PC" });

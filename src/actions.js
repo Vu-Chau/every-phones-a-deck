@@ -1,7 +1,8 @@
 import { MICROPHONES, RECENT_FILE, SPEAKERS_FILE, TIMER_FILE, WEATHER_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
-import { goTo, playSong, power, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warnOfShutdown, watch } from './pc.js';
+import { goTo, playInQueue, playSong, power, readQueue, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warnOfShutdown, watch } from './pc.js';
+import { createQueue, isInQueue } from './queue.js';
 import { createRecent } from './recent.js';
 import { createSpeakers } from './speakers.js';
 import { createTimer } from './timer.js';
@@ -59,11 +60,13 @@ function profileLook({ active, profiles }) {
 
 // The music player. It shows what is playing on the PC, and has three buttons of its own. While nothing
 // plays, Windows has nothing to continue. So it then offers the last songs from YouTube Music instead,
-// if that is an app on this PC. Choosing one opens the app if needed, because that is what it says.
+// if that is an app on this PC. Choosing one opens the app if needed, because that is what it says. While
+// something plays or is paused, holding the player asks for the 'queue': the songs that come next.
 const PLAYER = 'YouTube Music';
 let showMusic = () => {};
 const recent = createRecent({ file: RECENT_FILE });
 const music = createMusic({ show: (look) => showMusic(look), program: PLAYER, recent });
+const queue = createQueue({ read: readQueue, play: playInQueue, resume: () => simple('play') });
 let opening = false;
 async function openMusic(work) {
   if (opening) return 'Already opening it';
@@ -76,6 +79,8 @@ async function openMusic(work) {
 }
 async function playMusic(what) {
   if (['previous', 'play', 'next'].includes(what)) return music.canChoose() ? 'Choose a song' : simple(what);
+  if (what === 'queue') return queue.list(music.now());
+  if (isInQueue(what)) return queue.choose(what, music.now());
   if (what === 'open') return openMusic((says) => start('youtube-music', says));
   const song = what === 'liked' ? { list: 'LM' } : recent.find(what);
   return song ? openMusic((says) => playSong('youtube-music', song, says)) : 'This song is gone';
@@ -85,7 +90,10 @@ function watchMusic(show, { layout }) {
   watch('youtube-music', music.follows);
   layout.follow(() => {
     const player = layout.get().buttons.find((button) => button?.id === 'music');
-    if (player) recent.keep(player.recent !== false);
+    if (player) {
+      recent.keep(player.recent !== false);
+      music.offerLiked(player.liked !== false);
+    }
     music.follow(shown(layout.get()).includes('music'));
     music.tell();
   });

@@ -2,6 +2,7 @@
 #NoTrayIcon
 #SingleInstance Off
 #Include programs.ahk
+#Include page.ahk
 ; Only looks: writes what Windows says is playing, the same that Windows shows with its volume. It works
 ; for every player that tells Windows, such as YouTube Music in a browser or Spotify. Each line has parts
 ; with a tab in between:
@@ -87,24 +88,6 @@ LinkOf(title) {
             return song[1] "`t" (RegExMatch(address, "[?&]list=([\w-]{1,100})(?:&|$)", &list) ? list[1] : "")
     }
     return ""
-}
-
-; The address of the page in a browser's window, which Windows has for programs that read the screen aloud.
-AddressOf(window) {
-    static reader := ComObject("{FF48DBA4-60EF-4201-AA87-54103EEF594E}", "{30CBE57D-D9D0-452A-AB13-7AC5AC4825EE}")
-    kind := Buffer(24, 0), NumPut("UShort", 3, kind), NumPut("Int", 50030, kind, 8)
-    ComCall(23, reader, "Int", 30003, "Ptr", kind, "Ptr*", &found := 0)   ; CreatePropertyCondition: a document
-    isPage := ComValue(13, found)
-    ComCall(6, reader, "Ptr", window, "Ptr*", &found := 0)     ; ElementFromHandle
-    whole := ComValue(13, found)
-    ComCall(5, whole, "Int", 4, "Ptr", isPage, "Ptr*", &found := 0)       ; FindFirst, in everything inside it
-    if !found
-        return ""
-    value := Buffer(24, 0)
-    ComCall(10, ComValue(13, found), "Int", 30045, "Ptr", value)          ; GetCurrentPropertyValue: its value
-    address := NumGet(value, "UShort") = 8 ? StrGet(NumGet(value, 8, "Ptr"), "UTF-16") : ""
-    DllCall("oleaut32\VariantClear", "Ptr", value)
-    return address
 }
 
 Report(line) {

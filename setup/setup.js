@@ -238,7 +238,7 @@ function drawChosen() {
   $('#clear').hidden = !about;
   const usual = about && functions.get(button.id);
   $('#looks').classList.toggle('unused', !about);
-  $('#player').hidden = !usual?.player;
+  for (const part of ['#player', '#song-sizes', '#offers']) $(part).hidden = !usual?.player;
   $('#other').hidden = !usual?.other;
   $('#weather').hidden = !usual?.town;
   $('#long').hidden = !usual?.long;
@@ -263,11 +263,14 @@ function drawChosen() {
   }
   $('#logo').parentElement.hidden = !logos.has(usual.logo);
   $('#logo').checked = button.logo !== false;
+  $('#liked').checked = button.liked !== false;
   $('#recent').checked = button.recent !== false;
+  drawSize('#song-size', button.songSize);
+  drawSize('#artist-size', button.artistSize);
 }
 
-// The two sliders for the size of the icons, one for all and one for the chosen button. While someone
-// moves one, only the picture of the phone follows. It is saved when they let go.
+// The sliders for sizes: the icons of all buttons, the icon of the chosen one, and the names in the music
+// player. While someone moves one, only the picture of the phone follows. It is saved when they let go.
 function drawSize(group, size = iconSizes.usual) {
   $(`${group} input`).value = size;
   $(`${group} output`).textContent = `${size}%`;
@@ -287,6 +290,12 @@ followSize('#icon-sizes', () => layout.buttons.flatMap((button, spot) => (button
     else now.iconSize = size;
   });
 });
+for (const [group, key, name] of [['#song-size', 'songSize', 'Song name'], ['#artist-size', 'artistSize', 'Artist']]) {
+  followSize(group, () => [], (size) => change(`${name}: ${size}%.`, ({ buttons }) => {
+    if (size === iconSizes.usual) delete buttons[chosen][key];
+    else buttons[chosen][key] = size;
+  }));
+}
 $('#same').addEventListener('click', () => change(`${nameOf(layout.buttons[chosen].id)} has the same icon size as all.`, ({ buttons }) => { delete buttons[chosen].iconSize; }));
 
 const makeColours = (group, list, onPick) => list.map(({ id, name }) => {
@@ -421,6 +430,10 @@ $('#chosen input').addEventListener('change', ({ target }) => {
 $('#clear').addEventListener('click', () => takeOff(chosen));
 $('#undo').addEventListener('click', undo);
 $('#usual').addEventListener('click', () => paint(functions.get(layout.buttons[chosen].id).colour));
+$('#liked').addEventListener('change', ({ target }) => change(`Liked songs are ${target.checked ? 'in' : 'no longer in'} the list.`, ({ buttons }) => {
+  if (target.checked) delete buttons[chosen].liked;
+  else buttons[chosen].liked = false;
+}));
 $('#recent').addEventListener('change', ({ target }) => change(target.checked ? 'The player keeps the last songs, only on this PC.' : 'The last songs are deleted, and no new ones are kept.', ({ buttons }) => {
   if (target.checked) delete buttons[chosen].recent;
   else buttons[chosen].recent = false;

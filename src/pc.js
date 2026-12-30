@@ -94,6 +94,19 @@ export const start = (program, says) => orSay(act('open.ahk', program, 'start'),
 export const playSong = (program, { id, list }, says) => orSay(act('open.ahk', program, 'play', id || '-', list || '-'), says);
 export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
 
+// What YouTube Music plays next, as { from, songs }, or undefined when `title` doesn't play there.
+export async function readQueue(title) {
+  try {
+    const { stdout } = await act('queue.ahk', 'list', title);
+    const lines = stdout.replace(/\uFEFF/g, '').split('\n').map((line) => line.replace(/\r$/, '').split('\t'));
+    return { from: lines[0][1], songs: lines.filter(([what]) => what === 'song').map(([, name, artist]) => ({ title: name, artist })) };
+  } catch (error) {
+    if (error.code === 3) return undefined;
+    throw error;
+  }
+}
+export const playInQueue = (title, number, wanted) => orSay(act('queue.ahk', 'play', title, String(number), wanted), { 3: 'The list is gone', 4: 'This song is gone' });
+
 const POWER = { 'shut-down': 'Shutting down', restart: 'Restarting', sleep: 'Going to sleep' };
 export async function power(what) {
   if (!Object.hasOwn(POWER, what)) return 'Nothing to choose';

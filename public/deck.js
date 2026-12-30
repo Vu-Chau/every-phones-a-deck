@@ -148,7 +148,7 @@ export function start({ version, update }) {
     fillScreen();
     if (more.start) buttons.get(id)?.answer('Starting');
     if (more.choice) buttons.get(id)?.opening?.(more.choice);
-    let message;
+    let answer;
     try {
       const response = await fetch('/api/press', {
         method: 'POST',
@@ -156,11 +156,12 @@ export function start({ version, update }) {
         body: JSON.stringify({ id, ...more }),
         signal: AbortSignal.timeout(8000),
       });
-      ({ message } = await response.json());
+      answer = await response.json();
     } catch {
-      message = 'The PC did not answer';
+      answer = { message: 'The PC did not answer' };
     }
-    buttons.get(id)?.answer(message);
+    buttons.get(id)?.answer(answer.message);
+    return answer;
   }
 
   function growTile(id) {
@@ -247,10 +248,10 @@ export function start({ version, update }) {
         ? makePlayer({ id: now.id, span: now.span, onPress: (choice) => press(now.id, { choice }) })
         : makeTile();
       listenToTile(button.element, {
-        canGrow: () => canGrow(looks.get(now.id)),
+        canGrow: () => (now.player ? button.canHold() : canGrow(looks.get(now.id))),
         opens: () => looks.get(now.id).choices?.opens || looks.get(now.id).timer,
         onTap: (event) => (now.player ? button.tap(event) : press(now.id)),
-        onGrow: () => growTile(now.id),
+        onGrow: () => (now.player ? button.hold() : growTile(now.id)),
       });
       button.element.style.gridColumn = `span ${now.span}`;
       buttons.set(now.id, button);

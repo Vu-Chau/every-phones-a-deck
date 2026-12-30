@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spansOf } from '../public/spans.js';
 
 export const SIZES = [[3, 2], [4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [5, 4], [6, 4]]; // columns, rows
-export const ICON_SIZES = { least: 50, most: 175, usual: 100 }; // percent
+export const ICON_SIZES = { least: 50, most: 175, usual: 100 }; // percent, also for the names in the music player
 const SPOTS = 24; // the most that fit; a smaller size keeps the others in mind
 const PROFILES = 8;
 const NAME_LENGTH = 20;
@@ -13,7 +13,8 @@ const NAME_LENGTH = 20;
 // - `iconSize`, instead of the one for all
 // - `colour`, and `otherColour` for when it is off or paused
 // - `fit` for the cover in the music player, and `logo: false` to leave out the icon of a program
-// - `recent: false` for a music player that doesn't keep the last songs
+// - `songSize` and `artistSize` for the names in the music player
+// - `liked: false` and `recent: false` for a player that doesn't offer the liked or the last songs
 // - `names` and `rest` for names that are too long
 const isWord = (value) => typeof value === 'string' && /^[a-z]{1,20}$/.test(value);
 const isIconSize = (value) => Number.isInteger(value) && value >= ICON_SIZES.least && value <= ICON_SIZES.most;
@@ -23,9 +24,8 @@ function clean(button) {
     id: button.id,
     on: button.on,
     ...Object.fromEntries(words.map((key) => [key, button[key]])),
-    ...(isIconSize(button.iconSize) && { iconSize: button.iconSize }),
-    ...(button.logo === false && { logo: false }),
-    ...(button.recent === false && { recent: false }),
+    ...Object.fromEntries(['iconSize', 'songSize', 'artistSize'].filter((key) => isIconSize(button[key])).map((key) => [key, button[key]])),
+    ...Object.fromEntries(['logo', 'liked', 'recent'].filter((key) => button[key] === false).map((key) => [key, false])),
   };
 }
 

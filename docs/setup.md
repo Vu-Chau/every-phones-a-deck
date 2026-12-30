@@ -124,7 +124,18 @@ The wide button shows what is playing on your PC: the song, the artist, the cove
 
 - **Tap the arrows** to go back or to the next song.
 - **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
+- **Hold it** to see the current playlist of YouTube Music, see below.
 - **When nothing is playing,** it shows songs to choose from, see below. Without the YouTube Music app it only says so, and is darker.
+
+**See the current playlist.** Hold the player for a moment while a song plays or is paused:
+
+![The buttons on the phone. In the wide music player is a list of songs without covers. The one that plays is light. On the left is an arrow to go back, and the name of the playlist](playlist.png)
+
+- **The song that plays is light.** Scroll with your finger to see what comes next, or what was before.
+- **Tap a song** to go to it.
+- **Tap the arrow on the left** to go back. The list also closes by itself, 20 seconds after your last touch.
+
+This works with YouTube Music as an app on your PC, because the deck reads the list from that app's window. If something else is open in it, such as the words of the song, the deck opens the list there first. For Spotify and a browser tab, the button says **No list for this player**.
 
 **Start music from the phone.** While nothing plays, the player shows a list of songs instead:
 
@@ -138,7 +149,7 @@ This needs YouTube Music as an app on your PC, installed like Facebook above. Wi
 
 The list is short at first and grows while you listen. A song only gets on it when it plays in that app and its window shows the song's own page, because that is where the deck finds its address. Songs from Spotify or from a browser tab don't get on it.
 
-The deck keeps these songs on your PC only. If you don't want that, click the player in the app on the PC and switch off **Keep the last songs**. That also deletes the ones it has.
+The deck keeps these songs on your PC only. You choose what is in the list: click the player in the app on the PC, and switch **Liked songs** or **Last songs** on or off. Switching off **Last songs** also deletes the ones it has, and keeps no new ones.
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. With only two spots it leaves out the cover, and with one spot also the arrows.
 
@@ -151,7 +162,9 @@ The cover fills a space as big as one button. In the app on the PC, click the pl
 - **Whole:** the whole cover, with the player's colour beside it.
 - **Stretched:** fills the space, but faces and text get a little wider.
 
-The list is only there while nothing plays, so not during a pause either. The player can't like a song or show your playlists, because Windows doesn't offer that. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
+With the sliders **Song name** and **Artist** you make those larger or smaller, also in the lists. A larger name takes some height from the three buttons under it. A name that then doesn't fit any more follows your choice under [Names that are too long](#names-that-are-too-long).
+
+The player can't like a song or show all your playlists. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
 
 ### Speakers: change where the sound comes out
 

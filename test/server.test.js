@@ -139,9 +139,9 @@ test('a button gets the looks that were chosen for it, also when it changes', as
   const player = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons.at(-1);
   const usual = { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', names: 'shrink', rest: 'wrap', span: 1 };
   assert.deepEqual(await player(), usual);
-  Object.assign(chosen.buttons.at(-1), { colour: 'moss', otherColour: 'wine', fit: 'blur', rest: 'run', logo: false });
+  Object.assign(chosen.buttons.at(-1), { colour: 'moss', otherColour: 'wine', fit: 'blur', rest: 'run', logo: false, songSize: 120 });
   show('player', { label: 'Song' });
-  assert.deepEqual(await player(), { id: 'player', label: 'Song', colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'shrink', rest: 'run', span: 1 });
+  assert.deepEqual(await player(), { id: 'player', label: 'Song', colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'shrink', rest: 'run', songSize: 120, span: 1 });
   chosen.buttons[chosen.buttons.length - 1] = { id: 'player', on: true };
   show('player', {});
   assert.deepEqual(await player(), usual);

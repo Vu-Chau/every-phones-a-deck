@@ -66,9 +66,9 @@ body {
 .player .cover svg { width: 45cqh; height: 45cqh; opacity: .6; }
 .player .words { grid-area: words; display: grid; grid-template: "title title" max-content "artist time" max-content / 1fr auto; align-content: safe center; align-items: baseline; column-gap: .75rem; padding: .2rem .75rem .2rem .9rem; line-height: 1.2; }
 .player .time { white-space: nowrap; }
-.player b { grid-area: title; font-size: calc(clamp(.8rem, 15cqh, 1.8rem) * var(--shrink, 1)); }
-.player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, 1.5rem) * var(--shrink, 1)); }
-.player .time { grid-area: time; font-size: clamp(.75rem, 13cqh, 1.5rem); font-variant-numeric: tabular-nums; }
+.player b { grid-area: title; font-size: calc(clamp(.8rem, 15cqh, 1.8rem) * var(--song-size, 1) * var(--shrink, 1)); }
+.player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, 1.5rem) * var(--artist-size, 1) * var(--shrink, 1)); }
+.player .time { grid-area: time; font-size: calc(clamp(.75rem, 13cqh, 1.5rem) * min(1, var(--artist-size, 1))); font-variant-numeric: tabular-nums; }
 .player .logo { grid-area: cover; place-self: end; width: calc(min(.28 * var(--icon, 1), .42) * min(100cqh, 100cqw / 3)); margin: 4cqh; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
 .player button { display: grid; place-items: center; padding: 0; border: 0; color: inherit; touch-action: manipulation; }
 .player button svg { --size: calc(min(30cqh, 9rem) * var(--icon, 1)); width: var(--size); max-width: 90%; height: var(--size); pointer-events: none; }
@@ -89,7 +89,7 @@ body {
 .player[data-span="1"] :is(.previous, .next, .logo) { display: none; }
 
 /* While nothing plays: the songs to choose from, each with its cover. */
-.player .songs { display: none; }
+.player :is(.songs, .back) { display: none; }
 .player.choosing > * { display: none; }
 .player.choosing > .songs { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--gap); background: none; }
 /* With more than fit, a part of the next ones shows that there are more. */
@@ -100,12 +100,21 @@ body {
 .player .song .picture :is(svg, img) { width: 55%; height: 55%; max-width: none; object-fit: contain; pointer-events: none; }
 .player .song .picture .cover-of { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .player .song .names { grid-column: 2; display: grid; grid-template: "title" max-content "artist" max-content / 1fr; align-content: safe center; min-width: 0; min-height: 0; padding: .2rem .6rem; line-height: 1.15; }
-.player .song b { font-size: calc(clamp(.8rem, 12cqh, 1.4rem) * var(--shrink, 1)); }
-.player .song .artist { font-size: calc(clamp(.7rem, 10cqh, 1.1rem) * var(--shrink, 1)); opacity: .85; }
+.player .song b { font-size: calc(clamp(.8rem, 12cqh, 1.4rem) * var(--song-size, 1) * var(--shrink, 1)); }
+.player .song .artist { font-size: calc(clamp(.7rem, 10cqh, 1.1rem) * var(--artist-size, 1) * var(--shrink, 1)); opacity: .85; }
 .player .song.waits { box-shadow: inset 0 0 0 .2rem currentColor; }
 .player:not([data-span="3"]) .song .picture { display: none; }
 .player:not([data-span="3"]) .song .names { grid-column: 1 / -1; }
 .player.choosing[data-span="1"] > .songs { grid-template-columns: 1fr; }
+/* The playlist that plays now, after holding the player. A strip on the left goes back. */
+.player.queue { grid-template-areas: none; grid-template-columns: auto minmax(0, 1fr); }
+.player.queue > .back { grid-area: 1 / 1 / -1 / 2; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .3rem; width: 2.75rem; padding: .5rem 0; font: inherit; }
+.player.queue > .back svg { width: 1.9rem; max-width: none; height: 1.9rem; }
+.player .from { overflow: hidden; max-height: 100%; font-size: .85rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; writing-mode: vertical-rl; }
+.player.queue > .songs { grid-area: 1 / 2 / -1 / -1; }
+.player.queue .song .picture { display: none; }
+.player.queue .song .names { grid-column: 1 / -1; }
+.player.queue .song.plays { background: var(--paper); color: var(--ink); }
 
 /* Names stop running while the screen is dark. */
 body:has(#dark:not([hidden], .lifted, .dim)) .line.run > span { animation-play-state: paused; }
