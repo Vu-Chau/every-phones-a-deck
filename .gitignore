@@ -13,6 +13,8 @@ downloads/
 installed/
 places.json
 MY-CHANGES.md
-CLAUDE.md
-CLAUDE.local.md
-.claude/
+# Settings and rules for AI programs: they would steer the AI of everyone who downloads this
+CLAUDE*.md
+AGENTS*.md
+.claude*
+.mcp.json
