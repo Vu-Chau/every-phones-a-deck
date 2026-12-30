@@ -31,6 +31,7 @@ public final class MainActivity extends Activity {
     private WebView page;
     private TextView waiting;
     private boolean failed;
+    private WirelessDebugging wireless;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -50,7 +51,7 @@ public final class MainActivity extends Activity {
         page.setWebViewClient(new Client());
 
         waiting = new TextView(this);
-        waiting.setText("Waiting for the PC\n\nThe deck comes by itself when the PC is on and the phone is connected.");
+        waiting.setText("Waiting for the PC\n\nThe deck comes by itself when the PC is on and the phone is on the cable or on your Wi-Fi.");
         waiting.setTextColor(0xFFF1E7D0);
         waiting.setTextSize(20);
         waiting.setGravity(Gravity.CENTER);
@@ -62,6 +63,8 @@ public final class MainActivity extends Activity {
         setContentView(both);
         fillScreen();
         open(getIntent());
+        wireless = new WirelessDebugging(this);
+        wireless.start();
     }
 
     @Override
@@ -135,6 +138,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        wireless.stop();
         later.removeCallbacksAndMessages(null);
         page.destroy();
         super.onDestroy();

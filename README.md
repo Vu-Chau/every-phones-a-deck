@@ -4,12 +4,12 @@ Turn an old Android phone into a control panel for your Windows PC: a touchscree
 
 It started as a way to recycle an old Samsung Galaxy A70 instead of buying something new. A stream controller such as the Elgato Stream Deck is pretty pricey, and its keys stay where they are. An old phone already has everything this needs: a touchscreen, a USB port and a small processor. So give yours a second life. No old phone? A cheap one will do, because all the real work happens on the PC.
 
-![The phone with fifteen buttons](docs/phone.png)
+![The old Samsung Galaxy A70 on a stand in front of the PC's screen, with fifteen buttons on it](docs/photo.jpg)
 
 - **Twenty functions so far:** mute your microphones, turn the screen off, change the volume, control music, take a screenshot, and go to a program or start it.
 - **You choose the buttons** in an app on the PC. Drag them around, and the phone changes right away.
 - **The buttons show how things are.** Mute with your keyboard, and the phone shows it too. A small triangle means that a program is closed: tap the triangle, or hold the button, to start it.
-- **It stays between your phone and your PC.** It works over the USB cable, without an account and without the internet.
+- **It stays between your phone and your PC.** It works over the USB cable or your own Wi-Fi, encrypted, without an account and without the internet.
 
 ## What it costs
 
@@ -32,7 +32,7 @@ On your phone and PC it is simply called "Phone deck".
 
 ## Use it
 
-The deck starts with Windows and opens on the phone when the phone is connected. After five minutes without a touch, the phone goes black; one tap brings the buttons back.
+The deck starts with Windows and opens on the phone when the phone is connected, with the cable or, after [one more step](docs/setup.md#7-without-the-cable-optional), over your Wi-Fi. After five minutes without a touch, the phone goes black; one tap brings the buttons back.
 
 Click the icon with four coloured squares near the clock to **choose what each button does**. With the right mouse button, that icon also restarts or pauses the deck, and opens the log.
 
@@ -44,7 +44,6 @@ Click the icon with four coloured squares near the clock to **choose what each b
 
 ## Not there yet
 
-- Wi-Fi instead of the cable.
 - iPhones, and PCs with macOS or Linux.
 
 ## Who made it

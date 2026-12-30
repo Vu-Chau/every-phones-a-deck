@@ -4,13 +4,13 @@ This guide takes you from nothing to a phone full of buttons that control your P
 
 You do steps 1 to 5 once. After that, the deck starts by itself.
 
-**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Two microphones](#7-two-microphones-optional) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
+**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Without the cable](#7-without-the-cable-optional) · [8. Two microphones](#8-two-microphones-optional) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
 
 ## What you need
 
 - **A PC with Windows 11.** Windows 10 probably works too, but nobody has tried it yet.
 - **An Android phone.** Any phone with Android 11 or newer. It was made with a Samsung Galaxy A70. An iPhone doesn't work.
-- **A USB cable that carries data.** Many cheap cables only charge. The one that came with the phone is a good choice.
+- **A USB cable that carries data.** Many cheap cables only charge. The one that came with the phone is a good choice. You need it at least once, also when you want to use Wi-Fi later.
 - **An internet connection** for the downloads. The deck itself doesn't need one, and you need no account anywhere.
 
 ## 1. Install two programs on the PC
@@ -57,7 +57,7 @@ Don't connect the phone yet. That comes in the next step.
 
 1. In the project's folder on the PC, double-click **Set up**. A window with text opens. It checks everything and tells you what to do.
 2. It asks whether it may download **Google's phone tool** (8 MB), and shows a link to Google's licence. Type `y` and press Enter to accept.
-3. It tests the deck, which takes a moment. If Windows asks about access to the network, you can click Cancel: the deck only uses the cable.
+3. It tests the deck, which takes a moment. If Windows asks about access to the network, you can click Cancel: nothing on the network has to reach your PC, also not when you use Wi-Fi later.
 4. It asks whether the deck should **start whenever you sign in to Windows**. Type `y` or `n` and press Enter.
 5. It asks for the phone. **Connect the phone with the cable now.**
 6. The phone asks **"Allow USB debugging?"**. Tick **Always allow from this computer**, then tap **Allow**.
@@ -123,7 +123,27 @@ Android only accepts an app that is signed with a key, and it only accepts an **
 - **Keep a copy** if you like, for example on a USB stick.
 - **If you lose them,** remove the app "Phone deck" from the phone and do step 3 again. You get a new key, and your buttons stay as they were.
 
-## 7. Two microphones (optional)
+## 7. Without the cable (optional)
+
+The deck also works over your Wi-Fi. The phone can then stand anywhere in the room, on a normal charger that fills it faster than the PC does. Do this at home, on your own Wi-Fi.
+
+1. The phone and the PC must be on the same network. The PC may be connected with a network cable.
+2. If you use the Android app from step 6 and built it before 30 December 2026, build it again first.
+3. **Connect the phone with the cable** one more time.
+4. In the project's folder, double-click **Use Wi-Fi**.
+5. The phone asks **"Allow wireless debugging on this network?"**. Tick **Always allow on this network**, then tap **Allow**.
+
+**You should see** "You can unplug the cable" in the window. Unplug it. The phone says "Waiting for the PC" for a moment, and then the buttons are back.
+
+From now on, both ways work. With the cable in, the deck uses the cable.
+
+**What this turns on.** Android calls it **Wireless debugging**. A PC that your phone has allowed can then control the phone over that Wi-Fi, and the connection is encrypted. Other PCs are refused. Your PC opens nothing to the network.
+
+**After a restart of the phone, or when the Wi-Fi was gone,** Android turns this off. The Android app from step 6 turns it on again by itself, so the deck comes back after a moment. After a restart, the phone may first ask once more whether to allow it: tap **Allow**. For that, **Use Wi-Fi** gives the app a special permission. The permission would let it change other settings of the phone too, but it changes only this one. Without the app, connect the cable and double-click **Use Wi-Fi** again.
+
+**To go back to the cable only,** connect the cable, open the black window [described below](#when-something-doesnt-work), type `node tools/wifi.js off` and press Enter.
+
+## 8. Two microphones (optional)
 
 The button **Switch microphone** changes between two microphones, for example a headset and one on your desk. It needs to know their names.
 
@@ -162,10 +182,13 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | Still nothing with a good cable | Some phones need a driver from their maker. Google has [a list with links](https://developer.android.com/studio/run/oem-usb). |
 | USB debugging can't be turned on (newer Samsung phones) | Turn off **Auto Blocker** in Settings, Security and privacy. It blocks commands over USB. |
 | The phone never asks "Allow USB debugging?" | In Developer options, tap **Revoke USB debugging authorisations**, then unplug the phone and connect it again. |
-| "Waiting for the PC" on the phone | Is the PC on, and is the cable in? Is the icon with four squares near the clock? If not, open **Set up** again. |
-| "Not paired yet" on the phone | Click the icon near the clock with the right mouse button and choose **Restart the deck**. |
+| "Waiting for the PC" on the phone | Is the PC on? Is the cable in, or is the phone on your Wi-Fi? Is the icon with four squares near the clock? If not, open **Set up** again. |
+| It doesn't come back over Wi-Fi | Open the app "Phone deck" on the phone and wait half a minute. If that doesn't help, connect the cable and double-click **Use Wi-Fi** again. |
+| "Allow wireless debugging on this network?" appears again | Tick **Always allow on this network** and tap **Allow**. Android asks once for each Wi-Fi access point, so a house with several of them can ask several times. |
+| The PC doesn't find the phone on the Wi-Fi | Both must be on the same network, not on a guest Wi-Fi: that often keeps devices apart. A VPN on the PC or the phone can do the same. |
+| "Not paired yet" on the phone | Connect the cable; pairing only works over the cable. If it stays, click the icon near the clock with the right mouse button and choose **Restart the deck**. |
 | "Another key" while building the app | An app with another key is on the phone. Remove "Phone deck" from the phone and try again. |
-| The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Try another port, a USB hub with its own power supply, or a less bright screen. |
+| The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Use the deck [without the cable](#7-without-the-cable-optional) and a normal charger, or try another port, a USB hub with its own power supply, or a less bright screen. |
 | One button says "Didn't work on the PC" | Click the icon near the clock with the right mouse button and choose **Open the log**. The last lines say what went wrong. |
 | A program's button says "isn't open" | A tap only goes to a program that is open. To start it, tap the small triangle or hold the button. |
 | "Steam isn't on this PC" | The Dota 2 button starts the game through Steam. Install Steam, or give that button something else to do. |
@@ -199,7 +222,7 @@ Anyone who picks up the phone can then use it, so do this only with a phone that
 2. Click the icon near the clock with the right mouse button and choose **Close until the next sign-in**.
 3. Type `downloads\platform-tools\adb kill-server` and press Enter. It stops Google's phone tool.
 4. Delete the project's folder.
-5. On the phone, remove the app "Phone deck" and turn off USB debugging.
+5. On the phone, remove the app "Phone deck" and turn off **Wireless debugging** and **USB debugging**.
 
 ---
 

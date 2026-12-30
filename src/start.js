@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import { ACTIONS, STANDARD } from './actions.js';
-import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION } from './config.js';
+import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION, WIFI_FILE } from './config.js';
 import { createLayout } from './layout.js';
 import { createPairing } from './pairing.js';
-import { openOnPhone, tapPhone, watchPhones } from './phone.js';
+import { openOnPhone, tapPhone, watchPhones, works } from './phone.js';
 import { createDeckServer } from './server.js';
 import { createSetupServer } from './setup-server.js';
+import { followWifi } from './wifi.js';
 
 // A preview is only for looking at the page on this PC, next to a deck that is already running.
 const preview = process.argv.includes('--preview');
@@ -44,12 +45,13 @@ const setup = createSetupServer({
 setup.on('error', (error) => log(`The app to change the buttons did not start: ${error.message}`));
 setup.listen(setupPort, '127.0.0.1');
 
-// 127.0.0.1 means: only this PC, and a phone connected through the phone tool. Nothing else on the
-// network can reach it.
+// 127.0.0.1 means: only this PC, and a phone connected through the phone tool, over the cable or over
+// Wi-Fi. Nothing else on the network can reach it.
 deck.server.listen(port, '127.0.0.1', () => {
   log(`The deck (${VERSION}) is running on http://localhost:${port}`);
   for (const { id, watch } of ACTIONS) watch?.((look) => deck.show(id, look));
   if (preview) return log(`Open this once to look at the page: http://localhost:${port}/pair?code=${pairing.newCode()}\nChange the buttons: http://localhost:${setupPort}`);
+  followWifi({ file: WIFI_FILE, pageIsOpen: deck.phoneIsWatching, works: (serial) => works({ adb: ADB, serial }), log });
   return watchPhones({
     adb: ADB,
     log,

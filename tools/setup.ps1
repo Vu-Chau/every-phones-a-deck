@@ -1,6 +1,7 @@
 # Sets up the phone deck step by step, and says what to do when something is missing. It can be run
-# again at any time: what is there already stays. With -App it builds the Android app instead.
-param([switch]$App)
+# again at any time: what is there already stays. With -App it builds the Android app instead, and
+# with -Wifi it lets the phone work without the cable.
+param([switch]$App, [switch]$Wifi)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 function Say([string]$Text, [string]$Colour = 'Gray') { Write-Host $Text -ForegroundColor $Colour }
@@ -27,6 +28,17 @@ try {
   Say "Ready ($(node --version))." 'Green'
   $places = node tools/places.js | ConvertFrom-Json
   if (-not $places) { Stop-Here 'The project can not start. The lines above say why.' }
+
+  if ($Wifi) {
+    Say "`n2. The phone" 'White'
+    if (-not $places.adbReady -or -not (Test-Path "$($places.deck)\current.txt")) { Stop-Here 'Double-click "Set up.cmd" first.' }
+    if (-not (Wait-ForPhone $places.adb)) { Stop-Here 'No phone yet. Double-click this file again when it is connected.' }
+    Say "`n3. Wi-Fi" 'White'
+    node tools/wifi.js
+    if ($LASTEXITCODE) { Stop-Here 'It does not work over Wi-Fi yet. The lines above say why.' }
+    Say "`nDone." 'Green'
+    exit
+  }
 
   if ($App) {
     Say "`n2. Google's Android build tools" 'White'

@@ -33,6 +33,7 @@ export const AHK = places.ahk || firstFound(
 export const PUBLIC_DIR = path.join(ROOT, 'public');
 export const SETUP_DIR = path.join(ROOT, 'setup');
 export const PAIRED_FILE = path.join(DATA, 'secrets', 'paired.json');
+export const WIFI_FILE = path.join(DATA, 'secrets', 'wifi.json'); // which phone to look for on the Wi-Fi
 export const LAYOUT_FILE = path.join(DATA, 'layout.json'); // which button does what
 export const PICTURES_DIR = path.join(DATA, 'pictures'); // icons taken from installed programs
 export const LOG_FILE = process.env.DECK_DATA && path.join(DATA, 'deck.log');

@@ -2,7 +2,7 @@
 
 For whoever maintains it. To only set it up, follow [setup.md](setup.md).
 
-**In one paragraph:** a small web server on the PC serves a page with buttons. The phone shows that page through its USB cable. A tap sends the *name* of a function to the PC. If that name is on a fixed list, the PC runs the script that belongs to it. A second page, only for the PC, decides which function is on which button. A startup app keeps the server running and changes to new versions.
+**In one paragraph:** a small web server on the PC serves a page with buttons. The phone shows that page through its USB cable, or over the Wi-Fi. A tap sends the *name* of a function to the PC. If that name is on a fixed list, the PC runs the script that belongs to it. A second page, only for the PC, decides which function is on which button. A startup app keeps the server running and changes to new versions.
 
 Keep the diagrams in step with the code: when a part, a port, a file or the order of things changes, change it here in the same commit.
 
@@ -21,6 +21,7 @@ flowchart TB
 
     subgraph DECK["The deck: one Node.js process, src/start.js"]
       PHONEJS["Finds the phone<br/>src/phone.js"]
+      WIFIJS["Keeps it connected over Wi-Fi<br/>src/wifi.js"]
       SERVER["Server for the phone<br/>src/server.js, port 8484"]
       SETUP["Server for the PC<br/>src/setup-server.js, port 8486"]
       LIST["Fixed list of functions<br/>src/actions.js"]
@@ -33,7 +34,8 @@ flowchart TB
     DATA[("layout.json")]
   end
 
-  PAGE <-- "USB cable" --> ADB
+  PAGE <-- "USB cable, or Wi-Fi, encrypted" --> ADB
+  WIFIJS -- "looks for the phone on the network" --> ADB
   ADB <--> SERVER
   PHONEJS -- "opens the page" --> ADB
   EDGE <--> SETUP
@@ -48,7 +50,7 @@ flowchart TB
   LAYOUT <--> DATA
 ```
 
-The phone opens `http://localhost:8484`. That works because of `adb reverse`: the phone tool passes that port on the phone through the cable to the same port on the PC. Port 8486 is never passed on, so the phone can't reach the page that changes the buttons.
+The phone opens `http://localhost:8484`. That works because of `adb reverse`: the phone tool passes that port on the phone, through the cable or the Wi-Fi, to the same port on the PC. Port 8486 is never passed on, so the phone can't reach the page that changes the buttons.
 
 ## One tap
 
@@ -126,7 +128,7 @@ sequenceDiagram
   alt the page came back by itself
     Note over Js: nothing to do
   else it isn't open
-    Js->>Server: make a code
+    Js->>Server: make a code, only for a phone on the cable
     Js->>Adb: open our app, or Chrome, with that code
     Adb->>Phone: open
     Phone->>Server: GET /pair with the code
@@ -136,7 +138,44 @@ sequenceDiagram
   end
 ```
 
+This is the same over Wi-Fi, but without a code: the phone has to be paired already.
+
 A code works once and for two minutes. The cookie works for a year. The PC keeps only a hash of it, so the file with paired phones is of no use to someone who copies it.
+
+## Without the cable
+
+`Use Wi-Fi.cmd` runs `tools/wifi.js` once, with the phone on the cable. It turns on Android's Wireless debugging, waits for the Allow on the phone, writes down which phone it is in `data/secrets/wifi.json`, and gives our app a permission. From then on:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as Our app on the phone
+  participant Android
+  participant Adb as adb
+  participant Wifi as src/wifi.js
+  participant Js as src/phone.js
+
+  loop every 5 seconds
+    Wifi->>Adb: where is this phone on the network?
+    Adb-->>Wifi: its address, with a port that changes
+    Wifi->>Adb: connect, unless it is connected there already
+  end
+  Adb->>Android: connect, encrypted
+  Note over Android: Accepts only a PC that was<br/>allowed over the cable
+  Adb-->>Js: a phone is ready
+  Note over Js: The cable comes first.<br/>Without it, Wi-Fi takes over.
+
+  Note over App,Android: The Wi-Fi was gone, or the phone restarted
+  Android->>Android: turns Wireless debugging off
+  App->>Android: turns it on again within seconds
+  Note over Android: after a restart, someone taps Allow once more
+  Wifi->>Adb: finds the new port, drops the old connection
+```
+
+- **The PC goes to the phone, never the other way round.** So the PC opens no port, and the firewall needs no exception.
+- **The PC can't check over Wi-Fi which phone it really is.** Android checks the PC, but nothing checks the phone. That is why a code that pairs is only ever sent over the cable. A device that pretends to be the phone gets the page of an unpaired phone, which can do nothing.
+- **The app's part** is `WirelessDebugging.java`, and `AfterRestart.java` for a restart. Both do nothing without the permission `WRITE_SECURE_SETTINGS`, which only the PC can give. On a Wi-Fi that isn't allowed, Android asks. Android 11 asked once more after a restart of the phone. The app tries twice and then waits for the next time the Wi-Fi comes back.
+- **With both connections, `adb` lists the phone twice,** so every command needs `-s` and the right one. `pickPhone` in `src/phone.js` chooses.
 
 ## From a change to the running deck
 
@@ -208,7 +247,8 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused.
 - **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
-- **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through the cable.
+- **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
+- **Pairing only works over the cable,** because only the cable proves which phone it is.
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page. Its own page may not load anything from elsewhere.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
@@ -217,7 +257,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 
 | Port | What | Reached by |
 |---|---|---|
-| 8484 | The page with the buttons | The phone through the cable, and this PC |
+| 8484 | The page with the buttons | The phone through `adb`, and this PC |
 | 8486 | The app to change the buttons, always the first port plus 2 | This PC |
 | 8485, 8487 | The same two for `--preview` | This PC |
 | 5037 | Google's phone tool | This PC |
@@ -246,7 +286,8 @@ These stay out of Git, because they belong to one PC only:
 | Google's tools | `downloads/` | `tools/download.ps1` gets them again |
 | The running deck | `installed/` | `tools/release.js` makes it again |
 | Which button does what | `installed/data/layout.json` | The standard buttons come back |
-| Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself |
+| Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself, on the cable |
+| Which phone to look for on the Wi-Fi | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
 | Icons of programs | `installed/data/pictures/` | The next release takes them again |
 | What happened | `installed/data/deck.log` | It starts a new one |
 
@@ -267,7 +308,7 @@ Someone who keeps programs elsewhere can say so in `settings.local.json`. All of
 
 `deck` takes the place of `installed`. `src/config.js` finds everything, and `tools/places.js` tells the PowerShell scripts. A release writes the places down for the running deck in `data/places.json`.
 
-The startup app gives the deck its version, port and data folder as `DECK_VERSION`, `DECK_PORT` and `DECK_DATA`. For a trial next to the real one, set `DECK_HOME` to another folder and `DECK_PORT` to another port, and leave the phone unplugged: the Android app only knows port 8484.
+The startup app gives the deck its version, port and data folder as `DECK_VERSION`, `DECK_PORT` and `DECK_DATA`. For a trial next to the real one, set `DECK_HOME` to another folder and `DECK_PORT` to another port, and keep the phone away from it, unplugged and with Wireless debugging off: the Android app only knows port 8484.
 
 ## Versions it was made with
 
@@ -294,6 +335,7 @@ The startup app gives the deck its version, port and data folder as `DECK_VERSIO
 |---|---|
 | `Another deck is already running` | Something else uses port 8484, usually a second copy of the deck |
 | `Google's phone tool did not start` | `adb` isn't where `src/config.js` looks for it |
+| `The phone is on the Wi-Fi but doesn't accept this PC` | Android forgot this PC, which can happen after a week without it. Connect the cable once. |
 | `The phone is asking whether to allow this PC` | Someone has to tap Allow on the phone |
 | `Failed: …: do.ahk changed nothing` | The script ran, but Windows didn't change within 5 seconds |
 

@@ -7,13 +7,17 @@ const ADB_PORT = 5037;
 const RETRY_MS = 5000;
 
 // The phone tool lists the same phone twice when it's on the cable and on Wi-Fi.
-// Stay with the current connection while it lasts, otherwise take another one that is ready.
+// The cable comes first. Otherwise stay with the current connection while it lasts.
+export const onWifi = (serial) => /:\d+$|\._adb-tls-/.test(serial);
+const readyIn = (list) => list.split(/\r?\n/).map((line) => line.split('\t'))
+  .filter(([serial, state]) => state === 'device' && !serial.startsWith('emulator-'))
+  .map(([serial]) => serial);
+const pick = (ready, current) => (ready.includes(current) ? current : ready[0]);
 export function pickPhone(list, current) {
-  const ready = list.split('\n').map((line) => line.split('\t'))
-    .filter(([serial, state]) => state === 'device' && !serial.startsWith('emulator-'))
-    .map(([serial]) => serial);
-  return ready.includes(current) ? current : ready[0];
+  const ready = readyIn(list);
+  return pick(ready.filter((serial) => !onWifi(serial)), current) || pick(ready, current);
 }
+export const cableOf = (list) => readyIn(list).find((serial) => !onWifi(serial));
 
 // Follows whether the phone is there, on the cable or on Wi-Fi. Google's tool reports changes
 // itself, so nothing is polled. Only phones that have allowed this PC ever count as ready.
@@ -30,7 +34,7 @@ export function watchPhones({ adb, onReady, log }) {
     if (!next && /\tunauthorized$/m.test(list)) note('The phone is asking whether to allow this PC');
     if (next === current) return;
     if (next) {
-      note(`The phone is connected ${/:|_adb-tls/.test(next) ? 'over Wi-Fi' : 'over the cable'}`);
+      note(`The phone is connected ${onWifi(next) ? 'over Wi-Fi' : 'over the cable'}`);
       onReady(next).catch((error) => log(`Could not reach the page on the phone: ${error.message}`));
     } else {
       note('The phone is disconnected');
@@ -85,12 +89,16 @@ const TAP = [
 ].join('; ');
 export const tapPhone = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', TAP], { windowsHide: true, timeout: 3000 });
 
+export const works = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', 'true'], { windowsHide: true, timeout: 4000 }).then(() => true, () => false);
+
 const APP = 'local.phonedeck';
 const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
 
 // Lets the phone reach this PC's page through that connection. If the page is already open there,
 // it comes back by itself. Otherwise this opens it: in our own app, or in Chrome without the app.
 // With our app on the phone, a page that is still open in Chrome doesn't count.
+// Only the cable proves which phone it is. So over Wi-Fi this never sends a code that pairs: a device
+// that pretends to be the phone gets a page that can do nothing.
 export async function openOnPhone({ adb, serial, port, newCode, pageIsOpen }) {
   const onPhone = (...args) => run(adb, ['-s', serial, ...args], { windowsHide: true, timeout: 15000 });
   await onPhone('reverse', `tcp:${port}`, `tcp:${port}`);
@@ -100,10 +108,10 @@ export async function openOnPhone({ adb, serial, port, newCode, pageIsOpen }) {
     if (pageIsOpen(hasApp)) return;
     await new Promise((resolve) => { setTimeout(resolve, 250); });
   }
-  await onPhone('shell', openCommand(port, newCode(), hasApp));
+  await onPhone('shell', openCommand(port, onWifi(serial) ? '' : newCode(), hasApp));
 }
 
 export const openCommand = (port, code, hasApp) => (hasApp
-  ? `am start -n ${APP}/.MainActivity --es code ${code}`
+  ? `am start -n ${APP}/.MainActivity${code && ` --es code ${code}`}`
   // The last part makes the browser use one tab again instead of opening a new one each time.
-  : `am start -a android.intent.action.VIEW -d 'http://localhost:${port}/pair?code=${code}' --es com.android.browser.application_id phone-deck`);
+  : `am start -a android.intent.action.VIEW -d 'http://localhost:${port}/${code && `pair?code=${code}`}' --es com.android.browser.application_id phone-deck`);

@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ADB, AHK, HOME, PORT, ROOT, SDK } from '../src/config.js';
+import { onWifi, pickPhone } from '../src/phone.js';
 
 const STARTUP = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
 const run = (program, ...args) => {
@@ -45,9 +46,10 @@ may('Names of the microphones', exists(ROOT, 'settings.local.json'), 'only for t
 
 console.log('The phone');
 const phones = exists(ADB) ? run(ADB, 'devices') : '';
-const connected = /\tdevice\s*$/m.test(phones);
-need('Connected', connected, /unauthorized/.test(phones) ? 'accept the question on the phone' : 'check the cable and USB debugging');
-if (connected) may('The Android app is on it', /versionName=(\S+)/.exec(run(ADB, 'shell', 'dumpsys package local.phonedeck'))?.[1], 'the deck opens in Chrome');
+const connected = pickPhone(phones);
+need('Connected', connected && (onWifi(connected) ? 'over Wi-Fi' : 'over the cable'), /unauthorized/.test(phones) ? 'accept the question on the phone' : 'check the cable and USB debugging');
+if (connected) may('The Android app is on it', /versionName=(\S+)/.exec(run(ADB, '-s', connected, 'shell', 'dumpsys package local.phonedeck'))?.[1], 'the deck opens in Chrome');
+may('Works without the cable', exists(HOME, 'data', 'secrets', 'wifi.json'), 'double-click "Use Wi-Fi.cmd"');
 
 console.log(missing ? `\n${missing} missing. docs/setup.md says how to get there.` : '\nEverything is ready.');
 process.exitCode = missing ? 1 : 0;

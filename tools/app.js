@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ADB, PORT, ROOT, SDK } from '../src/config.js';
+import { pickPhone } from '../src/phone.js';
 
 const TOOLS = path.join(SDK, 'build-tools', '37.0.0');
 const ANDROID = path.join(SDK, 'platforms', 'android-30', 'android.jar'); // Android 11, as on the phone
@@ -59,7 +60,9 @@ function build() {
 try {
   build();
   if (!process.argv.includes('--build')) {
-    run(ADB, 'install', '-r', out('phone-deck.apk'));
+    const serial = pickPhone(run(ADB, 'devices')); // it is listed twice when it's on the cable and on Wi-Fi
+    if (!serial) stop('The app is built, but no phone is connected.');
+    run(ADB, '-s', serial, 'install', '-r', out('phone-deck.apk'));
     console.log('It is on the phone.');
     // Let the running deck open it, because only the deck can pair it.
     const deck = `http://127.0.0.1:${PORT + 2}`;
