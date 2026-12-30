@@ -112,7 +112,7 @@ The button always shows what `watch-pc.ahk` sees, never what a tap was supposed 
 
 ## A program that is closed
 
-A tap goes to a program and never starts it. Starting takes a second, separate choice:
+A tap goes to a program and usually doesn't start it. Starting takes a second, separate choice:
 
 ```mermaid
 flowchart TD
@@ -128,6 +128,8 @@ flowchart TD
 ```
 
 The grown button ignores touches in its first 0.4 seconds, so a double tap on the triangle can't start anything.
+
+**Someone can choose that one tap starts it,** for each program in the app on the PC. `layout.json` then has `starts: true` for that button. The page leaves out the triangle, and a tap on the closed program sends the same `start: true` as the Start in a grown button.
 
 **The power button** grows at a normal tap, because it has nothing else to do. Its choices have `opens: true` for that. For shut down and restart, `src/power.js` first shows a notice on the PC's screen for ten seconds. In that time, a tap on the button or a click in the notice stops it. `pc/do.ahk` then does one of three things:
 
@@ -240,11 +242,20 @@ sequenceDiagram
 - **The phone gets no titles to send back.** It only sends a number, and `src/queue.js` knows which song that is.
 - **Tapping the song that plays** does nothing, or goes on with it when it is paused.
 
-## Wide buttons
+## Buttons of any size
 
-A function with `wide: 3` likes three spots. A saved layout has it on one spot only, and the spots to its right are empty. `public/spans.js` works out how wide it gets: it takes the empty spots to its right, as far as it likes and its row goes. In a tight place it is smaller. The server and the app on the PC use the same file, so they always agree, and older layouts stay valid.
+A function with `wide: 3` likes three spots, and most like one. `least: 2` is the fewest that it needs side by side. In `layout.json`, a button has `wide` and `high` when someone gave it another size in the app on the PC. The phone has no way to change a size.
 
-The same file decides what happens when a button is put somewhere. One that is on the phone already trades places, so none gets lost. One from the list takes the place of what was there.
+A saved layout has a button on one spot only, its top left one. The other spots that it covers are empty there. `public/spans.js` works out which ones those are, with `areasOf`: the button takes the empty spots to its right and below, as far as it likes and there is space. In a tight place it is smaller. The server and the app on the PC use the same file, so they always agree, and older layouts stay valid.
+
+The same file decides what happens when a button is put somewhere (`place`) or gets another size (`resize`):
+
+- **One that is on the phone already trades places,** so none gets lost. One from the list takes the place of what was there.
+- **A button in the way of a larger one** moves to an empty spot, where it keeps its size if it can. Without one, it goes back to the list.
+- **A large neighbour gives way** and keeps the part above or beside the new one, unless that is narrower than its `least`.
+- **At the right and the bottom edge,** a button grows to the left and up.
+
+`test/spans.test.js` makes 2000 made-up changes in a row and checks after each that no button is lost, covered or too small.
 
 ## Colours
 
@@ -504,7 +515,7 @@ Some things to keep to:
 | How small and large the icons can be | `ICON_SIZES` in `src/layout.js` |
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
 | A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The buttons Profile and Speakers are the examples. |
-| How wide a button is | `wide` in `src/actions.js`. The rules for wide ones are in `public/spans.js`. |
+| How wide a button usually is, and the least it needs | `wide` and `least` in `src/actions.js`. The rules for large ones are in `public/spans.js`. |
 | Another text that can be too long | `makeLine` in `public/line.js`, `--shrink` in its font size, and `long` in `src/actions.js` for the choices |
 | Another way to show the cover | A line in `FITS` in `src/actions.js`, and its look under `.player` in `public/deck.css` |
 | Weather from another source | A file like `src/open-meteo.js`, and `SOURCES` in `src/weather.js` |
@@ -553,7 +564,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 
 - **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, for Power one of `shut-down`, `restart` and `sleep`, for Shut down later a number of minutes, a time or `cancel`, and for the music player one of `previous`, `play`, `next`, `liked`, `open`, `queue`, or the id of a song in one of its two lists. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
-- **A tap on a program's button never starts it.** Only the word `start` next to the name does, and only for a function that has something to start. In the list of songs a tap does start YouTube Music, because that is what the list is for.
+- **A tap on a program's button only starts it when someone chose that on the PC.** The request always needs the word `start` next to the name, and it only works for a function that has something to start. In the list of songs a tap does start YouTube Music, because that is what the list is for.
 - **Switching the PC off takes two taps.** A tap on Power only opens the choices, and a request without a choice does nothing. After that, someone at the PC still has ten seconds to stop it.
 - **The phone can ask for two things besides a button:** one tap on itself for full screen, and its own screen to go off. The second only works while the PC's screen is off.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.

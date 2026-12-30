@@ -14,7 +14,7 @@ export function createSetupServer({ port, version = 'dev', actions, colours = []
     ...['tile.js', 'line.js', 'spans.js', 'tiles.css', 'icons.js', 'icon.svg'].map((name) => [`/${name}`, path.join(publicDir, name)]),
     ...pictureFiles(actions, picturesDir),
   ]);
-  const functions = actions.map(({ id, label, about, icon, picture, colour, wide, player, logo, town, other, long }) => ({ id, label, about, icon, picture, colour, wide, player, logo, town, other, long }));
+  const functions = actions.map(({ id, label, about, icon, picture, colour, wide, least, player, logo, town, other, long, start }) => ({ id, label, about, icon, picture, colour, wide, least, player, logo, town, other, long, program: Boolean(start) }));
 
   return http.createServer(async (req, res) => {
     const url = letIn(req, res, port);

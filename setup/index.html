@@ -13,7 +13,7 @@
   <main>
     <header>
       <h1>Your phone's buttons</h1>
-      <p id="status" role="status">Drag a button to move it. The phone changes right away.</p>
+      <p id="status" role="status">Drag a button to move it, or pull its corner to make it larger. The phone changes right away.</p>
     </header>
 
     <nav aria-label="Profiles">
@@ -36,9 +36,17 @@
       <div id="colours" class="colours" role="radiogroup" aria-label="Colour"></div>
       <span id="colour"></span>
       <button type="button" id="usual">Default colour</button>
+      <div id="area" class="more">
+        <div role="group" aria-label="Width"><button type="button" data-part="wide" data-step="-1" aria-label="Narrower">−</button><output></output><button type="button" data-part="wide" data-step="1" aria-label="Wider">+</button></div>
+        <div role="group" aria-label="Height"><button type="button" data-part="high" data-step="-1" aria-label="Lower">−</button><output></output><button type="button" data-part="high" data-step="1" aria-label="Higher">+</button></div>
+        <span id="least"></span>
+      </div>
       <div id="icon-size" class="more">
         <label>Icon size <input type="range" step="5"> <output></output></label>
         <button type="button" id="same">Same as all</button>
+      </div>
+      <div id="program" class="more">
+        <label class="switch"><input type="checkbox" role="switch" id="starts"><span>Start it with one tap when it is closed</span></label>
       </div>
       <div id="other" class="more">
         <span id="when"></span>

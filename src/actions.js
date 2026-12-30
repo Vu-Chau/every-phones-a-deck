@@ -31,8 +31,9 @@ const soundLook = (now) => {
 // number: 1 for the first microphone in the settings, 2 for the second, 0 for any other
 const microphoneLook = (number) => ({ label: MICROPHONES[number - 1] ? `${MICROPHONES[number - 1].name} mic` : 'Other mic' });
 
-// A program. A tap goes to it when it is open, and never starts it. While it is closed, its button has
-// a small triangle: a tap on that, or holding the button, makes the button grow, with a Start in it.
+// A program. A tap goes to it when it is open. While it is closed, its button has a small triangle: a tap
+// on that, or holding the button, makes the button grow, with a Start in it. In the app on the PC someone
+// can choose that a normal tap starts it instead.
 // The names are in pc/programs.ahk.
 const program = ({ id, needs, ...looks }) => ({
   id,
@@ -116,7 +117,7 @@ const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 // - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
 // - `colour` is the one it has until someone chooses another, from COLOURS. A button that is off is dark.
 //   With `other`, someone can choose a colour for that too, and it says when that is.
-// - `wide` is how many spots it likes to have, side by side. `player` makes it look like a music player,
+// - `wide` is how many spots it likes to have, side by side, and `least` how many it needs. `player` makes it look like a music player,
 //   `cover` gives the picture for that, and `logo` is a program's own icon in its corner.
 // - `town` lets someone choose a town for it in the app.
 // - `long` is for a button whose text can be too long, and says which text. It lets someone choose from
@@ -137,7 +138,7 @@ export const ACTIONS = [
   program({ id: 'facebook', label: 'Facebook', icon: 'globe' }),
   program({ id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder' }),
 
-  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => playMusic('play'), choose: playMusic, cover: (song) => (song ? recent.picture(song) : music.picture()), watch: watchMusic },
+  { id: 'music', label: 'Music player', about: 'What is playing, on two spots or more', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, least: 2, player: true, logo: 'youtube-music', quick: true, run: () => playMusic('play'), choose: playMusic, cover: (song) => (song ? recent.picture(song) : music.picture()), watch: watchMusic },
   { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },

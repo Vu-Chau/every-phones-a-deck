@@ -153,6 +153,19 @@ test('a button gets the looks that were chosen for it, also when it changes', as
   delete chosen.iconSize;
 });
 
+test('one tap starts a closed program only when someone chose that, and only a program', async () => {
+  const Cookie = await pair();
+  const looks = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons;
+  const starting = async () => (await looks()).filter((look) => look.starts).map(({ id }) => id);
+  assert.deepEqual(await starting(), []);
+  const [real, program] = ['real', 'program'].map((id) => chosen.buttons.find((button) => button.id === id));
+  Object.assign(real, { starts: true });
+  Object.assign(program, { starts: true });
+  assert.deepEqual(await starting(), ['program']);
+  delete real.starts;
+  delete program.starts;
+});
+
 test('only a paired device gets the picture of what is playing', async () => {
   const Cookie = await pair();
   const get = (of, headers = { Cookie }) => ask('GET', `/api/cover?of=${of}&n=1`, { headers });

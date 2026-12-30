@@ -19,9 +19,13 @@ function clock(seconds) {
 // While nothing plays, it shows a list of songs to choose from. While something plays or is paused, holding
 // it shows the ones that come next. `onPress` gets 'previous', 'play', 'next', 'queue' to ask for those, or
 // the id of a song. It returns what the PC answers.
-export function makePlayer({ id, span, onPress }) {
+export function makePlayer({ id, span: cells, high = 1, onPress }) {
   const element = make('div', 'player');
+  const span = Math.min(cells, 3); // from three on, everything fits side by side
+  const onTop = high > 1 && span < 3; // the cover
   element.dataset.span = span;
+  element.classList.toggle('on-top', onTop);
+  element.style.setProperty('--cells', cells);
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', 'Music player');
   const cover = make('span', 'cover');
@@ -233,7 +237,7 @@ export function makePlayer({ id, span, onPress }) {
       element.style.setProperty('--artist-size', artistSize);
       // Larger names get more of the height, and the three buttons under them less.
       const more = Math.min(1.6, Math.max(1, songSize * 0.53 + artistSize * 0.47));
-      element.style.gridTemplateRows = `${2 * more}fr ${5 - 2 * more}fr`;
+      element.style.gridTemplateRows = onTop ? `4.6fr ${2.5 * more}fr ${4.9 - 2.5 * more}fr` : `${2 * more}fr ${5 - 2 * more}fr`;
       clearTimeout(expecting);
       drawState(now.state);
       drawCover();

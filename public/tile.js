@@ -13,8 +13,10 @@ export function iconOf({ picture, icon }) {
   return image;
 }
 
+// Whether one tap starts it: a closed program for which someone chose that in the app on the PC.
+export const startsNow = ({ state, starts }) => state === 'closed' && Boolean(starts);
 // Whether there is something to choose in it: Start for a closed program, one of several things, or a time.
-export const canGrow = ({ state, choices, timer }) => state === 'closed' || choices?.list.length > 1 || Boolean(timer);
+export const canGrow = ({ state, choices, timer, starts }) => (state === 'closed' && !starts) || choices?.list.length > 1 || Boolean(timer);
 
 export function makeTile() {
   const element = document.createElement('button');

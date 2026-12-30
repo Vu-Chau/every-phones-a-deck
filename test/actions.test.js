@@ -59,7 +59,7 @@ test('the power button only offers, and never does anything by itself', async ()
 
 test('the standard layout fills fifteen spots', () => {
   const layout = checkLayout(STANDARD, ACTIONS.map(({ id }) => id));
-  const tiles = tilesOf(layout, (id) => ACTIONS.find((action) => action.id === id).wide || 1);
+  const tiles = tilesOf(layout, (id) => ACTIONS.find((action) => action.id === id));
   assert.ok(tiles.every(Boolean));
   assert.equal(tiles.reduce((sum, { span }) => sum + span, 0), 15);
 });

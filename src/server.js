@@ -18,7 +18,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   const busy = new Set(); // ids of buttons whose action is still running
   const looks = new Map(); // id -> how the button looks right now, when that can change
   let screenOn = true; // the PC's
-  function lookOf({ id, label, icon, picture, colour, player, logo, long }) {
+  function lookOf({ id, label, icon, picture, colour, player, logo, long, start }) {
     const { buttons, iconSize } = layout.get();
     const chosen = buttons.find((button) => button?.id === id) || {};
     return {
@@ -35,10 +35,11 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
       artistSize: chosen.artistSize,
       ...(long && { names: chosen.names || 'shrink', rest: chosen.rest || 'wrap' }),
       logo: chosen.logo === false ? undefined : logo,
+      starts: start && chosen.starts,
       ...looks.get(id),
     };
   }
-  const widthOf = (id) => byId.get(id).wide || 1;
+  const usualOf = (id) => byId.get(id);
 
   const tokenOf = (req) => /(?:^|;\s*)deck=([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
 
@@ -104,7 +105,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
         screenOn,
         columns: layout.get().columns,
         rows: layout.get().rows,
-        buttons: tilesOf(layout.get(), widthOf).map((tile) => tile && { ...lookOf(byId.get(tile.id)), span: tile.span }),
+        buttons: tilesOf(layout.get(), usualOf).map((tile) => tile && { ...lookOf(byId.get(tile.id)), ...tile }),
       });
     }
     // The picture that belongs to what is playing. The number at the end only makes the phone ask again.

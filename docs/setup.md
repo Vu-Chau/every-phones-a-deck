@@ -83,6 +83,7 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 ![The app on the PC: the buttons as they are on the phone, and a list of everything they can do](app.png)
 
 - **Move a button:** drag it to another place.
+- **Make a button larger or smaller:** pull the mark in its bottom right corner. Or click the button and use **−** and **+** for its width and height. Buttons in its way move to an empty spot. When there is none, they go back to the list on the right, and **Undo** brings them back. The music player needs a width of at least two. You can only do this on the PC, so nothing on the phone changes by accident.
 - **Give a button something else to do:** drag a function from the list on the right onto it.
 - **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back. Some buttons look different when something is off, muted or paused. They have a second row of colours for that.
 - **Make the icons larger or smaller:** move the slider **All icons**, below the buttons. To change only one, click that button and move **Icon size**. It then keeps its own size, until you click **Same as all**. When a text needs the space, a large icon becomes a little smaller by itself.
@@ -110,10 +111,11 @@ A profile is a set of buttons with a name. You could have one for gaming and one
 
 ### Go to a program, or start it
 
-A tap on a program's button brings its window to the front. It never starts a program that is closed. A closed program has a small triangle in the corner of its button:
+A tap on a program's button brings its window to the front. Usually it doesn't start a program that is closed, so that nothing opens by accident. A closed program has a small triangle in the corner of its button:
 
 - **Tap the triangle, or hold the button.** The button grows, and you can choose **Start**.
 - **Changed your mind?** Choose **Cancel**, tap beside it, or wait eight seconds.
+- **Would you rather start it with one tap?** Click the button in the app on the PC and switch on **Start it with one tap when it is closed**. That button then has no triangle. Each program has its own switch.
 
 ![A button that has grown, with Cancel and Start](start.png)
 
@@ -152,7 +154,7 @@ The list is short at first and grows while you listen. A song only gets on it wh
 
 The deck keeps these songs on your PC only. You choose what is in the list: click the player in the app on the PC, and switch **Liked songs** or **Last songs** on or off. Switching off **Last songs** also deletes the ones it has, and keeps no new ones.
 
-It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. With only two spots it leaves out the cover, and with one spot also the arrows.
+It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. You can also make it [larger or smaller](#5-choose-your-buttons). It needs a width of two, and then leaves out the cover. When it is two high, the cover is back, and larger.
 
 It starts in the red of YouTube Music, and you can give it another colour like any button. If you have YouTube Music as an app on your PC, its icon is on the corner of the cover. To take the icon off, click the player in the app on the PC and switch off **YouTube Music icon**.
 
@@ -374,7 +376,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | "Another key" while building the app | An app with another key is on the phone. Remove "Phone deck" from the phone and try again. |
 | The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Use the deck [without the cable](#7-without-the-cable-optional) and a normal charger, or try another port, a USB hub with its own power supply, or a less bright screen. |
 | One button says "Didn't work on the PC" | Click the icon near the clock with the right mouse button and choose **Open the log**. The last lines say what went wrong. |
-| A program's button says "isn't open" | A tap only goes to a program that is open. To start it, tap the small triangle or hold the button. |
+| A program's button says "isn't open" | A tap only goes to a program that is open. To start it, tap the small triangle or hold the button, or [switch on](#go-to-a-program-or-start-it) that one tap starts it. |
 | "Facebook isn't on this PC" | The button needs Facebook as an app. [How to get it](#go-to-a-program-or-start-it) |
 | "Steam isn't on this PC" | The Dota 2 button starts the game through Steam. Install Steam, or give that button something else to do. |
 | The antivirus program complains about AutoHotkey | Some do, because AutoHotkey can press keys. Allow it only if you got it from autohotkey.com. |

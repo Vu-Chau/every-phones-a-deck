@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { spansOf } from '../public/spans.js';
+import { areasOf, MOST } from '../public/spans.js';
 
 export const SIZES = [[2, 1], [3, 1], [2, 2], [5, 1], [3, 2], [4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [5, 4], [6, 4]]; // columns, rows
 export const ICON_SIZES = { least: 50, most: 175, usual: 100 }; // percent, also for the names in the music player
@@ -10,21 +10,27 @@ const NAME_LENGTH = 20;
 
 // A layout is { columns, rows, buttons }, with an `iconSize` for all its icons when that isn't the usual
 // one. Each button is null for an empty spot, or { id, on }. It can also have these of its own:
+// - `wide` and `high`, how many spots it covers, when that isn't the usual size
 // - `iconSize`, instead of the one for all
 // - `colour`, and `otherColour` for when it is off or paused
 // - `fit` for the cover in the music player, and `logo: false` to leave out the icon of a program
 // - `songSize` and `artistSize` for the names in the music player
+// - `starts: true` for a program that one tap starts when it is closed
 // - `liked: false` and `recent: false` for a player that doesn't offer the liked or the last songs
 // - `names` and `rest` for names that are too long
 const isWord = (value) => typeof value === 'string' && /^[a-z]{1,20}$/.test(value);
 const isIconSize = (value) => Number.isInteger(value) && value >= ICON_SIZES.least && value <= ICON_SIZES.most;
+const isSize = (value, most) => Number.isInteger(value) && value >= 1 && value <= most;
 function clean(button) {
   const words = ['colour', 'otherColour', 'fit', 'names', 'rest'].filter((key) => isWord(button[key]));
   return {
     id: button.id,
     on: button.on,
+    ...(isSize(button.wide, MOST.wide) && { wide: button.wide }),
+    ...(isSize(button.high, MOST.high) && { high: button.high }),
     ...Object.fromEntries(words.map((key) => [key, button[key]])),
     ...Object.fromEntries(['iconSize', 'songSize', 'artistSize'].filter((key) => isIconSize(button[key])).map((key) => [key, button[key]])),
+    ...(button.starts === true && { starts: true }),
     ...Object.fromEntries(['logo', 'liked', 'recent'].filter((key) => button[key] === false).map((key) => [key, false])),
   };
 }
@@ -58,11 +64,15 @@ export function checkProfiles(profiles, ids) {
 // What the phone shows, spot by spot: the id of a function, or null.
 export const shown = ({ columns, rows, buttons }) => Array.from({ length: columns * rows }, (_, i) => (buttons[i]?.on ? buttons[i].id : null));
 
-// The same as a list of buttons, each { id, span }, or null for an empty spot. A wide button is in it
-// once, and one that is off leaves its spots empty.
-export function tilesOf(layout, widthOf) {
+// The same as a list of buttons, each { id, span }, or null for an empty spot. `span` is how wide it is, and
+// `high` is there when it is more than one spot high. A large button is in it once, and one that is off
+// leaves its spots empty. The phone fills its rows in this order.
+export function tilesOf(layout, usualOf) {
   const ids = shown(layout);
-  return spansOf(layout, widthOf).flatMap((span, spot) => (ids[spot] ? [{ id: ids[spot], span }] : Array(span).fill(null)));
+  return areasOf(layout, usualOf).flatMap(({ spot: first, wide, high }, spot) => {
+    if (!ids[first]) return [null];
+    return first === spot ? [{ id: ids[spot], span: wide, ...(high > 1 && { high }) }] : [];
+  });
 }
 
 // Keeps the profiles, and which of them is on the phone.

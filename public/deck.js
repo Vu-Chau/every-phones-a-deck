@@ -1,5 +1,5 @@
 const { search } = new URL(import.meta.url);
-const { canGrow, makeTile } = await import(`/tile.js${search}`);
+const { canGrow, makeTile, startsNow } = await import(`/tile.js${search}`);
 const { grow, listenToTile } = await import(`/grow.js${search}`);
 const { makePlayer } = await import(`/player.js${search}`);
 const { aheadOf, makeTimer } = await import(`/timer.js${search}`);
@@ -245,15 +245,15 @@ export function start({ version, update }) {
     deck.replaceChildren(...list.map((now) => {
       if (!now) return document.createElement('span'); // an empty spot
       const button = now.player
-        ? makePlayer({ id: now.id, span: now.span, onPress: (choice) => press(now.id, { choice }) })
+        ? makePlayer({ id: now.id, span: now.span, high: now.high, onPress: (choice) => press(now.id, { choice }) })
         : makeTile();
       listenToTile(button.element, {
         canGrow: () => (now.player ? button.canHold() : canGrow(looks.get(now.id))),
         opens: () => looks.get(now.id).choices?.opens || looks.get(now.id).timer,
-        onTap: (event) => (now.player ? button.tap(event) : press(now.id)),
+        onTap: (event) => (now.player ? button.tap(event) : press(now.id, startsNow(looks.get(now.id)) ? { start: true } : {})),
         onGrow: () => (now.player ? button.hold() : growTile(now.id)),
       });
-      button.element.style.gridColumn = `span ${now.span}`;
+      button.element.style.gridArea = `span ${now.high || 1} / span ${now.span}`; // the grid fills its rows in this order
       buttons.set(now.id, button);
       show(now);
       return button.element;

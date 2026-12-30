@@ -1,10 +1,10 @@
-import { emptySpot, place, spansOf } from '/spans.js';
+import { areasOf, emptySpot, place, resize } from '/spans.js';
 import { iconOf, makeTile } from '/tile.js';
 
 const $ = (query) => document.querySelector(query);
 const deck = $('#deck');
 const list = $('aside');
-const functions = new Map(); // id -> { label, about, icon, picture, colour, wide, player, logo, town, other, long }
+const functions = new Map(); // id -> { label, about, icon, picture, colour, wide, least, player, logo, town, other, long, program }
 const past = []; // how it was before each change, for Undo
 let profiles; // [{ id, name, columns, rows, buttons: [{ id, on } or null] }], the same as in the file
 let layout; // the one of them that is on the phone, and in this app
@@ -21,17 +21,17 @@ const DARK = { id: 'dark', name: 'Dark' }; // how a button usually is when it is
 const logos = new Set(); // the icons of programs that this PC really has
 let version;
 let chosen = null; // the number of the chosen spot
-let dragged = null; // { spot } or { id }
+let dragged = null; // { spot } or { id }, or { pulled } for the corner of a button
 
 const spotsShown = () => layout.columns * layout.rows;
 const spotOf = (id) => layout.buttons.findIndex((button) => button?.id === id);
 const nameOf = (id) => functions.get(id).label;
-const widthOf = (id) => functions.get(id).wide || 1;
+const usualOf = (id) => functions.get(id);
 // How a function looks where it is now, with its own colour when it has one.
 function lookOf(id) {
-  const { colour, iconSize, logo } = layout.buttons[spotOf(id)] || {};
+  const { colour, iconSize, logo, starts } = layout.buttons[spotOf(id)] || {};
   const usual = functions.get(id);
-  return { ...usual, iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
+  return { ...usual, ...(starts && usual.program && { about: 'Goes to it, or starts it' }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
 }
 const inWords = (names) => new Intl.ListFormat('en').format(names);
 
@@ -112,13 +112,25 @@ function put(id, spot, { show = true } = {}) {
     return draw();
   }
   const next = structuredClone(layout);
-  const { spot: now, off } = place(next, id, spot, widthOf);
+  const { spot: now, off } = place(next, id, spot, usualOf);
   if (show) next.buttons[now].on = true;
-  const span = spansOf(next, widthOf)[now];
+  const { wide, high } = areasOf(next, usualOf)[now];
   chosen = now;
-  const where = span > 1 ? `buttons ${now + 1} to ${now + span}` : `button ${now + 1}`;
+  const where = wide > 1 && high === 1 ? `buttons ${now + 1} to ${now + wide}` : `button ${now + 1}`;
   const gone = off.length ? ` It took the place of ${inWords(off.map(nameOf))}.` : '';
   return change(`${nameOf(id)} is on ${where}.${gone}`, (copy) => { copy.buttons = next.buttons; });
+}
+
+// Gives a button another size. The ones in its way move to empty spots, or go back to the list.
+function stretch(spot, size) {
+  const { id } = layout.buttons[spot];
+  const next = structuredClone(layout);
+  const { spot: now, off } = resize(next, spot, size, usualOf);
+  const { wide, high } = areasOf(next, usualOf)[now];
+  chosen = now;
+  if (JSON.stringify(next) === JSON.stringify(layout)) return draw();
+  const gone = off.length ? ` There was no space left for ${inWords(off.map(nameOf))}. Undo brings ${off.length > 1 ? 'them' : 'it'} back.` : '';
+  return change(`${nameOf(id)} is ${wide} wide and ${high} high.${gone}`, (copy) => { copy.buttons = next.buttons; });
 }
 
 const takeOff = (spot) => change(`Took off ${nameOf(layout.buttons[spot].id)}.`, ({ buttons }) => { buttons[spot] = null; });
@@ -166,7 +178,55 @@ function makeDropPlace(element, accepts, drop) {
   });
 }
 
-function makeSpot(button, spot, span) {
+// The corner of a button. Pulling it makes the button larger or smaller.
+function makeHandle(element, { spot, high: rows, wide: columns }) {
+  const handle = Object.assign(document.createElement('span'), { className: 'handle', title: 'Pull to make it larger or smaller' });
+  const ghost = Object.assign(document.createElement('div'), { className: 'ghost' });
+  const [column, row] = [spot % layout.columns, Math.floor(spot / layout.columns)];
+  let size;
+  function pull({ clientX, clientY }) {
+    const box = deck.getBoundingClientRect();
+    const [x, y] = [(clientX - box.left - deck.clientLeft) / deck.clientWidth, (clientY - box.top - deck.clientTop) / deck.clientHeight];
+    const within = (value, least, most) => Math.min(most, Math.max(least, value));
+    const least = Math.min(usualOf(layout.buttons[spot].id).least || 1, layout.columns - column);
+    size = {
+      wide: within(Math.floor(x * layout.columns) - column + 1, least, layout.columns - column),
+      high: within(Math.floor(y * layout.rows) - row + 1, 1, layout.rows - row),
+    };
+    ghost.style.gridArea = `${row + 1} / ${column + 1} / span ${size.high} / span ${size.wide}`;
+    ghost.textContent = `${size.wide} wide, ${size.high} high`;
+  }
+  function end(save) {
+    if (!dragged?.pulled) return;
+    dragged = null;
+    element.draggable = true;
+    ghost.remove();
+    document.removeEventListener('keydown', escape, true);
+    if (save && (size.wide !== columns || size.high !== rows)) stretch(spot, size);
+  }
+  function escape(event) {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    end(false);
+  }
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    dragged = { pulled: true };
+    element.draggable = false; // or the browser would move the whole button
+    handle.setPointerCapture(event.pointerId);
+    document.addEventListener('keydown', escape, true);
+    pull(event);
+    deck.append(ghost);
+  });
+  handle.addEventListener('pointermove', (event) => { if (dragged?.pulled) pull(event); });
+  handle.addEventListener('pointerup', () => end(true));
+  handle.addEventListener('pointercancel', () => end(false));
+  handle.addEventListener('click', (event) => event.stopPropagation()); // that would choose the button, or let it go
+  return handle;
+}
+
+function makeSpot(button, area) {
+  const { spot, wide, high } = area;
   const tile = makeTile();
   const { element } = tile;
   if (button) {
@@ -174,12 +234,13 @@ function makeSpot(button, spot, span) {
     element.classList.toggle('off', !button.on);
     if (!button.on) element.querySelector('.label').textContent += ' (off)';
     makeDraggable(element, { spot });
+    element.append(makeHandle(element, area));
   } else {
     element.classList.add('empty');
     element.querySelector('.label').textContent = 'Empty';
   }
   element.dataset.spot = spot;
-  element.style.gridColumn = `span ${span}`;
+  element.style.gridArea = `span ${high} / span ${wide}`; // the grid fills its rows in this order
   element.setAttribute('aria-pressed', String(chosen === spot));
   element.addEventListener('click', () => {
     chosen = chosen === spot ? null : spot;
@@ -210,7 +271,7 @@ function makeFunction(id) {
       chosen = spot;
       return draw();
     }
-    const empty = emptySpot(layout, id, widthOf);
+    const empty = emptySpot(layout, id, usualOf);
     if (empty >= 0) return put(id, empty);
     return say(`Choose a button first, then click ${label} to put it there.`);
   });
@@ -240,12 +301,14 @@ function drawChosen() {
   $('#looks').classList.toggle('unused', !about);
   for (const part of ['#player', '#song-sizes', '#offers']) $(part).hidden = !usual?.player;
   $('#other').hidden = !usual?.other;
+  $('#program').hidden = !usual?.program;
   $('#weather').hidden = !usual?.town;
   $('#long').hidden = !usual?.long;
   $('#which').textContent = usual?.long || '';
   if (!usual?.town) $('#towns').replaceChildren();
   if (!about) return;
   $(`#colours [value="${about.colour}"]`).checked = true;
+  drawArea();
   drawSize('#icon-size', about.iconSize);
   $('#same').hidden = !button.iconSize;
   if (usual.other) {
@@ -263,10 +326,31 @@ function drawChosen() {
   }
   $('#logo').parentElement.hidden = !logos.has(usual.logo);
   $('#logo').checked = button.logo !== false;
+  $('#starts').checked = Boolean(button.starts);
   $('#liked').checked = button.liked !== false;
   $('#recent').checked = button.recent !== false;
   drawSize('#song-size', button.songSize);
   drawSize('#artist-size', button.artistSize);
+}
+
+// How many spots the chosen button covers, and what else is possible.
+function drawArea() {
+  const area = areasOf(layout, usualOf)[chosen];
+  const { least = 1 } = usualOf(layout.buttons[chosen].id);
+  for (const button of document.querySelectorAll('#area button')) {
+    const { part, step } = button.dataset;
+    const size = area[part] + Number(step);
+    button.disabled = size < (part === 'wide' ? least : 1) || size > (part === 'wide' ? layout.columns : layout.rows);
+    button.parentElement.querySelector('output').textContent = `${area[part]} ${part}`;
+  }
+  $('#least').textContent = least > 1 ? `It needs a width of ${least}.` : '';
+}
+for (const button of document.querySelectorAll('#area button')) {
+  button.addEventListener('click', () => {
+    const { wide, high } = areasOf(layout, usualOf)[chosen];
+    const { part, step } = button.dataset;
+    stretch(chosen, { wide, high, [part]: { wide, high }[part] + Number(step) });
+  });
 }
 
 // The sliders for sizes: the icons of all buttons, the icon of the chosen one, and the names in the music
@@ -389,9 +473,8 @@ const makeWays = (key, list, words) => list.map(({ id, name }) => {
 });
 
 function draw() {
-  const spans = spansOf(layout, widthOf);
-  if (chosen !== null && chosen >= spotsShown()) chosen = null;
-  while (chosen !== null && !spans[chosen]) chosen -= 1; // a wide button took this spot too
+  const areas = areasOf(layout, usualOf);
+  if (chosen !== null) chosen = areas[chosen]?.spot ?? null; // a large button can have taken this spot too
   const focused = document.activeElement?.dataset;
   const again = focused?.spot ? `[data-spot="${focused.spot}"]` : (focused?.id && `[data-id="${focused.id}"]`) || (focused?.profile && `[data-profile="${focused.profile}"]`);
 
@@ -408,7 +491,7 @@ function draw() {
 
   deck.style.setProperty('--columns', layout.columns);
   deck.style.setProperty('--rows', layout.rows);
-  deck.replaceChildren(...spans.flatMap((span, spot) => (span ? [makeSpot(layout.buttons[spot], spot, span)] : [])));
+  deck.replaceChildren(...areas.filter((area, spot) => area.spot === spot).map((area) => makeSpot(layout.buttons[area.spot], area)));
   const onPhone = new Set(layout.buttons.slice(0, spotsShown()).filter((button) => button?.on).map(({ id }) => id));
   const ids = [...functions.keys()];
   $('#used').replaceChildren(...ids.filter((id) => onPhone.has(id)).map(makeFunction));
@@ -430,6 +513,10 @@ $('#chosen input').addEventListener('change', ({ target }) => {
 $('#clear').addEventListener('click', () => takeOff(chosen));
 $('#undo').addEventListener('click', undo);
 $('#usual').addEventListener('click', () => paint(functions.get(layout.buttons[chosen].id).colour));
+$('#starts').addEventListener('change', ({ target }) => change(`${nameOf(layout.buttons[chosen].id)}: ${target.checked ? 'one tap starts it when it is closed.' : 'only the small triangle starts it, or holding the button.'}`, ({ buttons }) => {
+  if (target.checked) buttons[chosen].starts = true;
+  else delete buttons[chosen].starts;
+}));
 $('#liked').addEventListener('change', ({ target }) => change(`Liked songs are ${target.checked ? 'in' : 'no longer in'} the list.`, ({ buttons }) => {
   if (target.checked) delete buttons[chosen].liked;
   else buttons[chosen].liked = false;

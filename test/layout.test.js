@@ -57,8 +57,8 @@ test('only a layout that is possible is accepted', () => {
 });
 
 test('a button can have looks of its own, and nothing else', () => {
-  const [mine, odd, plain] = checkLayout({ ...size, buttons: [{ id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', logo: false, iconSize: 150, songSize: 130, artistSize: 80, liked: false, recent: false }, { id: 'b', on: true, iconSize: 900, songSize: 20, artistSize: '1', liked: 0, recent: true, colour: 'red;}', otherColour: 'a b', fit: 7, names: '', rest: 'A', logo: 1, more: 'x' }, { id: 'c', on: false, iconSize: '80' }] }, ids).buttons;
-  assert.deepEqual(mine, { id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', iconSize: 150, songSize: 130, artistSize: 80, logo: false, liked: false, recent: false });
+  const [mine, odd, plain] = checkLayout({ ...size, buttons: [{ id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', logo: false, iconSize: 150, songSize: 130, artistSize: 80, liked: false, recent: false, wide: 2, high: 4, starts: true }, { id: 'b', on: true, wide: 7, high: 0, starts: 1, iconSize: 900, songSize: 20, artistSize: '1', liked: 0, recent: true, colour: 'red;}', otherColour: 'a b', fit: 7, names: '', rest: 'A', logo: 1, more: 'x' }, { id: 'c', on: false, iconSize: '80' }] }, ids).buttons;
+  assert.deepEqual(mine, { id: 'a', on: true, wide: 2, high: 4, starts: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', iconSize: 150, songSize: 130, artistSize: 80, logo: false, liked: false, recent: false });
   assert.deepEqual(odd, { id: 'b', on: true });
   assert.deepEqual(plain, { id: 'c', on: false });
 });
