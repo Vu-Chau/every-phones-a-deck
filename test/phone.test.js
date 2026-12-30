@@ -20,6 +20,7 @@ test('the cable comes first, and Wi-Fi takes over without it', () => {
   assert.equal(pickPhone(WIFI + CABLE), 'ABC123');
   assert.equal(pickPhone('10.0.0.5:40001\tdevice\n10.0.0.6:40002\tdevice\n', '10.0.0.6:40002'), '10.0.0.6:40002');
   assert.equal(cableOf(WIFI), undefined);
+  assert.equal(cableOf('adb-ABC123._adb._tcp\tdevice\n'), undefined, 'the older kind of name on a network');
   assert.equal(cableOf(`List of devices attached\r\n${WIFI}ABC123\tdevice\r\n`), 'ABC123');
   assert.equal(pickPhone(CABLE + WIFI, 'ABC123'), 'ABC123');
   assert.equal(pickPhone(WIFI, 'ABC123'), wifi);

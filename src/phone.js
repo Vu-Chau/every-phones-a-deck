@@ -8,7 +8,7 @@ const RETRY_MS = 5000;
 
 // The phone tool lists the same phone twice when it's on the cable and on Wi-Fi.
 // The cable comes first. Otherwise stay with the current connection while it lasts.
-export const onWifi = (serial) => /:\d+$|\._adb-tls-/.test(serial);
+export const onWifi = (serial) => /:\d+$|\._adb[.-]/.test(serial); // an address, or a name on the network
 const readyIn = (list) => list.split(/\r?\n/).map((line) => line.split('\t'))
   .filter(([serial, state]) => state === 'device' && !serial.startsWith('emulator-'))
   .map(([serial]) => serial);
@@ -97,8 +97,8 @@ const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
 // Lets the phone reach this PC's page through that connection. If the page is already open there,
 // it comes back by itself. Otherwise this opens it: in our own app, or in Chrome without the app.
 // With our app on the phone, a page that is still open in Chrome doesn't count.
-// Only the cable proves which phone it is. So over Wi-Fi this never sends a code that pairs: a device
-// that pretends to be the phone gets a page that can do nothing.
+// Over Wi-Fi this never sends a code that pairs, because anyone there could pretend to be the phone.
+// Such a device gets a page that can do nothing. On the cable, someone has plugged it in.
 export async function openOnPhone({ adb, serial, port, newCode, pageIsOpen }) {
   const onPhone = (...args) => run(adb, ['-s', serial, ...args], { windowsHide: true, timeout: 15000 });
   await onPhone('reverse', `tcp:${port}`, `tcp:${port}`);

@@ -42,11 +42,14 @@ export function letIn(req, res, port) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'");
-  const { host, origin } = req.headers;
+  const { host, origin, 'sec-fetch-site': from, 'sec-fetch-dest': as } = req.headers;
   // Other websites must not reach this server through a name that points at this PC, and a page from
   // anywhere else can't change or press anything.
   const known = host === `localhost:${port}` || host === `127.0.0.1:${port}`;
-  if (!known || (req.method !== 'GET' && origin !== `http://${host}`)) {
+  // Nor may it look for pictures or files here, which would tell it what is on this PC. A browser says
+  // so in these headers. Opening the page itself stays possible, because that is what the PC does.
+  const lookingIn = from !== undefined && from !== 'same-origin' && from !== 'none' && as !== 'document';
+  if (!known || lookingIn || (req.method !== 'GET' && origin !== `http://${host}`)) {
     send(res, 403, { message: 'Not allowed' });
     return undefined;
   }

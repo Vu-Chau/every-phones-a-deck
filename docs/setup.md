@@ -33,7 +33,7 @@ Both are free.
 
 1. **[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)**. You get a file called `phone-deck.zip`.
 2. Open your Downloads folder. Click the ZIP file with the **right** mouse button and choose **Properties**. At the bottom, tick **Unblock** if you see it, then click OK. Windows is careful with files from the internet, and this tells it that you trust this one.
-3. Click the ZIP file with the right mouse button again and choose **Extract All**. As the place, type `C:\phone-deck` and click Extract.
+3. Click the ZIP file with the right mouse button again and choose **Extract All**. Windows suggests a place such as `C:\Users\Anna\Downloads\phone-deck`. Take out the word `Downloads\`, so that it says `C:\Users\Anna\phone-deck`, and click Extract. Other people who have an account on this PC can't change what is in there.
 
 **You should see** a folder with files such as `Set up` and `README`.
 
@@ -52,6 +52,8 @@ The PC talks to the phone through a setting called **USB debugging**. It lets a 
 Don't connect the phone yet. That comes in the next step.
 
 > Only allow your own PC. If you stop using the deck, turn USB debugging off again.
+>
+> An old phone with few apps is best. The deck trusts what runs on it: a bad app on the same phone could press your buttons.
 
 ## 4. Set it up
 
@@ -234,7 +236,15 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 downloads\platform-tools\adb shell locksettings set-disabled true
 ```
 
-Anyone who picks up the phone can then use it, so do this only with a phone that has nothing private on it.
+Anyone who picks up the phone can then use it, see the password of your Wi-Fi in its settings, and allow another PC. So do this only with a phone that has nothing private on it and stays at home.
+
+**If the phone is lost or you give it away.** Near your PC, someone who has it could still press your buttons over the Wi-Fi. To stop that:
+
+1. In the project's folder, open `installed`, then `data`, then `secrets`.
+2. Delete `paired.json`, and `wifi.json` if it is there.
+3. Click the icon near the clock with the right mouse button and choose **Restart the deck**.
+
+Your next phone pairs by itself on the cable. When you give the phone away, also reset it to how it came from the factory.
 
 **What to keep a copy of.** Everything that is only yours is in these places. The deck also works without them; you would only have to set those things up again.
 

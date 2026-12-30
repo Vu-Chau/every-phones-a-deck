@@ -7,6 +7,17 @@ Set-Location (Split-Path $PSScriptRoot)
 function Say([string]$Text, [string]$Colour = 'Gray') { Write-Host $Text -ForegroundColor $Colour }
 function Stop-Here([string]$Text) { Say "`n$Text" 'Yellow'; exit 1 }
 
+# Whether every account on this PC can change this folder. That is so for new folders in C:\ and on
+# other drives. Someone with another account could then make the deck run something else.
+function Test-OpenToOthers([string]$Folder) {
+  $others = 'S-1-1-0', 'S-1-5-11', 'S-1-5-32-545' # Everyone, everyone who signed in, Users
+  foreach ($rule in (Get-Acl $Folder).GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+    $canChange = $rule.FileSystemRights -band [Security.AccessControl.FileSystemRights]::WriteData
+    if ($rule.AccessControlType -eq 'Allow' -and $canChange -and $others -contains $rule.IdentityReference.Value) { return $true }
+  }
+  return $false
+}
+
 # Waits until the phone is connected and has allowed this PC.
 function Wait-ForPhone([string]$Adb) {
   $said = ''
@@ -61,6 +72,10 @@ try {
   & "$PSScriptRoot\download.ps1" phone-tool
 
   Say "`n4. The deck" 'White'
+  if (Test-OpenToOthers $PWD.Path) {
+    Say 'Every account on this PC can change this folder, and with it what the deck does.' 'Yellow'
+    Say "If someone else has an account here, close this window, move the folder to $env:USERPROFILE and double-click this file there." 'Yellow'
+  }
   Say 'Testing it on this PC. This takes a moment.'
   node tools/release.js --from-setup
   if ($LASTEXITCODE -and -not (Test-Path "$($places.deck)\current.txt")) { Stop-Here 'The deck is not ready. The lines above say why.' }

@@ -93,6 +93,15 @@ test('other websites are refused, even in a paired browser', async () => {
   assert.equal(presses, before);
 });
 
+test("another website can't look for files here, but the page itself opens", async () => {
+  const get = async (from, as) => (await ask('GET', '/version', { headers: { 'Sec-Fetch-Site': from, 'Sec-Fetch-Dest': as } })).status;
+  for (const as of ['image', 'script', 'iframe', 'object', 'empty']) assert.equal(await get('cross-site', as), 403, as);
+  assert.equal(await get('same-site', 'image'), 403, 'another port on this PC');
+  assert.equal(await get('same-origin', 'image'), 200);
+  assert.equal(await get('none', 'document'), 200);
+  assert.equal(await get('cross-site', 'document'), 200, 'the PC opens it in Chrome like this');
+});
+
 test('a failure stays vague on the phone', async () => {
   const res = await press('broken', { Cookie: await pair() });
   assert.equal(res.status, 500);

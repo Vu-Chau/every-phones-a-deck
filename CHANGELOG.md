@@ -2,6 +2,15 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
+## Next
+
+After a second safety check:
+
+- **The guide puts the deck in your own user folder.** In `C:\phone-deck`, other people with an account on the same PC could change it. Set up now warns about such a folder.
+- **Websites can no longer find out** through the deck which programs are on your PC. They never could press a button.
+- **What to do when the phone is lost,** and what the deck trusts, are in the guide and in [how it works](docs/architecture.md#what-it-trusts).
+- Folders with letters such as é in their name work.
+
 ## 1.0.0 (30 December 2026)
 
 The first version for everyone.

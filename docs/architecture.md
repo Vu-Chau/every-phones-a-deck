@@ -313,13 +313,23 @@ The file holds only what is in Git, so no settings, keys or saved buttons.
 These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
 
 - **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, and only one that exists counts.
-- **Only what is on the phone right now works.** A function that you took off the phone, or that is only in another profile, is refused.
+- **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
 - **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
-- **Pairing only works over the cable,** because only the cable proves which phone it is.
+- **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
 - **Only a paired phone works,** and only the PC can start the pairing.
-- **Other websites are kept out.** The server refuses other host names, and requests that come from another page. Its own page may not load anything from elsewhere.
+- **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
+
+### What it trusts
+
+No rule covers these, so it is good to know them:
+
+- **The other apps on the phone.** For the phone, the deck is whatever answers at `localhost`. A bad app there could pose as the deck, take over the pairing and press the buttons. It gets no further than the fixed list.
+- **Whoever holds the phone.** The guide says what to do when it is lost.
+- **Whatever is plugged into the PC as a phone.** `adb` lets the phone check the PC, but not the other way round.
+- **Other accounts on the PC.** They can open the app on port 8486 and use `adb`, but not press a button. If they can change the project's folder, they can make the deck run anything. That is why the guide puts it in the user's own folder, and why `Set up.cmd` warns about any other.
+- **The Wi-Fi, for working at all.** A device that poses as the phone can't press anything, but it can keep the real phone from connecting.
 
 ## Ports
 
