@@ -33,7 +33,7 @@ On your phone and PC it is simply called "Phone deck".
 
 ## Use it
 
-The deck starts with Windows and opens on the phone when the phone is connected, with the cable or, after [one more step](docs/setup.md#7-without-the-cable-optional), over your Wi-Fi. After five minutes without a touch, the phone goes black; one tap brings the buttons back.
+The deck starts with Windows and opens on the phone when the phone is connected, with the cable or, after [one more step](docs/setup.md#7-without-the-cable-optional), over your Wi-Fi. The phone stays awake as long as the deck is on, so leave it on a charger. After five minutes without a touch, the buttons dim a little to spare the screen, and they still work with one tap. When the PC is off, the phone goes black until the PC is back.
 
 Click the icon with four coloured squares near the clock to **choose what each button does** and to make profiles. With the right mouse button, that icon also restarts or pauses the deck, and opens the log.
 

@@ -4,7 +4,7 @@ const { grow, listenToTile } = await import(`/grow.js${search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
 const RETRY_MS = 3000;
-const DARK_AFTER_MS = 5 * 60 * 1000; // without a touch
+const REST_AFTER_MS = 5 * 60 * 1000; // without a touch
 const SECOND_TAP_MS = 400;
 
 const deck = document.querySelector('#deck');
@@ -38,9 +38,11 @@ async function keepAwake() {
 }
 
 // A layer over the buttons, for two things:
-// - The phone itself only wakes with a double tap or its power button. So it stays on, and the page
-//   goes black instead, which on this kind of screen (AMOLED) means the pixels are off. One tap
-//   brings the buttons back.
+// - The phone never sleeps, because it only wakes with a double tap or its power button. Without a
+//   touch for a while, the page rests instead. While the PC is there, the buttons stay visible and
+//   only dim, which is easier on the screen, and a tap still presses. Without the PC there is nothing
+//   to press, so the page goes black: on this kind of screen (AMOLED) that means the pixels are off.
+//   A tap brings it back, and so does the PC.
 // - When the page comes into view, the PC taps the phone once, so it goes full screen by itself.
 // The layer catches those taps, and the second tap of a double tap, so none of them press a button.
 function makeLayer() {
@@ -49,15 +51,19 @@ function makeLayer() {
   let idle;
   let clear;
   let expectingTap = false;
+  let withPc = false;
 
   function light() {
     clearTimeout(clear);
+    if (layer.classList.contains('dim')) layer.hidden = true; // so that this tap reaches the button
+    layer.classList.remove('dim');
     layer.classList.add('lifted');
     clearTimeout(idle);
     idle = setTimeout(() => {
       layer.classList.remove('lifted');
+      layer.classList.toggle('dim', withPc);
       layer.hidden = false;
-    }, DARK_AFTER_MS);
+    }, REST_AFTER_MS);
   }
   function hideSoon() {
     clearTimeout(clear);
@@ -71,10 +77,17 @@ function makeLayer() {
   layer.addEventListener('pointerup', released);
   layer.addEventListener('pointercancel', hideSoon);
 
+  function wake() {
+    light();
+    hideSoon();
+  }
+
   return {
-    wake() {
-      light();
-      hideSoon();
+    wake,
+    pcIsThere(now) {
+      if (withPc === now) return;
+      withPc = now;
+      wake();
     },
     async fill() {
       if (!canFill() || expectingTap) return;
@@ -149,10 +162,15 @@ export function start({ version, update }) {
     if (grown?.id === now.id && !canGrow(now)) grown.close(); // it was opened in the meantime
   }
 
+  function lose() {
+    showWaiting();
+    layer.pcIsThere(false);
+  }
   function heard() {
     notice.hidden = true;
+    layer.pcIsThere(true);
     clearTimeout(silence);
-    silence = setTimeout(showWaiting, SILENCE_MS);
+    silence = setTimeout(lose, SILENCE_MS);
   }
   function loadSoon() {
     clearTimeout(again);
@@ -208,7 +226,7 @@ export function start({ version, update }) {
     events.addEventListener('reload', () => update(`dev-${Date.now()}`)); // only while working on the page
     events.onerror = () => {
       lost = true;
-      showWaiting();
+      lose();
       if (events.readyState === EventSource.CLOSED) loadSoon();
     };
   }
@@ -221,7 +239,7 @@ export function start({ version, update }) {
       justSeen = false;
     } catch {
       if (stopped) return;
-      showWaiting();
+      lose();
       loadSoon();
     }
   }

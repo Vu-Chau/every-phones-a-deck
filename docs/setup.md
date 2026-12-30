@@ -110,6 +110,14 @@ A tap on a program's button brings its window to the front. It never starts a pr
 
 ![A button that has grown, with Cancel and Start](start.png)
 
+### The phone stays awake
+
+As long as the deck on the PC is on, the phone doesn't sleep and the buttons stay visible. Leave the phone on a charger, because its screen is on all day.
+
+- **After five minutes without a touch, the buttons dim a little.** The same bright picture all day can leave marks on some screens. A tap on a dimmed button works right away, and everything is bright again.
+- **When the PC is off or out of reach,** the phone says "Waiting for the PC" and goes black after five minutes. The buttons come back by themselves together with the PC.
+- **To let the phone sleep anyway,** press its power button.
+
 ## 6. The Android app (optional)
 
 Without the app, the buttons are a page in Chrome. The app does the same, but opens straight in full screen, always lies on its side and keeps the screen on.

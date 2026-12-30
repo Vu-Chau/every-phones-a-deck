@@ -63,6 +63,7 @@ body:has(#notice:not([hidden])) #deck { filter: grayscale(1); }
 
 #dark { position: fixed; inset: 0; z-index: 1; background: #000; animation: nightfall 1s; touch-action: none; }
 #dark.lifted { opacity: 0; animation: none; }
+#dark.dim { opacity: .4; pointer-events: none; }
 @keyframes nightfall { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

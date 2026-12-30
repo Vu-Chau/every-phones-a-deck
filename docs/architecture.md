@@ -257,7 +257,8 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | Add a drawn icon | `public/icons.js` |
 | Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js` |
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
-| How long until the phone goes black | `DARK_AFTER_MS` in `public/deck.js` |
+| How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
+| How dark dimmed buttons are | `#dark.dim` in `public/deck.css` |
 | Other sizes to choose from | `SIZES` in `src/layout.js` |
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
 | A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The button Profile is the example. |
