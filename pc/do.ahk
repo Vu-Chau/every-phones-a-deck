@@ -76,6 +76,8 @@ ToggleMicrophones() {
         mute := mute || !IsMuted(microphone)
     for microphone in microphones
         SetMuted(microphone, mute)
+    if microphones.Length
+        Run '"' A_AhkPath '" "' A_ScriptDir '\note.ahk" ' (mute ? "muted" : "on")
 }
 
 WakeScreen() {

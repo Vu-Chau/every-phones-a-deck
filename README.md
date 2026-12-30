@@ -2,7 +2,7 @@
 
 Turn an old Android phone into a control panel for your Windows PC: a touchscreen full of your own buttons.
 
-It started as a way to recycle an old Samsung Galaxy A70 instead of buying something new. A stream controller such as the Elgato Stream Deck is pretty pricey, and its keys stay where they are. An old phone already has everything this needs: a touchscreen, a USB port and a small processor. So give yours a second life. No old phone? A cheap used one will do, because all the real work happens on the PC.
+It started as a way to recycle an old Samsung Galaxy A70 instead of buying something new. A stream controller such as the Elgato Stream Deck is pretty pricey, and its keys stay where they are. An old phone already has everything this needs: a touchscreen, a USB port and a small processor. So give yours a second life. No old phone? A cheap one will do, because all the real work happens on the PC.
 
 ![The phone with fifteen buttons](docs/phone.png)
 
@@ -10,6 +10,19 @@ It started as a way to recycle an old Samsung Galaxy A70 instead of buying somet
 - **You choose the buttons** in an app on the PC. Drag them around, and the phone changes right away.
 - **The buttons show how things are.** Mute with your keyboard, and the phone shows it too.
 - **It stays between your phone and your PC.** It works over the USB cable, without an account and without the internet.
+
+## What it costs
+
+Prices in Australia, December 2026:
+
+| What | About |
+|---|---|
+| The phone in your drawer | nothing |
+| A new cheap phone, such as the [Optus X Entry](https://www.officeworks.com.au/shop/officeworks/p/optus-x-entry-4g-prepaid-phone-optxentry): 6-inch touchscreen, Android 15 Go | 79 AUD |
+| Ajazz AKP153, 15 keys | 100 AUD |
+| Elgato Stream Deck, 15 keys | 170 to 190 AUD |
+
+That phone is only an example, and nobody has tried it with the deck yet. It is locked to one network, but that doesn't matter: the deck needs no SIM card. What you give up is real keys that you can feel. What you get is a screen with 6 to 24 buttons, in any order you like.
 
 On your phone and PC it is simply called "Phone deck".
 

@@ -74,7 +74,7 @@ sequenceDiagram
   else all good
     Server->>Pc: toggleMicrophones()
     Pc->>Do: start with "mics"
-    Do->>Windows: mute every microphone
+    Do->>Windows: mute every microphone, show a note at the mouse
     Watch->>Windows: looks every 0.4 seconds
     Watch-->>Pc: "mics muted"
     Pc-->>Server: the new look of the button
