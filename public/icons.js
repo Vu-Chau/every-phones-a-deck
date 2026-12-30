@@ -31,6 +31,7 @@ const ICONS = {
   louder: `${SPEAKER}<path d="M16 12h5M18.5 9.500v5"/>`,
   sound: `${SPEAKER}<path d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>`,
   'sound-off': `${SPEAKER}<path d="M16 9.500l5 5M21 9.500l-5 5"/>`,
+  speakers: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14.500" r="3.500"/><path d="M12 7h.01"/>',
   screenshot: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3.2"/>',
 };
 

@@ -7,6 +7,7 @@
 ; Only looks: writes "mics on", "mics muted" or "mics none" each time the microphones change,
 ; "default 1" when the first of the given microphones is the Windows default (0 = none of them),
 ; "sound 40" (percent) or "sound muted", and "screen on" or "screen off" each time Windows turns the screen on or off.
+; "speakers" has the id of the default ones, then the id and the name of each that is connected, with tabs.
 ; It also writes "dota open" or "dota closed", and the same for the other programs in programs.ahk,
 ; and "unikey on" (Vietnamese), "unikey off" (English), "unikey unknown" or "unikey closed".
 ; Stops by itself when the deck (its process id is the first argument) is gone.
@@ -22,6 +23,8 @@ LookAtPrograms()
 SetTimer(LookAtPrograms, 700)
 LookAtUniKey()
 SetTimer(LookAtUniKey, 300)
+LookAtSpeakers()
+SetTimer(LookAtSpeakers, 600)
 
 ; Windows reports the screen itself, and once right away with how it is now.
 guid := Buffer(16)
@@ -42,7 +45,7 @@ OnPower(wParam, lParam, *) {
 
 Report(line) {
     try
-        FileAppend(line "`n", "*")
+        FileAppend(line "`n", "*", "UTF-8-RAW")
     catch
         ExitApp
 }
@@ -77,6 +80,22 @@ LookAtPrograms() {
         last[name] := state
         Report(name " " state)
     }
+}
+
+LookAtSpeakers() {
+    static last := "", names := Map()
+    try {
+        line := DefaultDeviceId(0, 0)
+        for device in ActiveSpeakers() {
+            id := DeviceId(device)
+            if !names.Has(id)
+                names[id] := StrReplace(DeviceName(device), "`t", " ")
+            line .= "`t" id "`t" names[id]
+        }
+    } catch
+        return   ; some were just plugged in or out, look again next time
+    if (line != last)
+        Report("speakers " (last := line))
 }
 
 LookAtUniKey() {

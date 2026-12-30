@@ -127,9 +127,18 @@ It starts in the red of YouTube Music, and you can give it another colour like a
 
 It can't like a song or choose a playlist, because Windows doesn't offer that. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
 
+### Speakers: change where the sound comes out
+
+Drag **Speakers** from the list onto a button. It shows the name of the ones in use, such as your headset or the speakers on your desk.
+
+- **Tap it** to go back to the ones you used before. Another tap changes again, so two taps bring you back.
+- **Tap the small triangle, or hold the button,** to choose from all that are connected. A screen with speakers inside counts too.
+
+The first time, the deck doesn't know yet which ones you used before. Choose them once with the triangle. It also notices when you change them in Windows.
+
 ### UniKey: Vietnamese or English
 
-If you type Vietnamese with [UniKey](https://www.unikey.org/), drag **UniKey** from the list onto a button. A tap changes between Vietnamese and English, the same as a click on UniKey's icon near the clock. The button shows a V for Vietnamese or an E for English, also after you change it with the keyboard.
+If you type Vietnamese with [UniKey](https://www.unikey.org/), drag **UniKey** from the list onto a button. A tap changes between Vietnamese and English, the same as a click on UniKey's icon near the clock. The button shows UniKey's own V for Vietnamese or E for English, also after you change it with the keyboard.
 
 UniKey has to be open. The button was made with UniKey 4.3 RC5 for 64-bit Windows. With another version a tap should still work, but then the button can't show which language is on.
 

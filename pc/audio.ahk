@@ -1,12 +1,15 @@
 #Requires AutoHotkey v2.0
-; Shared by the scripts here: looks up the microphones Windows knows.
+; Shared by the scripts here: looks up the microphones and speakers Windows knows.
 
 AudioDevices() => ComObject("{BCDE0395-E52F-467C-8E3D-C4579291692E}", "{A95664D2-9614-4F35-A746-DE8DB63617E6}")
 
-; All microphones that are plugged in and enabled
-ActiveMicrophones() {
+; All that are plugged in and enabled
+ActiveMicrophones() => ActiveDevices(1)
+ActiveSpeakers() => ActiveDevices(0)
+
+ActiveDevices(kind) {   ; 0 = speakers, 1 = microphones
     list := []
-    ComCall(3, AudioDevices(), "Int", 1, "UInt", 1, "Ptr*", &p := 0)   ; 1 = recording, 1 = active
+    ComCall(3, AudioDevices(), "Int", kind, "UInt", 1, "Ptr*", &p := 0)   ; the last 1 = active
     found := ComValue(13, p)
     ComCall(3, found, "UInt*", &count := 0)
     loop count {
@@ -17,12 +20,19 @@ ActiveMicrophones() {
 }
 
 ; role: 0 and 1 = normal use, 2 = calls. Returns "" when there is none.
-DefaultMicrophoneId(role) {
+DefaultMicrophoneId(role) => DefaultDeviceId(1, role)
+DefaultDeviceId(kind, role) {
     try {
-        ComCall(4, AudioDevices(), "Int", 1, "Int", role, "Ptr*", &d := 0)
+        ComCall(4, AudioDevices(), "Int", kind, "Int", role, "Ptr*", &d := 0)
         return DeviceId(ComValue(13, d))
     }
     return ""
+}
+
+; Microsoft doesn't document this part. Common sound-switching tools use the same call.
+SetDefault(id, role) {
+    policy := ComObject("{870AF99C-171D-4F9E-AF0D-E63DF40C2BC9}", "{F8679F50-850A-41CF-9C72-430F290290C8}")
+    ComCall(13, policy, "WStr", id, "Int", role)
 }
 
 DeviceId(device) {

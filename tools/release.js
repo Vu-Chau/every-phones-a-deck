@@ -5,11 +5,12 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ACTIONS } from '../src/actions.js';
+import { picturesOf } from '../src/web.js';
 import { ADB, AHK, HOME, PORT, ROOT } from '../src/config.js';
 
 const KEEP = 3;
 const withGit = fs.existsSync(path.join(ROOT, '.git'));
-const OWN = ['.git', 'node_modules', 'build', 'downloads', 'installed', 'layout.json', 'pictures', 'places.json', 'secrets', 'settings.local.json']; // never in a release
+const OWN = ['.git', 'node_modules', 'build', 'downloads', 'installed', 'layout.json', 'pictures', 'places.json', 'secrets', 'settings.local.json', 'speakers.json']; // never in a release
 const at = (...parts) => path.join(HOME, ...parts);
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 const stop = (text) => { console.error(text); process.exit(1); };
@@ -46,7 +47,7 @@ for (const [name, always] of [['settings.local.json', true], ['secrets/paired.js
 }
 fs.writeFileSync(at('data', 'places.json'), JSON.stringify({ adb: ADB, ahk: AHK }, null, 2)); // for the deck
 fs.writeFileSync(at('data', 'node.txt'), process.execPath); // for the startup app
-if (ACTIONS.flatMap(({ picture, logo }) => [picture, logo]).some((name) => name && !fs.existsSync(at('data', 'pictures', `${name}.png`)))) {
+if (picturesOf(ACTIONS).some((name) => !fs.existsSync(at('data', 'pictures', `${name}.png`)))) {
   execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'tools', 'program-icons.ps1'), '-Folder', at('data', 'pictures')], { stdio: 'pipe' });
 }
 

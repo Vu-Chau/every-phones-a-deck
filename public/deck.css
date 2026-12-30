@@ -87,7 +87,8 @@ body {
 .panel.many { grid-template-rows: auto 1fr; overflow: auto; }
 .panel.many .icon { display: none; }
 .panel.many .choices { grid-template-columns: 1fr 1fr; }
-.panel.many .strong::before { content: "\2713\00a0"; } /* a tick: this one is on the phone now */
+.panel.many button { font-size: 1.25rem; line-height: 1.1; overflow-wrap: anywhere; } /* names can be long */
+.panel.many .strong::before { content: "\2713\00a0"; } /* a tick: this one is in use now */
 .panel button { min-height: 4.25rem; border: .2rem solid currentColor; background: none; color: inherit; font: inherit; font-size: 1.4rem; font-weight: 700; touch-action: manipulation; }
 .panel .strong { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .panel button:active { box-shadow: inset 0 0 0 .3rem currentColor; }

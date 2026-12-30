@@ -28,11 +28,13 @@ flowchart TB
       LAYOUT["Profiles: which button does what<br/>src/layout.js"]
       PCJS["Runs scripts, follows the PC<br/>src/pc.js"]
       MUSICJS["Follows what is playing<br/>src/music.js"]
+      SPEAKERSJS["Knows the speakers, and<br/>which came before: src/speakers.js"]
     end
 
     SCRIPTS["AutoHotkey scripts<br/>pc/"]
     WINDOWS["Windows: sound, screen, programs, players"]
     DATA[("layout.json")]
+    USED[("speakers.json")]
   end
 
   PAGE <-- "USB cable, or Wi-Fi, encrypted" --> ADB
@@ -47,6 +49,9 @@ flowchart TB
   SETUP --> LAYOUT
   LIST --> PCJS
   LIST --> MUSICJS
+  LIST --> SPEAKERSJS
+  SPEAKERSJS --> PCJS
+  SPEAKERSJS <--> USED
   PCJS <-- "do this / this changed" --> SCRIPTS
   SCRIPTS -- "song, artist, time, cover" --> MUSICJS
   SCRIPTS <--> WINDOWS
@@ -167,6 +172,14 @@ The same file decides what happens when a button is put somewhere. One that is o
 
 The music player also has `logo`, the icon of a program from this PC. `layout.json` notes `logo: false` when someone switched it off.
 
+## Speakers
+
+`pc/watch-pc.ahk` looks every 0.6 seconds which speakers are connected and which are the default, and `src/speakers.js` turns that into a button:
+
+- **The ones before.** Each time the default changes, no matter who changed it, the new one goes to the front of a list in `speakers.json`. A tap takes the next one on it that is connected, so a headset that is off is passed over.
+- **Names.** Windows says "Speakers (Pebble V3)" for some and "LG TV (NVIDIA High Definition Audio)" for others. The button shows the half that isn't about the sound card, or all of it when two would be the same.
+- **Switching.** `pc/switch-speakers.ahk` makes them the default for normal use and for calls. Microsoft has no official way for this. The call it uses is the one that other tools for this use too.
+
 ## UniKey
 
 UniKey ignores keys that another program presses, so its own shortcut is no use to the deck. `pc/unikey.ahk` does two things instead:
@@ -175,6 +188,8 @@ UniKey ignores keys that another program presses, so its own shortcut is no use 
 - **To know which language is on,** it reads one number from UniKey's memory, and changes nothing there. UniKey does save its state in the registry, but only now and then. Where that number is depends on the version, so `UniKeyVersions` names each known one by the size of its file. As a check, UniKey's window number has to be next to it. In any other version the button switches but doesn't show the language.
 
 To add a version, find the new place in that program, and add a line to `UniKeyVersions`.
+
+Its V and E are pictures inside UniKey's program file, with the numbers 129 and 130. `tools/program-icons.ps1` takes them from the UniKey that is running, or that starts with Windows. They are only 16 dots wide, so it makes them larger in sharp steps. Without them, the button has a drawn V and E.
 
 ## Changing profiles
 
@@ -326,14 +341,14 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | Add a game from Steam | The same. What starts it is `steam://rungameid/` and the number of the game, which is in the address of its page in the Steam shop. |
 | How long to hold a button | `HOLD_MS` in `public/grow.js` |
 | Add a drawn icon | `public/icons.js` |
-| Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js` |
+| Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js`. If its look can bring other ones, `pictures` names them. |
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
 | Another colour to choose from | A line in `COLOURS` in `src/actions.js`, one in `public/tiles.css`, and one for `.player` in `public/deck.css` |
 | How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
 | How dark dimmed buttons are | `#dark.dim` in `public/deck.css` |
 | Other sizes to choose from | `SIZES` in `src/layout.js` |
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
-| A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The button Profile is the example. |
+| A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The buttons Profile and Speakers are the examples. |
 | How wide a button is | `wide` in `src/actions.js`. The rules for wide ones are in `public/spans.js`. |
 | How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
 | Another version of UniKey | `UniKeyVersions` in `pc/unikey.ahk` |
@@ -375,7 +390,7 @@ The file holds only what is in Git, so no settings, keys or saved buttons.
 
 These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
 
-- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, and for the music player one of `previous`, `play` and `next`. Anything else does nothing.
+- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, and for the music player one of `previous`, `play` and `next`. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
 - **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
@@ -428,6 +443,7 @@ These stay out of Git, because they belong to one PC only:
 | Google's tools | `downloads/` | `tools/download.ps1` gets them again |
 | The running deck | `installed/` | `tools/release.js` makes it again |
 | Your profiles: which button does what | `installed/data/layout.json` | The standard buttons come back, in one profile |
+| Which speakers were used last | `installed/data/speakers.json` | It learns them again |
 | Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself, on the cable |
 | Which phone to look for on the Wi-Fi | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
 | Icons of programs | `installed/data/pictures/` | The next release takes them again |

@@ -21,9 +21,3 @@ for device in ActiveMicrophones() {
     ExitApp 0
 }
 ExitApp 3
-
-; Microsoft doesn't document this part. Common sound-switching tools use the same call.
-SetDefault(id, role) {
-    policy := ComObject("{870AF99C-171D-4F9E-AF0D-E63DF40C2BC9}", "{F8679F50-850A-41CF-9C72-430F290290C8}")
-    ComCall(13, policy, "WStr", id, "Int", role)
-}

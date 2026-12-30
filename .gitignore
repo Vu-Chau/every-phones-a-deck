@@ -6,6 +6,7 @@ secrets/
 settings.local.json
 pictures/
 layout.json
+speakers.json
 build/
 downloads/
 installed/

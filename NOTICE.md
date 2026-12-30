@@ -13,7 +13,7 @@ model from Anthropic (Claude Opus 5.6). Every commit names both.
 ## Parts from other people
 
 There are none in this repository. The setup downloads Google's Android tools from Google itself, after you accept
-Google's own licence. The icons of programs such as Edge and YouTube Music are taken from the programs on your own PC, and stay there.
+Google's own licence. The icons of programs such as Edge, YouTube Music and UniKey are taken from the programs on your own PC, and stay there.
 The photo on the front page shows a few of them on the phone's screen. The covers in the music player come from the
 player on your PC and are not kept. The song and the cover in the guide's pictures are made up.
 

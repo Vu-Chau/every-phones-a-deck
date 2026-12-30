@@ -6,7 +6,8 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 
 - **A music player.** A wide button shows the song, the artist, the cover and the time of what is playing on the PC, with back, pause and next. It works with YouTube Music, Spotify and most other players, and it is part of the standard layout. Your own layout stays as it is: drag **Music player** onto it to use it.
 - **Every button can have another colour.** Click it in the app on the PC and pick one. The usual colours stay until you do.
-- **A switch for UniKey,** between typing Vietnamese and English. It shows which one is on.
+- **A switch for UniKey,** between typing Vietnamese and English. It shows which one is on, with UniKey's own V and E.
+- **A button for your speakers.** It shows which ones are in use. A tap goes back to the ones before, for example from the headset to the desk, and the triangle shows all that are connected.
 - **Buttons can be wide.** The app on the PC makes room for them.
 
 ## 1.0.1 (30 December 2026)

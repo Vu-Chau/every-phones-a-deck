@@ -6,7 +6,7 @@ import { AHK, MICROPHONES, ROOT } from './config.js';
 const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
 
-const now = new Map(); // 'mics', 'default', 'sound', 'screen' or a program -> its state, once known
+const now = new Map(); // 'mics', 'default', 'sound', 'speakers', 'screen', 'unikey' or a program -> its state, once known
 const followers = new Map(); // the same names -> functions to call on each change
 const waiters = new Set();
 let watching = false;
@@ -17,7 +17,8 @@ function changed(what, state) {
   for (const waiter of [...waiters]) waiter(what);
 }
 
-// One small watcher on the PC reports them all, as lines like "mics muted" or "screen off".
+// One small watcher on the PC reports them all, as lines like "mics muted" or "screen off": a name, a
+// space, and how it is now.
 function startWatching() {
   if (watching) return;
   watching = true;
@@ -27,7 +28,10 @@ function startWatching() {
   child.stdout.on('data', (text) => {
     const lines = (rest + text.replace(/\uFEFF/g, '')).split('\n');
     rest = lines.pop();
-    for (const line of lines) changed(...line.trim().split(' '));
+    for (const line of lines) {
+      const [, what, state] = /^(\S+) (.*?)\r?$/.exec(line) || [];
+      if (what) changed(what, state);
+    }
   });
   const lost = () => { for (const what of now.keys()) changed(what, undefined); };
   child.on('error', lost);
@@ -87,6 +91,8 @@ async function orSay(work, says) {
 export const goTo = (program, says) => orSay(act('open.ahk', program), says);
 export const start = (program, says) => orSay(act('open.ahk', program, 'start'), says);
 export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
+
+export const useSpeakers = (id) => orSay(actAndWait('speakers', 'switch-speakers.ahk', id), { 3: "They aren't connected" });
 
 export async function switchMicrophone() {
   if (MICROPHONES.length < 2) return 'Not set up, see the guide';

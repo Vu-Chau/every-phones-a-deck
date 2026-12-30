@@ -1,7 +1,8 @@
-import { MICROPHONES } from './config.js';
+import { MICROPHONES, SPEAKERS_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
-import { goTo, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, watch } from './pc.js';
+import { goTo, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, watch } from './pc.js';
+import { createSpeakers } from './speakers.js';
 
 const MUTE = {
   on: { state: 'on', label: 'Mics on', icon: 'mic' },
@@ -14,8 +15,8 @@ const SCREEN = {
 };
 // UniKey, the program to type Vietnamese
 const UNIKEY = {
-  on: { state: 'on', label: 'Vietnamese', icon: 'key-v' },
-  off: { state: 'off', label: 'English', icon: 'key-e' },
+  on: { state: 'on', label: 'Vietnamese', icon: 'key-v', picture: 'unikey-v' },
+  off: { state: 'off', label: 'English', icon: 'key-e', picture: 'unikey-e' },
   closed: { state: 'off', label: 'UniKey is closed' },
 };
 const soundLook = (now) => {
@@ -55,6 +56,8 @@ function watchMusic(show, { layout }) {
   layout.follow(() => music.follow(shown(layout.get()).includes('music')));
 }
 
+const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
+
 // The complete list of things the phone may trigger. Which of them are on the phone, and where, is
 // chosen in the app on the PC. The phone only ever sends an id, and only one that is on it works.
 // - `run` does the real work on the PC. Without it, a button only says what it `would` do.
@@ -62,7 +65,8 @@ function watchMusic(show, { layout }) {
 // - `choose` does the same for a button with several things to choose from. It gets the chosen id.
 // - `watch` keeps the button in step with the PC by calling `show` with a new look.
 // - `quick` buttons count every tap, also while the last one is still running.
-// - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
+// - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`. `pictures`
+//   are the other ones that a new look can bring.
 // - `colour` is the one it has until someone chooses another, from COLOURS.
 // - `wide` is how many spots it likes to have, side by side. `player` makes it look like a music player,
 //   `cover` gives the picture for that, and `logo` is a program's own icon in its corner.
@@ -70,7 +74,7 @@ export const ACTIONS = [
   { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
   { id: 'switch-mic', label: 'Switch microphone', about: 'Changes to your other microphone', icon: 'mic', colour: 'ochre', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
   { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
-  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
+  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', picture: 'unikey', pictures: ['unikey-v', 'unikey-e'], colour: 'steel', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
 
   program({ id: 'dota', label: 'Dota 2', icon: 'game', needs: 'Steam' }),
@@ -87,6 +91,7 @@ export const ACTIONS = [
   { id: 'quieter', label: 'Quieter', about: 'Turns the sound down a little', icon: 'quieter', colour: 'wine', quick: true, run: () => simple('quieter') },
   { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, run: () => simple('louder') },
   { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
+  { id: 'speakers', label: 'Speakers', about: 'Changes to the ones you used before', icon: 'speakers', colour: 'wine', run: () => speakers.back(), choose: (id) => speakers.choose(id), watch: (show) => watch('speakers', (now) => show(speakers.read(now))) },
 
   { id: 'profile', label: 'Profile', about: 'Changes to your next set of buttons', icon: 'profile', colour: 'ochre', quick: true, run: ({ layout }) => (layout.next() ? '' : 'Add one in the app on the PC'), choose: (id, { layout }) => (layout.set({ active: id }) ? '' : 'This profile is gone'), watch: (show, { layout }) => layout.follow(() => show(profileLook(layout.all()))) },
   { id: 'last-window', label: 'Last window', about: 'Goes back to the one before', icon: 'windows', colour: 'moss', run: () => simple('last-window', 'No other window') },
