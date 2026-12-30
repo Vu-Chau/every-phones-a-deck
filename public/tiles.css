@@ -43,7 +43,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .button .detail { font-size: clamp(.8rem, min(16cqh, 12cqw), 2rem); line-height: 1.1; }
 .button:has(.detail) { gap: .1rem; }
 .button:has(.detail) .icon { --size: min(min(32cqh, 30cqw) * var(--icon, 1), 42cqw); }
-.button:has(.detail):not([data-state="off"]) .label { font-size: clamp(1.1rem, min(32cqh, 28cqw), 5rem); line-height: 1; }
+.button:has(.detail):not([data-state="off"], [data-state="set"]) .label { font-size: clamp(1.1rem, min(32cqh, 28cqw), 5rem); line-height: 1; }
 /* With a third line, the icon goes next to the big one. */
 .button:has(.foot) { grid-template: "icon label" minmax(0, max-content) "detail detail" max-content "foot foot" max-content / auto auto; place-content: safe center center; align-items: center; gap: .15rem .5rem; }
 .button:has(.foot) .icon { grid-area: icon; justify-self: end; }

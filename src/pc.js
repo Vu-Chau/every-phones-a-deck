@@ -100,6 +100,15 @@ export async function power(what) {
   return (await simple(what, "This PC can't sleep", "Windows doesn't allow it")) || POWER[what];
 }
 
+// Says on the PC's screen that it shuts down in so many seconds. `onNo` is called when someone there stops
+// it. Returns a function that takes the warning away.
+export function warnOfShutdown(seconds, onNo) {
+  const child = spawn(AHK, [script('warn.ahk'), String(seconds)], { stdio: 'ignore' });
+  child.on('error', () => {});
+  child.on('exit', (code) => { if (code === 5) onNo(); });
+  return () => child.kill();
+}
+
 export const useSpeakers = (id) => orSay(actAndWait('speakers', 'switch-speakers.ahk', id), { 3: "They aren't connected" });
 
 export async function switchMicrophone() {

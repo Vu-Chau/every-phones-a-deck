@@ -2,12 +2,14 @@ const { search } = new URL(import.meta.url);
 const { canGrow, makeTile } = await import(`/tile.js${search}`);
 const { grow, listenToTile } = await import(`/grow.js${search}`);
 const { makePlayer } = await import(`/player.js${search}`);
+const { aheadOf, makeTimer } = await import(`/timer.js${search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
 const RETRY_MS = 3000;
 const REST_AFTER_MS = 5 * 60 * 1000; // without a touch
 const SLEEP_AFTER_MS = 15 * 1000; // the same, while the PC's screen is off
 const SECOND_TAP_MS = 400;
+const TIMER_CLOSES_AFTER_MS = 30 * 1000; // setting a time takes longer than choosing
 
 const deck = document.querySelector('#deck');
 const notice = document.querySelector('#notice');
@@ -166,6 +168,7 @@ export function start({ version, update }) {
     fillScreen();
     grown?.close();
     const look = looks.get(id);
+    if (look.timer) return growTimer(look);
     const { question, now, list } = look.choices || {};
     const close = grow(buttons.get(id).element, {
       look,
@@ -176,9 +179,30 @@ export function start({ version, update }) {
       onClose: () => { grown = undefined; },
     });
     grown = { id, close };
+    return undefined;
+  }
+
+  function growTimer({ id, ...look }) {
+    const timer = makeTimer(look.timer, look.ahead);
+    const close = grow(buttons.get(id).element, {
+      look,
+      text: 'When should the PC shut down?',
+      body: timer.element,
+      closesAfter: TIMER_CLOSES_AFTER_MS,
+      options: [
+        look.timer.set ? { label: "Don't shut down", onChoose: () => press(id, { choice: 'cancel' }) } : { label: 'Cancel' },
+        { element: timer.main, onChoose: () => press(id, { choice: timer.choice() }) },
+      ],
+      onClose: () => {
+        timer.stop();
+        grown = undefined;
+      },
+    });
+    grown = { id, close };
   }
 
   function show(now) {
+    if (now.timer) now.ahead = aheadOf(now.timer);
     looks.set(now.id, now);
     buttons.get(now.id)?.look(now);
     if (grown?.id === now.id && !canGrow(now)) grown.close(); // it was opened in the meantime
@@ -224,7 +248,7 @@ export function start({ version, update }) {
         : makeTile();
       listenToTile(button.element, {
         canGrow: () => canGrow(looks.get(now.id)),
-        opens: () => looks.get(now.id).choices?.opens,
+        opens: () => looks.get(now.id).choices?.opens || looks.get(now.id).timer,
         onTap: (event) => (now.player ? button.tap(event) : press(now.id)),
         onGrow: () => growTile(now.id),
       });

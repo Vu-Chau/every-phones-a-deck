@@ -6,6 +6,7 @@ const HOLD_MS = 450; // how long to hold a button
 const SECOND_TAP_MS = 400; // the second tap of a double tap comes within this time
 const CLOSES_AFTER_MS = 8000; // without a touch
 const SMALLEST = { width: 340, height: 220 };
+const FULL_WIDTH = 760;
 
 const between = (low, value, high) => Math.max(low, Math.min(value, high));
 const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
@@ -35,8 +36,9 @@ export function listenToTile(element, { canGrow, opens, onTap, onGrow }) {
 }
 
 // `over` is the button that grows. Each option is { label, strong, onChoose }; without onChoose it only
-// closes. Returns a function that makes it small again.
-export function grow(over, { look, text, options, onClose }) {
+// closes, and with `element` that is the button. `body` is something to set first, and then it gets all the
+// height. Returns a function that makes it small again.
+export function grow(over, { look, text, body, options, closesAfter = CLOSES_AFTER_MS, onClose }) {
   const deck = over.parentElement;
   const layer = make('div', 'grown');
   const panel = make('div', 'panel');
@@ -46,15 +48,16 @@ export function grow(over, { look, text, options, onClose }) {
   const icon = make('span', 'icon');
   icon.append(iconOf(look));
   const choices = make('div', 'choices');
-  const chosen = new Map(options.map(({ label, strong, onChoose }) => [make('button', strong ? 'strong' : '', label), onChoose]));
+  const chosen = new Map(options.map(({ element, label, strong, onChoose }) => [element || make('button', strong ? 'strong' : '', label), onChoose]));
   choices.append(...chosen.keys());
   panel.classList.toggle('many', options.length > 2 || Boolean(look.choices)); // then the icon makes room
-  panel.append(icon, make('p', '', text), choices);
+  panel.classList.toggle('full', Boolean(body));
+  panel.append(...(body ? [make('p', '', text), body, choices] : [icon, make('p', '', text), choices]));
   layer.append(panel);
 
   // Twice the button, in the same place, but always inside the screen. A wide button has the width already.
-  const width = between(SMALLEST.width, over.offsetWidth * (over.dataset.span > 1 ? 1 : 2), deck.offsetWidth);
-  Object.assign(panel.style, { width: `${width}px`, minHeight: `${between(SMALLEST.height, over.offsetHeight * 2, deck.offsetHeight)}px` });
+  const width = body ? Math.min(FULL_WIDTH, deck.offsetWidth) : between(SMALLEST.width, over.offsetWidth * (over.dataset.span > 1 ? 1 : 2), deck.offsetWidth);
+  Object.assign(panel.style, { width: `${width}px`, minHeight: `${body ? deck.offsetHeight : between(SMALLEST.height, over.offsetHeight * 2, deck.offsetHeight)}px` });
   document.body.append(layer);
   const height = Math.min(panel.offsetHeight, deck.offsetHeight); // more to choose from makes it taller
   const left = between(0, over.offsetLeft + (over.offsetWidth - width) / 2, deck.offsetWidth - width);
@@ -78,7 +81,7 @@ export function grow(over, { look, text, options, onClose }) {
   }
   const closeLater = () => {
     clearTimeout(closing);
-    closing = setTimeout(close, CLOSES_AFTER_MS);
+    closing = setTimeout(close, closesAfter);
   };
   closeLater();
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { shown, tilesOf } from './layout.js';
 import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
 
-const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'line.js', 'grow.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'line.js', 'grow.js', 'timer.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 const MAX_BODY = 1024;
 const allInOrder = (actions) => ({ columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) });
 

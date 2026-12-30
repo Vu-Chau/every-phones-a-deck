@@ -13,8 +13,8 @@ export function iconOf({ picture, icon }) {
   return image;
 }
 
-// Whether there is something to choose in it: Start for a closed program, or one of several things.
-export const canGrow = ({ state, choices }) => state === 'closed' || choices?.list.length > 1;
+// Whether there is something to choose in it: Start for a closed program, one of several things, or a time.
+export const canGrow = ({ state, choices, timer }) => state === 'closed' || choices?.list.length > 1 || Boolean(timer);
 
 export function makeTile() {
   const element = document.createElement('button');

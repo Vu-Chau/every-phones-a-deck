@@ -1,9 +1,10 @@
-import { MICROPHONES, RECENT_FILE, SPEAKERS_FILE, WEATHER_FILE } from './config.js';
+import { MICROPHONES, RECENT_FILE, SPEAKERS_FILE, TIMER_FILE, WEATHER_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
-import { goTo, playSong, power, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, watch } from './pc.js';
+import { goTo, playSong, power, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warnOfShutdown, watch } from './pc.js';
 import { createRecent } from './recent.js';
 import { createSpeakers } from './speakers.js';
+import { createTimer } from './timer.js';
 import { createWeather } from './weather.js';
 
 const MUTE = {
@@ -97,6 +98,8 @@ function watchWeather(show, { layout, log }) {
   layout.follow(() => weather.follow(shown(layout.get()).includes('weather')));
 }
 
+const timer = createTimer({ file: TIMER_FILE, warn: warnOfShutdown, shutDown: async () => (await simple('shut-down', '', "Windows doesn't allow it")) });
+
 const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 
 // The complete list of things the phone may trigger. Which of them are on the phone, and where, is
@@ -120,6 +123,7 @@ export const ACTIONS = [
   { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', other: 'When off', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
   { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', other: 'On English', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
   { id: 'power', label: 'Power', about: 'Shut down, restart or sleep', icon: 'power', colour: 'steel', run: async () => 'Choose one', choose: power, watch: (show) => show({ choices: POWER }) },
+  { id: 'timer', label: 'Shut down later', about: 'In an hour, or at a time you choose', icon: 'timer', colour: 'amber', other: 'When not set', run: async () => 'Choose a time', choose: timer.choose, watch: (show, tools) => timer.start({ show, ...tools }) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
 
   program({ id: 'dota', label: 'Dota 2', icon: 'game', needs: 'Steam' }),
