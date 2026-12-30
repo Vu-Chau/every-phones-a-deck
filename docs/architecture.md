@@ -157,6 +157,7 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | To do this | Change this |
 |---|---|
 | Add a function | A line in `src/actions.js`, and what it does in `pc/do.ahk`, or in `pc/open.ahk` for a program. It then shows up in the app to change the buttons. |
+| Start a game from Steam | A line in `pc/open.ahk` with `steam://rungameid/` and the number of the game, which is in the address of its page in the Steam shop |
 | Add a drawn icon | `public/icons.js` |
 | Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js` |
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |

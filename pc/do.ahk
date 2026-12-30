@@ -13,7 +13,7 @@ switch A_Args.Length ? A_Args[1] : "" {
     case "quieter": SoundSetVolume "-5"
     case "louder": SoundSetVolume "+5"
     case "sound": SoundSetMute -1                      ; -1 = the other way round
-    case "desktop": ComObject("Shell.Application").ToggleDesktop()
+    case "desktop": ExitApp ToggleDesktop() ? 0 : 3
     case "screenshot": Run "ms-screenclip:"
     case "all-windows": ComObject("Shell.Application").WindowSwitcher()
     case "minimize": ExitApp MinimizeFront() ? 0 : 3
@@ -34,6 +34,32 @@ GoToLastWindow() {
         return true
     }
     return false
+}
+
+; The taskbar's own message for this. Windows also has a command for it (ToggleDesktop), but that often
+; does nothing. Win+D is the second choice, because Remote Desktop can send it to the other PC.
+ToggleDesktop() {
+    before := DesktopInFront()
+    PostMessage 0x111, 407, 0, , "ahk_class Shell_TrayWnd"
+    if DesktopChanged(before)
+        return true
+    Send "#d"
+    return DesktopChanged(before)
+}
+
+DesktopChanged(before) {
+    loop 20 {
+        Sleep 50
+        if (DesktopInFront() != before)
+            return true
+    }
+    return false
+}
+
+DesktopInFront() {
+    try
+        return WinGetClass("A") ~= "^(Progman|WorkerW)$" ? true : false
+    return false                                ; between two windows there is none in front
 }
 
 MinimizeFront() {

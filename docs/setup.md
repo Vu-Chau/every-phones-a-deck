@@ -158,7 +158,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | "Another key" while building the app | An app with another key is on the phone. Remove "Phone deck" from the phone and try again. |
 | The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Try another port, a USB hub with its own power supply, or a less bright screen. |
 | One button says "Didn't work on the PC" | Click the icon near the clock with the right mouse button and choose **Open the log**. The last lines say what went wrong. |
-| "Dota 2 isn't open" or "Remote Desktop isn't open" | These two buttons go to a program that is already open. They don't start it. |
+| "Steam isn't on this PC" | The Dota 2 button starts the game through Steam. Install Steam, or give that button something else to do. |
 | The antivirus program complains about AutoHotkey | Some do, because AutoHotkey can press keys. Allow it only if you got it from autohotkey.com. |
 
 ## Later

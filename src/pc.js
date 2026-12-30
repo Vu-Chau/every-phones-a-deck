@@ -72,18 +72,19 @@ export async function toggleScreen() {
   return '';
 }
 
-const NOT_THERE = 3; // exit code of the scripts when what they need isn't there
-async function orSay(work, whenNotThere) {
+// Exit codes of the scripts that aren't mistakes: 3 = what they need isn't there, 4 = it is starting.
+async function orSay(work, whenNotThere, whenStarting) {
   try {
     await work;
     return '';
   } catch (error) {
-    if (error.code === NOT_THERE) return whenNotThere;
+    if (error.code === 3 && whenNotThere) return whenNotThere;
+    if (error.code === 4 && whenStarting) return whenStarting;
     throw error;
   }
 }
 
-export const open = (program, whenClosed) => orSay(act('open.ahk', program), whenClosed);
+export const open = (program, ...says) => orSay(act('open.ahk', program), ...says);
 export const simple = (name, whenNotThere) => orSay(act('do.ahk', name), whenNotThere);
 
 export async function switchMicrophone() {
