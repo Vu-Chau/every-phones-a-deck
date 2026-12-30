@@ -9,6 +9,7 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **You choose how large the icons are:** all of them with one slider, or only one button.
 - **The guide shows how to let an AI fit the deck to your PC and phone.** So far it was only tested on ours.
 - **The front page says what happens with your data:** we collect nothing, and nothing in the project is hidden, for you or for an AI. The tests check that.
+- **`CLAUDE.md` is gone.** It held our own working rules, such as pushing to GitHub without asking. An AI program that opens the folder reads such a file by itself, and could have taken them for yours. If you have an older version, delete that file.
 
 ## 1.1.0 (30 December 2026)
 

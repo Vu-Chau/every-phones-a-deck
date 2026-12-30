@@ -1,6 +1,7 @@
 // The front page promises that the deck collects nothing and hides nothing from people or for an AI.
 // These tests fail when a change breaks that, so that nobody does it by accident.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -32,7 +33,7 @@ test('the code knows no other addresses than these', () => {
 
 test('no file has characters that people cannot see', () => {
   const names = [...CODE, 'docs', 'test'].flatMap(textsIn).concat(fs.readdirSync(ROOT).filter((name) => TEXT.test(name)));
-  assert.ok(names.includes('CLAUDE.md') && names.length > 50);
+  assert.ok(names.includes('README.md') && names.length > 50);
   const hidden = names.filter((name) => /[^\P{C}\t\r\n]|[\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/u.test(read(name).replace(/^\uFEFF/, '')));
   assert.deepEqual(hidden, []);
 });
@@ -40,4 +41,12 @@ test('no file has characters that people cannot see', () => {
 test('the documents have no hidden comments', () => {
   const documents = [...textsIn('docs'), ...fs.readdirSync(ROOT)].filter((name) => name.endsWith('.md'));
   assert.deepEqual(documents.filter((name) => read(name).includes('<!--')), []);
+});
+
+// Someone may have such files for themselves, so only what is in Git counts. In a download, all of it does.
+test('nothing in the project steers an AI by itself', () => {
+  const list = () => execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n');
+  const names = fs.existsSync(path.join(ROOT, '.git')) ? list() : fs.readdirSync(ROOT);
+  assert.ok(names.includes('README.md'));
+  assert.deepEqual(names.filter((name) => /(^|\/)(claude[^/]*\.md|agents[^/]*\.md|gemini\.md|copilot-instructions\.md|\.(claude|cursor|windsurf|clinerules|aider|mcp|vscode)[^/]*)(\/|$)/i.test(name)), []);
 });

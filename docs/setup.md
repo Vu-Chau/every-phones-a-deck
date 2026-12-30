@@ -325,7 +325,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 
 ## Later
 
-**A new version of this project.** [What is new](../CHANGELOG.md) shows whether you want it. [Download it](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip) and extract it over the same folder: when Windows asks, choose to replace the files. Then double-click **Set up**. Your buttons, your key and your settings stay. If the new version doesn't start, the last one that worked comes back by itself.
+**A new version of this project.** [What is new](../CHANGELOG.md) shows whether you want it. [Download it](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip) and extract it over the same folder: when Windows asks, choose to replace the files. Then double-click **Set up**. Your buttons, your key and your settings stay. If your old version was 1.1.0 or older, also delete the file `CLAUDE.md` in the folder: it has our own working rules, and an AI program could take them for yours. If the new version doesn't start, the last one that worked comes back by itself.
 
 **Another place for the folder.** Click the icon near the clock with the right mouse button and choose **Close until the next sign-in**. Move the folder, then double-click **Set up** in the new place.
 

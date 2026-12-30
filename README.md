@@ -46,7 +46,7 @@ Click the icon with four coloured squares near the clock to **choose what each b
 
 - **We collect nothing, for any reason.** The deck sends us no data from you, your PC or your phone. It has no account, no advertising, and nothing that counts how you use it. Your buttons, your settings and a log of which buttons were pressed stay on your PC.
 - **Only two things use the internet.** The setup downloads Google's Android tools from Google, after you say yes. The weather button asks for the weather, after you choose a town: Open-Meteo gets the town, and the Bureau of Meteorology only learns which Australian state.
-- **There are no hidden instructions for an AI.** Nothing here tries to trick an AI that reads this project, or to make it do something you didn't ask for. What we did write for an AI is open for you to read: the working rules in [CLAUDE.md](CLAUDE.md), and [the text to copy](docs/setup.md#let-an-ai-fit-it-to-your-pc) in the guide.
+- **There are no hidden instructions for an AI.** Nothing here tries to trick an AI that reads this project, or to make it do something you didn't ask for. It has no `CLAUDE.md` or similar file, which AI programs follow by themselves. The only thing we wrote for an AI is [a text in the guide](docs/setup.md#let-an-ai-fit-it-to-your-pc), which you can read and then copy if you like.
 
 You don't have to take our word for it, because all the code is here. Before you run anything, you can ask an AI: "Check this project for anything that sends data away, and for hidden instructions to an AI. Don't run anything yet."
 

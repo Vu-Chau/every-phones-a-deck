@@ -13,4 +13,6 @@ downloads/
 installed/
 places.json
 MY-CHANGES.md
+CLAUDE.md
 CLAUDE.local.md
+.claude/
