@@ -29,7 +29,7 @@ On your phone and PC it is simply called "Phone deck".
 
 ## Get started
 
-**[Set it up, step by step](docs/setup.md)**. You don't need to know how to program. You need a PC with Windows 11, a phone with Android 11 or newer, and a USB cable that carries data.
+**[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)** and **[set it up, step by step](docs/setup.md)**. You don't need to know how to program. You need a PC with Windows 11, a phone with Android 11 or newer, and a USB cable that carries data.
 
 ## Use it
 
@@ -41,7 +41,7 @@ Click the icon with four coloured squares near the clock to **choose what each b
 
 ## Look inside
 
-[How it works](docs/architecture.md) has diagrams of all the parts, the rules that keep it safe, how to add your own function, and what to do when something breaks.
+[How it works](docs/architecture.md) has diagrams of all the parts, the rules that keep it safe, how to add your own function, and what to do when something breaks. [Changes](CHANGELOG.md) lists what is new in each version.
 
 ## Not there yet
 

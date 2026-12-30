@@ -31,11 +31,11 @@ Both are free.
 
 ## 2. Get this project
 
-1. Open [the project's page](https://github.com/Vu-Chau/every-phones-a-deck) and click the green **Code** button, then **Download ZIP**.
+1. **[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)**. You get a file called `phone-deck.zip`.
 2. Open your Downloads folder. Click the ZIP file with the **right** mouse button and choose **Properties**. At the bottom, tick **Unblock** if you see it, then click OK. Windows is careful with files from the internet, and this tells it that you trust this one.
 3. Click the ZIP file with the right mouse button again and choose **Extract All**. As the place, type `C:\phone-deck` and click Extract.
 
-**You should see** a folder with files such as `Set up` and `README`. If there is only one folder inside, open that one.
+**You should see** a folder with files such as `Set up` and `README`.
 
 Leave this folder where it is from now on. The deck runs from it.
 
@@ -120,7 +120,12 @@ As long as the deck on the PC is on, the phone doesn't sleep and the buttons sta
 
 ## 6. The Android app (optional)
 
-Without the app, the buttons are a page in Chrome. The app does the same, but opens straight in full screen, always lies on its side and keeps the screen on.
+Without the app, the buttons are a page in Chrome, and that works. But Chrome was made for reading websites, and it got in the way:
+
+- Each time it went to full screen, it showed an animation and a message.
+- After a reload, the page stood upright again until someone tapped it.
+
+That is why there is an app of our own. It shows the same buttons, but opens straight in full screen, always lies on its side and keeps the screen on.
 
 You build it yourself, on your own PC. That sounds harder than it is.
 
@@ -219,7 +224,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 
 ## Later
 
-**A new version of this project.** Download the ZIP again and extract it over the same folder, then double-click **Set up**. Your buttons, your key and your settings stay. If the new version doesn't start, the last one that worked comes back by itself.
+**A new version of this project.** [What is new](../CHANGELOG.md) shows whether you want it. [Download it](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip) and extract it over the same folder: when Windows asks, choose to replace the files. Then double-click **Set up**. Your buttons, your key and your settings stay. If the new version doesn't start, the last one that worked comes back by itself.
 
 **Another place for the folder.** Click the icon near the clock with the right mouse button and choose **Close until the next sign-in**. Move the folder, then double-click **Set up** in the new place.
 

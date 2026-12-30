@@ -6,4 +6,5 @@
 - The phone may only trigger actions from a fixed list, only over the cable or encrypted over the home Wi-Fi, and only after pairing. The PC opens no port to the network. Never let the phone run free commands on the PC.
 - Never put passwords, pairing codes, network names or device ids in the repository.
 - After a finished and committed change, run `node tools/release.js`, so the deck that starts with Windows gets it. Work with `--preview`, not on the running deck.
+- Publish a version on GitHub only at a milestone, and only when the user says yes to it. The steps are in `docs/architecture.md`, under "Publishing a version", and `CHANGELOG.md` says what is new.
 - It has to work on anyone's PC: no fixed drive letters or folders in the code. Places of this PC go in `settings.local.json`.

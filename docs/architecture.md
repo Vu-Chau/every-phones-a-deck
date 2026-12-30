@@ -52,6 +52,16 @@ flowchart TB
 
 The phone opens `http://localhost:8484`. That works because of `adb reverse`: the phone tool passes that port on the phone, through the cable or the Wi-Fi, to the same port on the PC. Port 8486 is never passed on, so the phone can't reach the page that changes the buttons.
 
+## Why it is built this way
+
+| Choice | Why |
+|---|---|
+| The deck runs on the PC, and the phone only shows a page | Everything a button does happens on the PC. A change also reaches the phone right away, without installing anything there. |
+| Our own Android app instead of Chrome | It began as a page in Chrome. A browser only allows full screen after a tap, shows an animation and a message each time, and turned the page upright after a reload. That was annoying on something you use all day. |
+| The app is only a frame around that page | So the buttons still change without a new app, and Chrome still works for someone who doesn't want to build it. |
+| The app also looks after the Wi-Fi connection | Android turns Wireless debugging off when the Wi-Fi drops. An app can be allowed to turn it on again, a page in Chrome can't. |
+| Everyone builds the app with their own key | A key that is shared would let anyone make an update that phones accept. |
+
 ## One tap
 
 This is the button Microphones. The other buttons go the same way; most of them don't have to wait for a report.
@@ -248,6 +258,8 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 2. Run the tests with `npm test`.
 3. Commit it, then run `node tools/release.js`. In a folder without Git, it takes the files as they are.
 
+`tools/release.js` only brings a version to your own deck. To publish one for everybody, see [below](#publishing-a-version).
+
 | To do this | Change this |
 |---|---|
 | Add a function | A line in `src/actions.js`, and what it does in `pc/do.ahk`. It then shows up in the app to change the buttons. |
@@ -278,6 +290,23 @@ In `pc/do.ahk`, above `default:`:
 ```ahk
 case "calculator": Run "calc.exe"
 ```
+
+## Publishing a version
+
+This is for milestones, not for every change. The number is `version` in `package.json`: the last part goes up for repairs, the middle one for something new, and the first one when people have to set something up again.
+
+1. Raise the number, and write in `CHANGELOG.md` what is new, in words for people who only use it. Commit and push that.
+2. Make the file that people download. It has the same name every time, because the links in the guide go to it:
+   ```
+   git -c core.autocrlf=false archive --format=zip --output=build/phone-deck.zip HEAD
+   ```
+3. Extract it into an empty folder and run `node tools/test.js` there.
+4. Publish it, with the text for this version from `CHANGELOG.md` in `build/notes.md`:
+   ```
+   gh release create v1.0.0 build/phone-deck.zip --target main --title "1.0.0" --notes-file build/notes.md
+   ```
+
+The file holds only what is in Git, so no settings, keys or saved buttons.
 
 ## Rules that keep it safe
 
