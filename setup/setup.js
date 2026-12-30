@@ -4,7 +4,7 @@ import { iconOf, makeTile } from '/tile.js';
 const $ = (query) => document.querySelector(query);
 const deck = $('#deck');
 const list = $('aside');
-const functions = new Map(); // id -> { label, about, icon, picture, colour, wide, player, logo }
+const functions = new Map(); // id -> { label, about, icon, picture, colour, wide, player, logo, town, other, long }
 const past = []; // how it was before each change, for Undo
 let profiles; // [{ id, name, columns, rows, buttons: [{ id, on } or null] }], the same as in the file
 let layout; // the one of them that is on the phone, and in this app
@@ -12,6 +12,10 @@ let changes = 0;
 let standard;
 let colours; // [{ id, name }]
 let fits; // the same, for the cover in the music player
+let names; // the same, for the size of names that are too long
+let rest; // the same, for names that still don't fit then
+let town; // the name of the town for the weather
+const DARK = { id: 'dark', name: 'Dark' }; // how a button usually is when it is off
 const logos = new Set(); // the icons of programs that this PC really has
 let version;
 let chosen = null; // the number of the chosen spot
@@ -233,20 +237,75 @@ function drawChosen() {
   const usual = about && functions.get(button.id);
   $('#looks').classList.toggle('unused', !about);
   $('#player').hidden = !usual?.player;
+  $('#other').hidden = !usual?.other;
+  $('#weather').hidden = !usual?.town;
+  $('#long').hidden = !usual?.long;
+  $('#which').textContent = usual?.long || '';
+  if (!usual?.town) $('#towns').replaceChildren();
   if (!about) return;
   $(`#colours [value="${about.colour}"]`).checked = true;
+  if (usual.other) {
+    const other = [DARK, ...colours].find(({ id }) => id === button.otherColour) || DARK;
+    $('#when').textContent = usual.other;
+    $(`#others [value="${other.id}"]`).checked = true;
+    $('#other-colour').textContent = other.name;
+  }
+  if (document.activeElement !== $('#town')) $('#town').value = town || '';
   $('#colour').textContent = colours.find(({ id }) => id === about.colour).name;
   $('#usual').hidden = about.colour === usual.colour;
-  for (const element of $('#fits').children) element.setAttribute('aria-pressed', element.value === (button.fit || fits[0].id));
+  for (const [group, wanted] of [['#fits', button.fit || fits[0].id], ['#names', button.names || names[0].id], ['#rest', button.rest || rest[0].id]]) {
+    for (const element of $(group).children) element.setAttribute('aria-pressed', element.value === wanted);
+  }
   $('#player .switch').hidden = !logos.has(usual.logo);
   $('#logo').checked = button.logo !== false;
 }
 
-function makeColour({ id, name }) {
-  const element = Object.assign(document.createElement('input'), { type: 'radio', name: 'colour', value: id, title: name, ariaLabel: name });
+const makeColours = (group, list, onPick) => list.map(({ id, name }) => {
+  const element = Object.assign(document.createElement('input'), { type: 'radio', name: group, value: id, title: name, ariaLabel: name });
   element.dataset.colour = id;
-  element.addEventListener('change', () => paint(id));
+  element.addEventListener('change', () => onPick(id, name));
   return element;
+});
+
+// The colour for when it is off, muted or paused
+function paintOther(colour, name) {
+  const { id } = layout.buttons[chosen];
+  const { other } = functions.get(id);
+  change(`${nameOf(id)}, ${other[0].toLowerCase()}${other.slice(1)}: ${name}.`, ({ buttons }) => {
+    if (colour === DARK.id) delete buttons[chosen].otherColour;
+    else buttons[chosen].otherColour = colour;
+  });
+}
+
+// The town for the weather. The deck asks for it, this page never talks to the internet.
+async function post(route, body) {
+  const answer = await fetch(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await answer.json();
+  if (!answer.ok) throw new Error(data.message);
+  return data;
+}
+async function findTown() {
+  try {
+    const { towns } = await post('/api/towns', { name: $('#town').value });
+    $('#towns').replaceChildren(...towns.map((place) => {
+      const element = Object.assign(document.createElement('button'), { type: 'button', textContent: place.name });
+      element.addEventListener('click', () => chooseTown(place));
+      return element;
+    }));
+    say(towns.length ? 'Now click the right one.' : 'No town with that name.');
+  } catch (error) {
+    say(error.message, true);
+  }
+}
+async function chooseTown(place) {
+  try {
+    ({ town } = await post('/api/town', place));
+    $('#towns').replaceChildren();
+    $('#town').value = town;
+    say(`The weather is for ${town} now.`);
+  } catch (error) {
+    say(error.message, true);
+  }
 }
 
 // Gives the chosen button a colour. The one it always had isn't noted, so it follows a new version.
@@ -259,15 +318,16 @@ function paint(colour) {
   });
 }
 
-// How the cover in the music player fills its space. The usual way isn't noted either.
-function makeFit({ id, name }) {
+// One of several ways to show something, such as the cover in the music player. The usual way, which is
+// the first one, isn't noted either.
+const makeWays = (key, list, words) => list.map(({ id, name }) => {
   const element = Object.assign(document.createElement('button'), { type: 'button', value: id, textContent: name });
-  element.addEventListener('click', () => change(`The cover has a new look: ${name}.`, ({ buttons }) => {
-    if (id === fits[0].id) delete buttons[chosen].fit;
-    else buttons[chosen].fit = id;
+  element.addEventListener('click', () => change(`${words()}: ${name}.`, ({ buttons }) => {
+    if (id === list[0].id) delete buttons[chosen][key];
+    else buttons[chosen][key] = id;
   }));
   return element;
-}
+});
 
 function draw() {
   const spans = spansOf(layout, widthOf);
@@ -314,6 +374,9 @@ $('#logo').addEventListener('change', ({ target }) => change(`The YouTube Music 
   if (target.checked) delete buttons[chosen].logo;
   else buttons[chosen].logo = false;
 }));
+$('#find').addEventListener('click', findTown);
+$('#town').addEventListener('keydown', ({ key }) => { if (key === 'Enter') findTown(); });
+$('#town').addEventListener('focus', ({ target }) => target.select());
 $('#add').addEventListener('click', addProfile);
 $('#remove').addEventListener('click', removeProfile);
 $('#name').addEventListener('change', ({ target }) => {
@@ -331,7 +394,7 @@ $('#size').addEventListener('change', ({ target }) => {
   change(`Now ${columns * rows} buttons.`, (next) => { Object.assign(next, { columns, rows }); });
 });
 document.addEventListener('keydown', (event) => {
-  if (event.target === $('#name')) return; // these keys are for the text there
+  if (event.target.matches('input[type="text"]')) return; // these keys are for the text there
   if (event.ctrlKey && event.key.toLowerCase() === 'z') undo();
   if (event.key === 'Escape' && chosen !== null) {
     chosen = null;
@@ -350,11 +413,15 @@ async function load() {
     if (before !== changes || dragged) return undefined; // something was changed here in the meantime
     if (version && version !== setup.version) return location.reload(); // the deck was updated
     const first = !version;
-    ({ version, standard, colours, fits } = setup);
+    ({ version, standard, colours, fits, names, rest, town } = setup);
     if (first) {
-      for (const { id, ...rest } of setup.functions) functions.set(id, rest);
-      $('#colours').replaceChildren(...colours.map(makeColour));
-      $('#fits').replaceChildren(...fits.map(makeFit));
+      for (const { id, ...about } of setup.functions) functions.set(id, about);
+      $('#colours').replaceChildren(...makeColours('colour', colours, paint));
+      $('#others').replaceChildren(...makeColours('other', [DARK, ...colours], paintOther));
+      $('#fits').replaceChildren(...makeWays('fit', fits, () => 'The cover has a new look'));
+      const longName = () => functions.get(layout.buttons[chosen].id).long;
+      $('#names').replaceChildren(...makeWays('names', names, longName));
+      $('#rest').replaceChildren(...makeWays('rest', rest, () => `${longName()}, when it still doesn't fit`));
       await Promise.all(setup.functions.filter(({ logo }) => logo).map(({ logo }) => new Promise((resolve) => {
         const image = Object.assign(new Image(), { onload: () => { logos.add(logo); resolve(); }, onerror: resolve });
         image.src = `/pictures/${logo}.png`;

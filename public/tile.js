@@ -1,5 +1,6 @@
 // One button, as the phone and the app on the PC both show it.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
+const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
 
@@ -21,27 +22,44 @@ export function makeTile() {
   const icon = Object.assign(document.createElement('span'), { className: 'icon' });
   const label = Object.assign(document.createElement('span'), { className: 'label' });
   label.setAttribute('aria-live', 'polite');
+  // Two smaller lines, for a look that has them
+  const detail = Object.assign(document.createElement('span'), { className: 'detail' });
+  const foot = Object.assign(document.createElement('span'), { className: 'foot' });
   element.append(icon, label);
   const more = Object.assign(document.createElement('span'), { className: 'more' }); // the triangle
 
-  let usual = '';
+  const [labelLine, footLine] = [label, foot].map((line) => makeLine(line, { space: element }));
+  let words = {};
   let answering;
+  function drawWords() {
+    const { label: first, detail: second, foot: third } = words;
+    detail.textContent = second || '';
+    if (second) label.after(detail);
+    else detail.remove();
+    if (third) element.append(foot);
+    else foot.remove();
+    labelLine.show(first, third ? {} : words); // the last line is the one that can be long
+    footLine.show(third || '', words);
+  }
   return {
     element,
     look(now) {
-      element.dataset.colour = now.colour;
-      element.dataset.state = now.state || '';
+      const other = now.state === 'off' && now.otherColour; // chosen for this state, so it isn't dark then
+      element.dataset.colour = other || now.colour;
+      element.dataset.state = other ? '' : now.state || '';
       if (canGrow(now)) element.append(more);
       else more.remove();
       icon.replaceChildren(iconOf(now));
-      usual = now.label;
-      if (!answering) label.textContent = usual;
+      words = now;
+      if (!answering) drawWords();
     },
     answer(message) {
       if (!message) return;
-      label.textContent = message;
+      detail.remove();
+      foot.remove();
+      labelLine.show(message);
       clearTimeout(answering);
-      answering = setTimeout(() => { answering = undefined; label.textContent = usual; }, ANSWER_MS);
+      answering = setTimeout(() => { answering = undefined; drawWords(); }, ANSWER_MS);
     },
   };
 }

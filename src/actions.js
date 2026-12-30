@@ -1,8 +1,9 @@
-import { MICROPHONES, SPEAKERS_FILE } from './config.js';
+import { MICROPHONES, SPEAKERS_FILE, WEATHER_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
 import { goTo, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, watch } from './pc.js';
 import { createSpeakers } from './speakers.js';
+import { createWeather } from './weather.js';
 
 const MUTE = {
   on: { state: 'on', label: 'Mics on', icon: 'mic' },
@@ -56,6 +57,13 @@ function watchMusic(show, { layout }) {
   layout.follow(() => music.follow(shown(layout.get()).includes('music')));
 }
 
+// The weather. The town is chosen in the app on the PC.
+export const weather = createWeather({ file: WEATHER_FILE });
+function watchWeather(show, { layout, log }) {
+  weather.start({ show, log });
+  layout.follow(() => weather.follow(shown(layout.get()).includes('weather')));
+}
+
 const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 
 // The complete list of things the phone may trigger. Which of them are on the phone, and where, is
@@ -66,14 +74,18 @@ const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 // - `watch` keeps the button in step with the PC by calling `show` with a new look.
 // - `quick` buttons count every tap, also while the last one is still running.
 // - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
-// - `colour` is the one it has until someone chooses another, from COLOURS.
+// - `colour` is the one it has until someone chooses another, from COLOURS. A button that is off is dark.
+//   With `other`, someone can choose a colour for that too, and it says when that is.
 // - `wide` is how many spots it likes to have, side by side. `player` makes it look like a music player,
 //   `cover` gives the picture for that, and `logo` is a program's own icon in its corner.
+// - `town` lets someone choose a town for it in the app.
+// - `long` is for a button whose text can be too long, and says which text. It lets someone choose from
+//   NAMES and REST.
 export const ACTIONS = [
-  { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
+  { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', other: 'When muted', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
   { id: 'switch-mic', label: 'Switch microphone', about: 'Changes to your other microphone', icon: 'mic', colour: 'ochre', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
-  { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
-  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
+  { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', other: 'When off', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
+  { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', other: 'On English', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
   { id: 'lock', label: 'Lock PC', about: 'Windows asks for your sign-in', icon: 'lock', colour: 'steel', run: () => simple('lock') },
 
   program({ id: 'dota', label: 'Dota 2', icon: 'game', needs: 'Steam' }),
@@ -82,17 +94,18 @@ export const ACTIONS = [
   program({ id: 'chrome', label: 'Chrome', icon: 'globe' }),
   program({ id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder' }),
 
-  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => simple('play'), choose: (id) => (['previous', 'play', 'next'].includes(id) ? simple(id) : 'Not in this player'), cover: music.picture, watch: watchMusic },
+  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => simple('play'), choose: (id) => (['previous', 'play', 'next'].includes(id) ? simple(id) : 'Not in this player'), cover: music.picture, watch: watchMusic },
   { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },
 
   { id: 'quieter', label: 'Quieter', about: 'Turns the sound down a little', icon: 'quieter', colour: 'wine', quick: true, run: () => simple('quieter') },
   { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, run: () => simple('louder') },
-  { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
-  { id: 'speakers', label: 'Speakers', about: 'Changes to the ones you used before', icon: 'speakers', colour: 'wine', run: () => speakers.back(), choose: (id) => speakers.choose(id), watch: (show) => watch('speakers', (now) => show(speakers.read(now))) },
+  { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', other: 'When muted', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
+  { id: 'speakers', label: 'Speakers', about: 'Changes to the ones you used before', icon: 'speakers', colour: 'wine', long: 'Long speaker name', run: () => speakers.back(), choose: (id) => speakers.choose(id), watch: (show) => watch('speakers', (now) => show(speakers.read(now))) },
 
-  { id: 'profile', label: 'Profile', about: 'Changes to your next set of buttons', icon: 'profile', colour: 'ochre', quick: true, run: ({ layout }) => (layout.next() ? '' : 'Add one in the app on the PC'), choose: (id, { layout }) => (layout.set({ active: id }) ? '' : 'This profile is gone'), watch: (show, { layout }) => layout.follow(() => show(profileLook(layout.all()))) },
+  { id: 'weather', label: 'Weather', about: 'Temperature, and the chance of rain', icon: 'sun-cloud', colour: 'petrol', town: true, long: 'Long town name', run: async () => weather.tell(), watch: watchWeather },
+  { id: 'profile', label: 'Profile', about: 'Changes to your next set of buttons', icon: 'profile', colour: 'ochre', long: 'Long profile name', quick: true, run: ({ layout }) => (layout.next() ? '' : 'Add one in the app on the PC'), choose: (id, { layout }) => (layout.set({ active: id }) ? '' : 'This profile is gone'), watch: (show, { layout }) => layout.follow(() => show(profileLook(layout.all()))) },
   { id: 'last-window', label: 'Last window', about: 'Goes back to the one before', icon: 'windows', colour: 'moss', run: () => simple('last-window', 'No other window') },
   { id: 'all-windows', label: 'All windows', about: 'Shows everything that is open', icon: 'grid', colour: 'moss', run: () => simple('all-windows') },
   { id: 'minimize', label: 'Minimize', about: 'Hides the window in front', icon: 'minimize', colour: 'moss', run: () => simple('minimize', 'No window in front') },
@@ -111,6 +124,11 @@ export const COLOURS = [
 export const FITS = [
   { id: 'crop', name: 'Cropped' }, { id: 'blur', name: 'Blurred edges' }, { id: 'whole', name: 'Whole' }, { id: 'stretch', name: 'Stretched' },
 ];
+
+// Two choices for a name that is too long for its space: its size, and what happens when it still
+// doesn't fit. The first ones are the usual ways. public/line.js does it.
+export const NAMES = [{ id: 'shrink', name: 'Shrink' }, { id: 'keep', name: 'Keep size' }];
+export const REST = [{ id: 'wrap', name: 'Second line' }, { id: 'run', name: 'Running' }, { id: 'cut', name: 'Cut off' }];
 
 // How the phone looks until something else is chosen in the app.
 export const STANDARD = {

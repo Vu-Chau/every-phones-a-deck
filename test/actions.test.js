@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { ACTIONS, COLOURS, FITS, STANDARD } from '../src/actions.js';
+import { ACTIONS, COLOURS, FITS, NAMES, REST, STANDARD } from '../src/actions.js';
 import { checkLayout, tilesOf } from '../src/layout.js';
 
 const icons = fs.readFileSync(new URL('../public/icons.js', import.meta.url), 'utf8');
@@ -28,6 +28,12 @@ test('every colour to choose from exists, for a button and for the music player'
 test('every way to show the cover exists, and the first one needs nothing', () => {
   const deck = fs.readFileSync(new URL('../public/deck.css', import.meta.url), 'utf8');
   for (const { id, name } of FITS) assert.equal(Boolean(name) && deck.includes(`[data-fit="${id}"]`), id !== FITS[0].id, id);
+});
+
+test('the page knows every choice for a long name', () => {
+  const line = fs.readFileSync(new URL('../public/line.js', import.meta.url), 'utf8');
+  for (const { id } of [NAMES[1], ...REST.slice(0, 2)]) assert.ok(line.includes(`=== '${id}'`), id);
+  assert.deepEqual([NAMES[0].id, REST[0].id], ['shrink', 'wrap'], 'the usual ways, also in src/server.js');
 });
 
 test('the programs on the list are the ones the scripts know', () => {

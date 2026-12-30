@@ -7,4 +7,5 @@
 - Never put passwords, pairing codes, network names or device ids in the repository.
 - After a finished and committed change, run `node tools/release.js`, so the deck that starts with Windows gets it. Work with `--preview`, not on the running deck.
 - Publish a version on GitHub only at a milestone, and only when the user says yes to it. The steps are in `docs/architecture.md`, under "Publishing a version", and `CHANGELOG.md` says what is new.
+- Every text on a button that can be too long, such as a name from outside, gets the two choices of the user: shrink or keep its size, and then a second line, running, or cut off. Make it with `public/line.js`, and give its function `long` in `src/actions.js`.
 - It has to work on anyone's PC: no fixed drive letters or folders in the code. Places of this PC go in `settings.local.json`.

@@ -33,13 +33,30 @@
       <button type="button" id="clear">Empty this spot</button>
     </section>
     <section id="looks" aria-label="How the chosen button looks">
-      <div id="colours" role="radiogroup" aria-label="Colour"></div>
+      <div id="colours" class="colours" role="radiogroup" aria-label="Colour"></div>
       <span id="colour"></span>
       <button type="button" id="usual">Default colour</button>
-      <div id="player">
+      <div id="other" class="more">
+        <span id="when"></span>
+        <div id="others" class="colours" role="radiogroup" aria-labelledby="when"></div>
+        <span id="other-colour"></span>
+      </div>
+      <div id="weather" class="more">
+        <label>Town <input type="text" id="town" maxlength="60" autocomplete="off" spellcheck="false"></label>
+        <button type="button" id="find">Find</button>
+        <span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a></span>
+        <div id="towns" role="group" aria-label="Towns with that name"></div>
+      </div>
+      <div id="player" class="more">
         <span id="fit">Cover</span>
         <div id="fits" role="group" aria-labelledby="fit"></div>
         <label class="switch"><input type="checkbox" role="switch" id="logo"><span>YouTube Music icon</span></label>
+      </div>
+      <div id="long" class="more">
+        <span id="which"></span>
+        <div id="names" role="group" aria-labelledby="which"></div>
+        <span id="then">Still too long</span>
+        <div id="rest" role="group" aria-labelledby="then"></div>
       </div>
     </section>
 

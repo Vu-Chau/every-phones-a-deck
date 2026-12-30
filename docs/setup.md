@@ -11,7 +11,7 @@ You do steps 1 to 5 once. After that, the deck starts by itself.
 - **A PC with Windows 11.** Windows 10 probably works too, but nobody has tried it yet.
 - **An Android phone.** Any phone with Android 11 or newer. It was made with a Samsung Galaxy A70. An iPhone doesn't work.
 - **A USB cable that carries data.** Many cheap cables only charge. The one that came with the phone is a good choice. You need it at least once, also when you want to use Wi-Fi later.
-- **An internet connection** for the downloads. The deck itself doesn't need one, and you need no account anywhere.
+- **An internet connection** for the downloads. The deck itself only needs one for the weather, and you need no account anywhere.
 
 ## 1. Install two programs on the PC
 
@@ -82,7 +82,7 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 
 - **Move a button:** drag it to another place.
 - **Give a button something else to do:** drag a function from the list on the right onto it.
-- **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back.
+- **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back. Some buttons look different when something is off, muted or paused. They have a second row of colours for that.
 - **Remove a button, or change how many there are:** click it, or choose another size.
 
 The phone changes right away. There is nothing to save.
@@ -142,6 +142,27 @@ Drag **Speakers** from the list onto a button. It shows the name of the ones in 
 - **Tap the small triangle, or hold the button,** to choose from all that are connected. A screen with speakers inside counts too.
 
 The first time, the deck doesn't know yet which ones you used before. Choose them once with the triangle. It also notices when you change them in Windows.
+
+### Names that are too long
+
+Songs, artists, towns, speakers and profiles can have long names. Click the button in the app on the PC and choose what happens to them:
+
+1. **Its size:** **Shrink** makes it smaller until it fits, but never too small to read. **Keep size** leaves it large.
+2. **Still too long:** when it doesn't fit then, it goes on in a **Second line**, it is **Running** sideways so that you can read all of it, or its end is **Cut off**.
+
+It starts with **Shrink** and **Second line**. The artist only has room for one line. When two lines of a large name are too high for the button, they get smaller too.
+
+### The weather
+
+Drag **Weather** from the list onto a button. It shows the temperature now, the highest chance of rain in the next six hours, and the town. When it rains already, it says so.
+
+1. Click the button in the app on the PC.
+2. Type your town next to **Town** and press Enter.
+3. Click the right one in the list.
+
+**Tap the button** on the phone to see when the rain starts or stops, such as "Rain likely from 6 pm".
+
+The weather comes from [Open-Meteo](https://open-meteo.com/), a free service that needs no account. It gets what you type to find your town, then the place of that town, and like every website, your internet address. It keeps such requests for up to 90 days. Nothing is sent before you choose a town, or while the button isn't on the phone.
 
 ### UniKey: Vietnamese or English
 
@@ -288,6 +309,7 @@ Your next phone pairs by itself on the cable. When you give the phone away, also
 | What | Where in the project's folder |
 |---|---|
 | Your buttons and profiles | `installed\data\layout.json` |
+| Your town for the weather | `installed\data\weather.json` |
 | Your microphones | `settings.local.json` |
 | The key of your Android app | `secrets` |
 

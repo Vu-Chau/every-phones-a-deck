@@ -57,8 +57,8 @@ test('only a layout that is possible is accepted', () => {
 });
 
 test('a button can have looks of its own, and nothing else', () => {
-  const [mine, odd, plain] = checkLayout({ ...size, buttons: [{ id: 'a', on: true, colour: 'moss', fit: 'blur', logo: false }, { id: 'b', on: true, colour: 'red;}', fit: 7, logo: 1, more: 'x' }, { id: 'c', on: false }] }, ids).buttons;
-  assert.deepEqual(mine, { id: 'a', on: true, colour: 'moss', fit: 'blur', logo: false });
+  const [mine, odd, plain] = checkLayout({ ...size, buttons: [{ id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', logo: false }, { id: 'b', on: true, colour: 'red;}', otherColour: 'a b', fit: 7, names: '', rest: 'A', logo: 1, more: 'x' }, { id: 'c', on: false }] }, ids).buttons;
+  assert.deepEqual(mine, { id: 'a', on: true, colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'keep', rest: 'run', logo: false });
   assert.deepEqual(odd, { id: 'b', on: true });
   assert.deepEqual(plain, { id: 'c', on: false });
 });

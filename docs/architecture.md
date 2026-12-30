@@ -29,6 +29,7 @@ flowchart TB
       PCJS["Runs scripts, follows the PC<br/>src/pc.js"]
       MUSICJS["Follows what is playing<br/>src/music.js"]
       SPEAKERSJS["Knows the speakers, and<br/>which came before: src/speakers.js"]
+      WEATHERJS["Asks for the weather<br/>src/weather.js"]
     end
 
     SCRIPTS["AutoHotkey scripts<br/>pc/"]
@@ -50,6 +51,9 @@ flowchart TB
   LIST --> PCJS
   LIST --> MUSICJS
   LIST --> SPEAKERSJS
+  LIST --> WEATHERJS
+  SETUP -- "which town" --> WEATHERJS
+  WEATHERJS -- "every 15 minutes" --> METEO["Open-Meteo,<br/>on the internet"]
   SPEAKERSJS --> PCJS
   SPEAKERSJS <--> USED
   PCJS <-- "do this / this changed" --> SCRIPTS
@@ -168,11 +172,20 @@ The same file decides what happens when a button is put somewhere. One that is o
 
 ## Colours
 
-`COLOURS` in `src/actions.js` lists the colours to choose from, and `public/tiles.css` says what they look like. Text stays readable on each of them, which a free choice couldn't promise. `layout.json` only has a colour for a button that got another one, in that profile. All others follow `colour` in `src/actions.js`, so a new version can still change them. A button that is off is always dark.
+`COLOURS` in `src/actions.js` lists the colours to choose from, and `public/tiles.css` says what they look like. Text stays readable on each of them, which a free choice couldn't promise. `layout.json` only has a colour for a button that got another one, in that profile. All others follow `colour` in `src/actions.js`, so a new version can still change them. A button that is off is dark, unless someone chose an `otherColour` for that. It is offered for the functions with `other` in `src/actions.js`, which says when that is, such as "When muted".
 
 The music player also has `logo`, the icon of a program from this PC. It lies on the corner of the cover, or next to the song's name when there is no room for a cover.
 
 The cover's space is as big as one button, which is rarely square. `FITS` in `src/actions.js` lists the ways to fill it: cut the edges, show it whole with a blurred copy behind it, whole on the player's colour, or stretched. `layout.json` notes it as `fit` when it isn't the first one. `layout.json` notes `logo: false` when someone switched it off.
+
+## Long names
+
+`public/line.js` draws every text that can be too long: the song and the artist, the town, the speakers and the profile. A function with `long` in `src/actions.js` gets the two choices in the app on the PC. `layout.json` notes them as `names` (`NAMES`: shrink or keep the size) and `rest` (`REST`: a second line, running, or cut off) when they aren't the usual ones.
+
+- **Shrinking** stops at 11 pixels. A second line comes earlier, at three quarters of the usual size, because it reads better than tiny letters.
+- **A name that doesn't fit in any way** is cut off in a larger size again.
+- **Running** moves the text with a copy of it behind, so it goes round without a jump. It stops while the screen is dark, and doesn't start on a phone that is set to show less movement.
+- The size is worked out again when the button changes its size.
 
 ## Speakers
 
@@ -181,6 +194,15 @@ The cover's space is as big as one button, which is rarely square. `FITS` in `sr
 - **The ones before.** Each time the default changes, no matter who changed it, the new one goes to the front of a list in `speakers.json`. A tap takes the next one on it that is connected, so a headset that is off is passed over.
 - **Names.** Windows says "Speakers (Pebble V3)" for some and "LG TV (NVIDIA High Definition Audio)" for others. The button shows the half that isn't about the sound card, or all of it when two would be the same.
 - **Switching.** `pc/switch-speakers.ahk` makes them the default for normal use and for calls. Microsoft has no official way for this. The call it uses is the one that other tools for this use too.
+
+## The weather
+
+`src/weather.js` is the only part of the deck that uses the internet. It asks [Open-Meteo](https://open-meteo.com/en/docs), which is free for private use and needs no key, up to 10,000 times a day. The deck asks at most every 15 minutes, only while the button is on the phone, and only after someone chose a town.
+
+- **The town** is chosen in the app on the PC. The page there asks the deck, and the deck asks Open-Meteo's search, so the page itself still loads nothing from elsewhere. `weather.json` keeps the name and the place, rounded to about a kilometre.
+- **The chance of rain** belongs to the hour before its time. That is why the first number is left out: that hour is over.
+- **Without an answer,** the last weather stays for two hours. After that the button says so.
+- **In the United States** and a few other countries, the temperature is in Fahrenheit.
 
 ## UniKey
 
@@ -352,7 +374,10 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
 | A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The buttons Profile and Speakers are the examples. |
 | How wide a button is | `wide` in `src/actions.js`. The rules for wide ones are in `public/spans.js`. |
+| Another text that can be too long | `makeLine` in `public/line.js`, `--shrink` in its font size, and `long` in `src/actions.js` for the choices |
 | Another way to show the cover | A line in `FITS` in `src/actions.js`, and its look under `.player` in `public/deck.css` |
+| A second colour for when a button is off | `other` in `src/actions.js` |
+| Smaller lines on a button | `detail` and `foot` in its look. The button Weather is the example. |
 | How the music player looks | `public/player.js`, and `.player` in `public/deck.css` |
 | Another version of UniKey | `UniKeyVersions` in `pc/unikey.ahk` |
 | The buttons someone starts with | `STANDARD` in `src/actions.js` |
@@ -400,6 +425,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
 - **Only a paired phone works,** and only the PC can start the pairing.
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
+- **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. It never goes into the log.
 - **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. They are never saved and never written to the log.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
@@ -447,6 +473,7 @@ These stay out of Git, because they belong to one PC only:
 | The running deck | `installed/` | `tools/release.js` makes it again |
 | Your profiles: which button does what | `installed/data/layout.json` | The standard buttons come back, in one profile |
 | Which speakers were used last | `installed/data/speakers.json` | It learns them again |
+| The town for the weather | `installed/data/weather.json` | Choose it again |
 | Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself, on the cable |
 | Which phone to look for on the Wi-Fi | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
 | Icons of programs | `installed/data/pictures/` | The next release takes them again |

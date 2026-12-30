@@ -36,5 +36,6 @@ export const PAIRED_FILE = path.join(DATA, 'secrets', 'paired.json');
 export const WIFI_FILE = path.join(DATA, 'secrets', 'wifi.json'); // which phone to look for on the Wi-Fi
 export const LAYOUT_FILE = path.join(DATA, 'layout.json'); // which button does what
 export const SPEAKERS_FILE = path.join(DATA, 'speakers.json'); // which speakers were used last
+export const WEATHER_FILE = path.join(DATA, 'weather.json'); // the town for the weather
 export const PICTURES_DIR = path.join(DATA, 'pictures'); // icons taken from installed programs
 export const LOG_FILE = process.env.DECK_DATA && path.join(DATA, 'deck.log');

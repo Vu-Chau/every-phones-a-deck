@@ -3,6 +3,8 @@
 const SCREEN = '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>';
 const MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
 const SPEAKER = '<path d="M3 9.5v5h4l5 4v-13l-5 4z"/>';
+const CLOUD = '<path d="M8 19.500a4 4 0 0 1-.500-7.970 5.500 5.500 0 0 1 10.600 1.170A3.500 3.500 0 0 1 17.500 19.500z"/>';
+const RAISED = '<path d="M8 14a4 4 0 0 1-.500-7.970 5.500 5.500 0 0 1 10.600 1.170A3.500 3.500 0 0 1 17.500 14z"/>'; // a cloud with room below it
 const SLASH = '<path d="M4 3l16 18"/>';
 
 const ICONS = {
@@ -33,6 +35,14 @@ const ICONS = {
   louder: `${SPEAKER}<path d="M16 12h5M18.5 9.500v5"/>`,
   sound: `${SPEAKER}<path d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>`,
   'sound-off': `${SPEAKER}<path d="M16 9.500l5 5M21 9.500l-5 5"/>`,
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>',
+  moon: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
+  'sun-cloud': '<path d="M9 3v1.500M3.500 8.500H5M4.900 4.400L6 5.500M13.100 4.400L12 5.500M6 10.300A3.500 3.500 0 0 1 12.300 7.200"/>' + CLOUD,
+  cloud: CLOUD,
+  fog: '<path d="M4 8h12M8 12h12M4 16h12M19 8h1M4 12h1M19 16h1"/>',
+  rain: RAISED + '<path d="M8.500 17l-1 3M12.500 17l-1 3M16.500 17l-1 3"/>',
+  snow: RAISED + '<path d="M8 17.500h.01M12 17.500h.01M16 17.500h.01M10 20.500h.01M14 20.500h.01" stroke-width="2.200"/>',
+  storm: RAISED + '<path d="M12.500 14l-2.500 3.500h3.500L11 21"/>',
   speakers: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14.500" r="3.500"/><path d="M12 7h.01"/>',
   screenshot: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3.2"/>',
 };

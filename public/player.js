@@ -1,6 +1,7 @@
 // The music player: what is playing on the PC, with its picture, and buttons for back, pause and next.
 // As everywhere on the deck there is little to miss: a tap next to the three buttons pauses or plays.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
+const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
 const make = (tag, className) => Object.assign(document.createElement(tag), { className });
@@ -41,20 +42,28 @@ export function makePlayer({ id, span, onPress }) {
   let expecting;
   let heard; // when the PC last said where the song is, by this phone's own clock
   let shownLogo;
+  const artistLine = makeLine(artist, { space: words, wraps: false });
+  const titleLine = makeLine(title, { space: words });
 
   function drawState(state) {
     element.dataset.state = state || '';
+    const other = state !== 'playing' && now.otherColour; // chosen for when it is silent, so it isn't darker then
+    element.dataset.colour = other || now.colour;
+    element.classList.toggle('lit', Boolean(other));
     play.replaceChildren(drawIcon(state === 'playing' ? 'pause' : 'resume'));
     play.setAttribute('aria-label', state === 'playing' ? 'Pause' : 'Play');
   }
   function drawWords() {
-    title.textContent = now.state ? now.label : 'Nothing is playing';
-    artist.textContent = now.state ? now.artist : 'Start a song on the PC';
+    artistLine.show(now.state ? now.artist : 'Start a song on the PC', now);
+    titleLine.show(now.state ? now.label : 'Nothing is playing', now);
   }
   function drawTime() {
     const { length, position, rate, state } = now;
     const at = state === 'playing' ? position + ((performance.now() - heard) / 1000) * rate : position;
-    time.textContent = state && length && !answering ? `${clock(Math.min(at, length))}/${clock(length)}` : '';
+    const text = state && length && !answering ? `${clock(Math.min(at, length))}/${clock(length)}` : '';
+    const wider = text.length !== time.textContent.length;
+    time.textContent = text;
+    if (wider) artistLine.fit(); // it has another space now
   }
   function drawLogo() {
     if (now.logo === shownLogo) return;
@@ -102,7 +111,6 @@ export function makePlayer({ id, span, onPress }) {
     look(look) {
       now = look;
       heard = performance.now();
-      element.dataset.colour = now.colour;
       element.dataset.fit = now.fit || 'crop';
       clearTimeout(expecting);
       drawState(now.state);
@@ -113,9 +121,9 @@ export function makePlayer({ id, span, onPress }) {
     },
     answer(message) {
       if (!message) return;
-      title.textContent = message;
-      artist.textContent = '';
       time.textContent = '';
+      artistLine.show('', now);
+      titleLine.show(message, { names: 'shrink' });
       clearTimeout(answering);
       answering = setTimeout(() => { answering = undefined; drawWords(); }, ANSWER_MS);
     },

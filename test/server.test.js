@@ -27,7 +27,7 @@ const actions = [
   { id: 'slow', label: 'Slow', run: () => new Promise((resolve) => { slowRuns += 1; finishSlow = resolve; }) },
   { id: 'program', label: 'Program', run: async () => { visits += 1; return "Program isn't open"; }, start: async () => { starts += 1; return ''; } },
   { id: 'later', label: 'Later', would: 'Would do it' },
-  { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', run() {}, cover: () => cover },
+  { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', long: 'Names', run() {}, cover: () => cover },
 ];
 const chosen = { columns: actions.length, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true })) };
 const { server, show } = createDeckServer({ port: PORT, pairing, actions, layout: { get: () => chosen }, publicDir: folder, tapPhone: async () => { taps += 1; }, log() {} });
@@ -136,11 +136,11 @@ test('a button shows how things are on the PC', async () => {
 test('a button gets the looks that were chosen for it, also when it changes', async () => {
   const Cookie = await pair();
   const player = async () => JSON.parse((await ask('GET', '/api/deck', { headers: { Cookie } })).text).buttons.at(-1);
-  const usual = { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', span: 1 };
+  const usual = { id: 'player', label: 'Player', colour: 'youtube', logo: 'program', names: 'shrink', rest: 'wrap', span: 1 };
   assert.deepEqual(await player(), usual);
-  Object.assign(chosen.buttons.at(-1), { colour: 'moss', fit: 'blur', logo: false });
+  Object.assign(chosen.buttons.at(-1), { colour: 'moss', otherColour: 'wine', fit: 'blur', rest: 'run', logo: false });
   show('player', { label: 'Song' });
-  assert.deepEqual(await player(), { id: 'player', label: 'Song', colour: 'moss', fit: 'blur', span: 1 });
+  assert.deepEqual(await player(), { id: 'player', label: 'Song', colour: 'moss', otherColour: 'wine', fit: 'blur', names: 'shrink', rest: 'run', span: 1 });
   chosen.buttons[chosen.buttons.length - 1] = { id: 'player', on: true };
   show('player', {});
   assert.deepEqual(await player(), usual);

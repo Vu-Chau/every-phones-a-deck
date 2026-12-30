@@ -36,7 +36,26 @@
 .button .icon { display: grid; }
 .button svg, .button img { width: min(40cqh, 34cqw); height: min(40cqh, 34cqw); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.button .label { font-size: clamp(.8rem, min(15cqh, 11.5cqw), 2rem); font-weight: 700; line-height: 1.1; }
+.button .label { font-size: calc(clamp(.8rem, min(15cqh, 11.5cqw), 2rem) * var(--shrink, 1)); font-weight: 700; line-height: 1.1; }
+/* With a second line, the first one is the big one: the temperature, for example. */
+.button .detail { font-size: clamp(.8rem, min(16cqh, 12cqw), 2rem); line-height: 1.1; }
+.button:has(.detail) { gap: .1rem; }
+.button:has(.detail) svg { width: min(32cqh, 30cqw); height: min(32cqh, 30cqw); }
+.button:has(.detail):not([data-state="off"]) .label { font-size: clamp(1.1rem, min(32cqh, 28cqw), 5rem); line-height: 1; }
+/* With a third line, the icon goes next to the big one. */
+.button:has(.foot) { grid-template: "icon label" max-content "detail detail" max-content "foot foot" max-content / auto auto; place-content: safe center center; align-items: center; gap: .15rem .5rem; }
+.button:has(.foot) svg { grid-area: icon; justify-self: end; }
+.button:has(.foot) .label { grid-area: label; justify-self: start; }
+.button:has(.foot) .detail { grid-area: detail; }
+.button .foot { grid-area: foot; font-size: calc(clamp(.75rem, min(13cqh, 10cqw), 1.7rem) * var(--shrink, 1)); line-height: 1.2; opacity: .85; }
+/* A name that can be too long, see line.js: cut off, on two lines, or running. */
+.button .line { max-width: calc(100cqw - 1rem); }
+.line:not(.free) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line.two:not(.free) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; white-space: normal; text-wrap: balance; }
+.line.run { text-overflow: clip; }
+.line.run > span { display: inline-block; animation: run var(--time) linear infinite; }
+.line.run > span::after { content: attr(data-text) / ""; padding: 0 3rem; } /* its copy, which a screen reader leaves out */
+@keyframes run { 0%, 20% { transform: none; } 100% { transform: translateX(var(--way)); } }
 /* A closed program: a small triangle in the corner. The place to tap is a little larger
    than what you see. */
 .button { position: relative; isolation: isolate; } /* nothing in a button comes above what covers it */

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { ACTIONS, COLOURS, FITS, STANDARD } from './actions.js';
+import { ACTIONS, COLOURS, FITS, NAMES, REST, STANDARD, weather } from './actions.js';
 import { ADB, LAYOUT_FILE, LOG_FILE, PAIRED_FILE, PICTURES_DIR, PORT, PUBLIC_DIR, SETUP_DIR, VERSION, WIFI_FILE } from './config.js';
 import { createLayout } from './layout.js';
 import { createPairing } from './pairing.js';
@@ -35,6 +35,9 @@ const setup = createSetupServer({
   ...shared,
   colours: COLOURS,
   fits: FITS,
+  names: NAMES,
+  rest: REST,
+  weather,
   port: setupPort,
   setupDir: SETUP_DIR,
   phoneIsWatching: deck.phoneIsWatching,
@@ -50,7 +53,7 @@ setup.listen(setupPort, '127.0.0.1');
 // Wi-Fi. Nothing else on the network can reach it.
 deck.server.listen(port, '127.0.0.1', () => {
   log(`The deck (${VERSION}) is running on http://localhost:${port}`);
-  for (const { id, watch } of ACTIONS) watch?.((look) => deck.show(id, look), { layout });
+  for (const { id, watch } of ACTIONS) watch?.((look) => deck.show(id, look), { layout, log });
   layout.follow(deck.layoutChanged);
   if (preview) return log(`Open this once to look at the page: http://localhost:${port}/pair?code=${pairing.newCode()}\nChange the buttons: http://localhost:${setupPort}`);
   followWifi({ file: WIFI_FILE, pageIsOpen: deck.phoneIsWatching, works: (serial) => works({ adb: ADB, serial }), log });

@@ -17,6 +17,9 @@ Google's own licence. The icons of programs such as Edge and YouTube Music are t
 The photo on the front page shows a few of them on the phone's screen. The covers in the music player come from the
 player on your PC and are not kept. The song and the cover in the guide's pictures are made up.
 
+The weather data comes from [Open-Meteo.com](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The deck rounds it. The search for a town uses [GeoNames](https://www.geonames.org/), also under CC BY 4.0.
+
 This project has no connection to Elgato, Ajazz, Samsung, Google, YouTube, Microsoft, Valve, AutoHotkey, Spotify,
-UniKey, Optus or Officeworks, and Anthropic doesn't endorse it.
+UniKey, Open-Meteo, Optus or Officeworks, and Anthropic doesn't endorse it.
 Product and company names belong to their owners.

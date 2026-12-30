@@ -53,8 +53,8 @@ body {
 .player[data-colour="petrol"] { --cell: var(--petrol); }
 .player[data-colour="steel"] { --cell: var(--steel); }
 .player[data-colour="paper"] { --cell: var(--paper); }
-.player:not([data-state="playing"]) { color: var(--paper); }
-.player[data-state="playing"] { --shade: transparent; }
+.player:not([data-state="playing"], .lit) { color: var(--paper); }
+.player:is([data-state="playing"], .lit) { --shade: transparent; }
 .player > * { min-width: 0; min-height: 0; background: linear-gradient(var(--shade), var(--shade)), var(--cell); }
 .player .cover { grid-area: cover; position: relative; display: grid; place-items: center; width: calc((100cqw - 2 * var(--gap)) / 3); overflow: hidden; }
 .player .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -64,10 +64,10 @@ body {
 .player:is([data-fit="whole"], [data-fit="blur"]) .cover img:not(.behind) { object-fit: contain; }
 .player[data-fit="blur"] .cover .behind { display: block; filter: blur(4cqh) brightness(.8); transform: scale(1.25); }
 .player .cover svg { width: 45cqh; height: 45cqh; opacity: .6; }
-.player .words { grid-area: words; display: grid; grid-template: "title title" auto "artist time" auto / 1fr auto; align-content: center; align-items: baseline; column-gap: .75rem; padding: 0 .75rem 0 .9rem; line-height: 1.2; }
-.player .words * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player b { grid-area: title; font-size: clamp(.8rem, 15cqh, 1.8rem); }
-.player .artist { grid-area: artist; font-size: clamp(.75rem, 13cqh, 1.5rem); }
+.player .words { grid-area: words; display: grid; grid-template: "title title" max-content "artist time" max-content / 1fr auto; align-content: safe center; align-items: baseline; column-gap: .75rem; padding: .2rem .75rem .2rem .9rem; line-height: 1.2; }
+.player .time { white-space: nowrap; }
+.player b { grid-area: title; font-size: calc(clamp(.8rem, 15cqh, 1.8rem) * var(--shrink, 1)); }
+.player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, 1.5rem) * var(--shrink, 1)); }
 .player .time { grid-area: time; font-size: clamp(.75rem, 13cqh, 1.5rem); font-variant-numeric: tabular-nums; }
 .player .logo { grid-area: cover; place-self: end; width: calc(.28 * min(100cqh, 100cqw / 3)); margin: 4cqh; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
 .player button { display: grid; place-items: center; padding: 0; border: 0; color: inherit; touch-action: manipulation; }
@@ -87,6 +87,9 @@ body {
 .player[data-span="2"]:has(.logo) .words { padding-right: calc(28cqh + 1.5rem); }
 .player[data-span="1"] { grid-template: "words" 2fr "play" 3fr / 1fr; }
 .player[data-span="1"] :is(.previous, .next, .logo) { display: none; }
+
+/* Names stop running while the screen is dark. */
+body:has(#dark:not([hidden], .lifted, .dim)) .line.run > span { animation-play-state: paused; }
 
 /* A button that has grown, with something to choose in it. The rest steps back. */
 .grown { position: absolute; inset: 0; background: rgb(15 23 28 / .7); }
