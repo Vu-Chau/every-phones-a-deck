@@ -13,6 +13,7 @@ const NAME_LENGTH = 20;
 // - `iconSize`, instead of the one for all
 // - `colour`, and `otherColour` for when it is off or paused
 // - `fit` for the cover in the music player, and `logo: false` to leave out the icon of a program
+// - `recent: false` for a music player that doesn't keep the last songs
 // - `names` and `rest` for names that are too long
 const isWord = (value) => typeof value === 'string' && /^[a-z]{1,20}$/.test(value);
 const isIconSize = (value) => Number.isInteger(value) && value >= ICON_SIZES.least && value <= ICON_SIZES.most;
@@ -24,6 +25,7 @@ function clean(button) {
     ...Object.fromEntries(words.map((key) => [key, button[key]])),
     ...(isIconSize(button.iconSize) && { iconSize: button.iconSize }),
     ...(button.logo === false && { logo: false }),
+    ...(button.recent === false && { recent: false }),
   };
 }
 

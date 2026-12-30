@@ -108,7 +108,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     // The picture that belongs to what is playing. The number at the end only makes the phone ask again.
     if (route === 'GET /api/cover') {
       const id = url.searchParams.get('of');
-      const picture = shown(layout.get()).includes(id) && byId.get(id).cover?.();
+      const picture = shown(layout.get()).includes(id) && byId.get(id).cover?.(url.searchParams.get('song'));
       if (!picture) return send(res, 404, { message: 'No picture' });
       res.writeHead(200, { 'Content-Type': picture.type, 'Cache-Control': 'no-store' });
       return res.end(picture.data);

@@ -40,8 +40,8 @@ test('the programs on the list are the ones the scripts know', () => {
   const script = fs.readFileSync(new URL('../pc/programs.ahk', import.meta.url), 'utf8');
   const known = [...script.matchAll(/^ +"([\w-]+)", \{(?:window|website): /gm)].map(([, name]) => name);
   assert.ok(known.length);
-  const started = ACTIONS.filter(({ start }) => start).map(({ id }) => (id === 'music' ? 'youtube-music' : id));
-  assert.deepEqual(started.sort(), known.sort());
+  const started = ACTIONS.filter(({ start }) => start).map(({ id }) => id);
+  assert.deepEqual([...started, 'youtube-music'].sort(), known.sort()); // that one belongs to the music player
 });
 
 test('the standard layout fills fifteen spots', () => {

@@ -1,12 +1,14 @@
 #Requires AutoHotkey v2.0
 #NoTrayIcon
 #SingleInstance Off
+#Include programs.ahk
 ; Only looks: writes what Windows says is playing, the same that Windows shows with its volume. It works
 ; for every player that tells Windows, such as YouTube Music in a browser or Spotify. Each line has parts
 ; with a tab in between:
 ;   now    playing, paused or none    title    artist
 ;   time   where it is and how long it is, both in seconds, and how fast it plays (1 = normal)
 ;   cover  the picture as base64, or nothing
+;   link   the song and the list it is in, as the app of YouTube Music calls them, when it plays there
 ; Stops by itself when the deck (its process id is the first argument) is gone.
 Persistent
 deckPid := A_Args.Length ? Integer(A_Args[1]) : 0
@@ -16,6 +18,7 @@ SetTimer(Look, 500)
 
 Look() {
     static lastSong := "", lastName := "-", lastCover := "", coverLooks := 0, lastTime := ""
+    static linkLooks := 0, lastLink := "", linkName := ""
     if !ProcessExist(deckPid)
         ExitApp
     status := "none", title := "", artist := "", song := 0, time := ""
@@ -37,7 +40,7 @@ Look() {
     if (line !== lastSong) {
         ; Another song, and not only a pause. Its picture often comes a little later than its name.
         if (title artist !== lastName)
-            coverLooks := 10
+            coverLooks := 10, linkLooks := 1
         lastName := title artist
         Report(lastSong := line)
         lastTime := ""
@@ -48,6 +51,21 @@ Look() {
         Report("time`t" (time ? Round(time.at, 1) "`t" Round(time.length, 1) "`t" Round(time.rate, 2) : ""))
         lastTime := time
     }
+    ; The link comes a little later than the name too. It is only there while the app shows the song, so
+    ; after ten seconds it looks less often. A paused song is no longer in the window's title.
+    if (linkLooks && status = "playing") {
+        linkLooks := linkLooks < 240 ? linkLooks + 1 : 0       ; two minutes, then it stays unknown
+        if (linkLooks >= 4 && !Mod(linkLooks, linkLooks < 20 ? 2 : 20)) {
+            link := ""
+            try
+                link := LinkOf(title)
+            ; The same link as the song before means that the app hasn't changed it yet.
+            if (link != "" && (link !== lastLink || title artist == linkName)) {
+                linkLooks := 0, lastLink := link, linkName := title artist
+                Report("link`t" link)
+            }
+        }
+    }
     if !coverLooks
         return
     coverLooks -= 1
@@ -57,6 +75,36 @@ Look() {
     if (cover == lastCover || (cover = "" && coverLooks > 6 && status != "none"))
         return
     Report("cover`t" (lastCover := cover))
+}
+
+; Where the app of YouTube Music plays this song: the song and the list, with a tab in between.
+LinkOf(title) {
+    for window in WindowsOf(Programs["youtube-music"].website) {
+        if !InStr(RegExReplace(WinGetTitle(window), "\s+", " "), title)
+            continue                                           ; another player has this song
+        address := AddressOf(window)
+        if RegExMatch(address, "^\Q" Programs["youtube-music"].songs "\E(?:.*&)?v=([\w-]{11})(?:&|$)", &song)
+            return song[1] "`t" (RegExMatch(address, "[?&]list=([\w-]{1,100})(?:&|$)", &list) ? list[1] : "")
+    }
+    return ""
+}
+
+; The address of the page in a browser's window, which Windows has for programs that read the screen aloud.
+AddressOf(window) {
+    static reader := ComObject("{FF48DBA4-60EF-4201-AA87-54103EEF594E}", "{30CBE57D-D9D0-452A-AB13-7AC5AC4825EE}")
+    kind := Buffer(24, 0), NumPut("UShort", 3, kind), NumPut("Int", 50030, kind, 8)
+    ComCall(23, reader, "Int", 30003, "Ptr", kind, "Ptr*", &found := 0)   ; CreatePropertyCondition: a document
+    isPage := ComValue(13, found)
+    ComCall(6, reader, "Ptr", window, "Ptr*", &found := 0)     ; ElementFromHandle
+    whole := ComValue(13, found)
+    ComCall(5, whole, "Int", 4, "Ptr", isPage, "Ptr*", &found := 0)       ; FindFirst, in everything inside it
+    if !found
+        return ""
+    value := Buffer(24, 0)
+    ComCall(10, ComValue(13, found), "Int", 30045, "Ptr", value)          ; GetCurrentPropertyValue: its value
+    address := NumGet(value, "UShort") = 8 ? StrGet(NumGet(value, 8, "Ptr"), "UTF-16") : ""
+    DllCall("oleaut32\VariantClear", "Ptr", value)
+    return address
 }
 
 Report(line) {

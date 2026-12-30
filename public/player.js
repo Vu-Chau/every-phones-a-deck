@@ -1,10 +1,11 @@
 // The music player: what is playing on the PC, with its picture, and buttons for back, pause and next.
 // As everywhere on the deck there is little to miss: a tap next to the three buttons pauses or plays.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
-const { canGrow } = await import(`/tile.js${new URL(import.meta.url).search}`);
+const { iconOf } = await import(`/tile.js${new URL(import.meta.url).search}`);
 const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
+const OPENS_WITHIN_MS = 15000; // a player that has to start first
 const make = (tag, className) => Object.assign(document.createElement(tag), { className });
 
 // 83 seconds is 1:23
@@ -14,7 +15,8 @@ function clock(seconds) {
   return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
-// `onPress` gets 'previous', 'play' or 'next'.
+// While nothing plays, it shows a list of songs to choose from. `onPress` gets 'previous', 'play', 'next'
+// or the id of one of those.
 export function makePlayer({ id, span, onPress }) {
   const element = make('div', 'player');
   element.dataset.span = span;
@@ -35,8 +37,8 @@ export function makePlayer({ id, span, onPress }) {
   previous.setAttribute('aria-label', 'Previous');
   next.append(drawIcon('next'));
   next.setAttribute('aria-label', 'Next');
-  element.append(cover, words, previous, play, next);
-  const more = make('span', 'more'); // the triangle, to start a player
+  const songs = make('div', 'songs');
+  element.append(cover, words, previous, play, next, songs);
 
   let now = {};
   const hasSong = () => now.state === 'playing' || now.state === 'paused';
@@ -57,9 +59,7 @@ export function makePlayer({ id, span, onPress }) {
     play.setAttribute('aria-label', state === 'playing' ? 'Pause' : 'Play');
   }
   function drawWords() {
-    const { program, state } = now;
-    const hint = state === 'closed' ? `${program} is closed` : `Choose a song in ${program}`;
-    artistLine.show(hasSong() ? now.artist : program ? hint : 'Start a song on the PC', now);
+    artistLine.show(hasSong() ? now.artist : 'Start a song on the PC', now);
     titleLine.show(hasSong() ? now.label : 'Nothing is playing', now);
   }
   function drawTime() {
@@ -100,14 +100,67 @@ export function makePlayer({ id, span, onPress }) {
     return undefined;
   }
 
+  // The songs to choose from. A finger scrolls through them when they don't all fit.
+  let shownSongs = '';
+  let tiles = new Map(); // id -> { tile, say }
+  let waiting;
+  function drawSongs() {
+    const list = now.songs;
+    element.classList.toggle('choosing', Boolean(list));
+    const wanted = JSON.stringify([list, now.names, now.rest]);
+    if (!list || wanted === shownSongs) return;
+    shownSongs = wanted;
+    const before = waiting;
+    stopWaiting();
+    songs.classList.toggle('scrolls', list.length > (span > 1 ? 4 : 2));
+    tiles = new Map(list.map((song) => {
+      const tile = Object.assign(make('button', 'song'), { type: 'button' });
+      tile.dataset.what = song.id;
+      const picture = make('span', 'picture');
+      picture.append(iconOf({ picture: song.id === 'open' && now.logo, icon: song.icon || 'music' }));
+      if (song.cover) {
+        const image = Object.assign(new Image(), { className: 'cover-of', alt: '', draggable: false, loading: 'lazy', src: `/api/cover?of=${id}&song=${song.id}` });
+        image.onerror = () => image.remove();
+        picture.append(image);
+      }
+      const names = make('span', 'names');
+      const [name, by] = [make('b', ''), make('span', 'artist')];
+      names.append(name, ...(song.detail ? [by] : []));
+      tile.append(picture, names);
+      const nameLine = makeLine(name, { space: names });
+      const byLine = makeLine(by, { space: names, wraps: false });
+      const say = (text = song.label) => nameLine.show(text, now);
+      return [song.id, { tile, say, draw() { say(); byLine.show(song.detail || '', now); } }];
+    }));
+    songs.replaceChildren(...[...tiles.values()].map(({ tile }) => tile));
+    for (const { draw } of tiles.values()) draw();
+    if (before) tellOn(before.choice, before.text, before.until - performance.now());
+  }
+  function stopWaiting() {
+    clearTimeout(waiting?.timer);
+    waiting?.tile.classList.remove('waits');
+    waiting?.say();
+    waiting = undefined;
+  }
+  // Shows on the song that was chosen what happens to it.
+  function tellOn(choice, text, time) {
+    stopWaiting();
+    const one = tiles.get(choice);
+    if (!one) return;
+    waiting = { ...one, choice, text, until: performance.now() + time, timer: setTimeout(stopWaiting, time) };
+    one.tile.classList.add('waits');
+    one.say(text);
+  }
+
   function tap(event) {
     const what = event.target.closest('button')?.dataset.what || 'play';
+    if (now.songs && what === 'play') return undefined; // between two songs
     if (what === 'play' && hasSong()) { // shows it right away, and what Windows says a moment later
       drawState(element.dataset.state === 'playing' ? 'paused' : 'playing');
       clearTimeout(expecting);
       expecting = setTimeout(() => drawState(now.state), ANSWER_MS);
     }
-    onPress(what);
+    return onPress(what);
   }
 
   return {
@@ -122,13 +175,20 @@ export function makePlayer({ id, span, onPress }) {
       drawState(now.state);
       drawCover();
       drawLogo();
-      if (canGrow(now)) element.append(more);
-      else more.remove();
+      if (!now.songs) stopWaiting();
+      drawSongs();
       if (!answering) drawWords();
       drawTime();
     },
+    opening(choice) {
+      if (now.songs) tellOn(choice, 'Opening…', OPENS_WITHIN_MS);
+    },
     answer(message) {
       if (!message) return;
+      if (now.songs) {
+        tellOn(waiting?.choice, message, ANSWER_MS);
+        return;
+      }
       time.textContent = '';
       artistLine.show('', now);
       titleLine.show(message, { names: 'shrink' });

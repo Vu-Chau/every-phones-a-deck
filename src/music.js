@@ -7,8 +7,8 @@ const KINDS = [ // how a picture file of each kind begins
 ];
 
 // Turns the lines of pc/watch-music.ahk into how the player on the phone looks.
-// While nothing plays, `program` is the player it offers: to start it, or to choose a song in it.
-export function createMusic({ show, program, start = startWatcher, clock = Date.now }) {
+// While nothing plays, it offers what `program` can play: the songs in `recent`, and the liked ones.
+export function createMusic({ show, program, recent, start = startWatcher, clock = Date.now }) {
   let song = {};
   let picture;
   let time; // { position, length, rate, at }, where it was at a moment of this PC's clock
@@ -16,11 +16,17 @@ export function createMusic({ show, program, start = startWatcher, clock = Date.
   let watcher;
   let programIs; // 'open', 'closed' or 'missing', once known
 
-  const isClosed = () => !song.state && programIs === 'closed';
-  const needsSong = () => !song.state && programIs === 'open';
+  let link; // { id, list }, where the song is in YouTube Music, once known
+
+  const canChoose = () => !song.state && ['open', 'closed'].includes(programIs);
+  const choices = () => [
+    { id: 'liked', label: 'Liked songs', icon: 'heart' },
+    ...recent.list().map(({ id, title, artist, cover }) => ({ id, label: title, detail: artist, cover: Boolean(cover) })),
+    { id: 'open', label: `${programIs === 'closed' ? 'Open' : 'Go to'} ${program}`, icon: 'music' },
+  ];
+  const remember = () => link && song.state && recent.add({ ...link, title: song.label, artist: song.artist, picture });
   function tell() {
-    if (isClosed()) return show({ state: 'closed', program });
-    if (needsSong()) return show({ program });
+    if (canChoose()) return show({ songs: choices() });
     const look = { ...song, cover: picture && number };
     const { position, length, rate, at } = time || {};
     // The position is worked out anew each time someone reads it, because a phone can ask for it later.
@@ -31,7 +37,7 @@ export function createMusic({ show, program, start = startWatcher, clock = Date.
     const [what, ...rest] = line.replace(/\r$/, '').split('\t');
     if (what === 'now') {
       const [state, title, artist] = rest;
-      if (title !== song.label || artist !== song.artist) time = undefined;
+      if (title !== song.label || artist !== song.artist) [time, link] = [];
       song = state === 'none' ? {} : { state, label: title, artist };
       if (state === 'none') picture = undefined;
       tell();
@@ -41,11 +47,16 @@ export function createMusic({ show, program, start = startWatcher, clock = Date.
       time = length > 0 ? { position, length, rate, at: clock() } : undefined;
       tell();
     }
+    if (what === 'link') {
+      link = { id: rest[0], list: rest[1] };
+      remember();
+    }
     if (what === 'cover') {
       const data = Buffer.from(rest[0] || '', 'base64');
       const type = KINDS.find(([, begin]) => data.toString('hex', 0, 8).startsWith(begin))?.[0];
       picture = type && { type, data };
       number += 1;
+      remember();
       tell();
     }
   }
@@ -59,8 +70,8 @@ export function createMusic({ show, program, start = startWatcher, clock = Date.
   return {
     read,
     picture: () => picture,
-    isClosed,
-    needsSong,
+    canChoose,
+    tell,
     follows(state) {
       programIs = state;
       tell();

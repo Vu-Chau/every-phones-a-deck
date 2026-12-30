@@ -12,6 +12,7 @@ build/
 downloads/
 installed/
 places.json
+recent.json
 MY-CHANGES.md
 # Settings and rules for AI programs: they would steer the AI of everyone who downloads this
 CLAUDE*.md

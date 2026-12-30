@@ -10,7 +10,7 @@ import { ADB, AHK, HOME, PORT, ROOT } from '../src/config.js';
 
 const KEEP = 3;
 const withGit = fs.existsSync(path.join(ROOT, '.git'));
-const OWN = ['.git', 'node_modules', 'build', 'downloads', 'installed', 'layout.json', 'MY-CHANGES.md', 'pictures', 'places.json', 'secrets', 'settings.local.json', 'speakers.json', 'weather.json']; // never in a release
+const OWN = ['.git', 'node_modules', 'build', 'downloads', 'installed', 'layout.json', 'MY-CHANGES.md', 'pictures', 'places.json', 'recent.json', 'secrets', 'settings.local.json', 'speakers.json', 'weather.json']; // never in a release
 const at = (...parts) => path.join(HOME, ...parts);
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 const stop = (text) => { console.error(text); process.exit(1); };

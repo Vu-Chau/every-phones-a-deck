@@ -22,6 +22,7 @@ const ICONS = {
   minimize: '<path d="M5 20h14M12 4v10M8 10.5l4 4 4-4"/>',
   grid: '<rect x="3" y="4" width="7.5" height="7" rx="1"/><rect x="13.5" y="4" width="7.5" height="7" rx="1"/><rect x="3" y="13.5" width="7.5" height="7" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7" rx="1"/>',
   previous: '<path d="M19 5v14L8.5 12zM5 5v14"/>',
+  heart: '<path d="M12 20C5 15 3 11.700 3 8.700A4.700 4.700 0 0 1 12 6.900 4.700 4.700 0 0 1 21 8.700C21 11.700 19 15 12 20z"/>',
   music: '<path d="M9 17.500V5.500l11-2v12"/><circle cx="6.300" cy="17.500" r="2.700"/><circle cx="17.300" cy="15.500" r="2.700"/>',
   resume: '<path d="M7 4.500v15l12-7.500z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

@@ -145,6 +145,7 @@ export function start({ version, update }) {
     navigator.vibrate?.(15);
     fillScreen();
     if (more.start) buttons.get(id)?.answer('Starting');
+    if (more.choice) buttons.get(id)?.opening?.(more.choice);
     let message;
     try {
       const response = await fetch('/api/press', {
@@ -165,11 +166,10 @@ export function start({ version, update }) {
     fillScreen();
     grown?.close();
     const look = looks.get(id);
-    const { program = look.label } = look; // the music player starts another one than itself
     const { question, now, list } = look.choices || {};
     const close = grow(buttons.get(id).element, {
-      look: look.program ? { ...look, picture: look.logo } : look,
-      text: question || `${program} isn't open`,
+      look,
+      text: question || `${look.label} isn't open`,
       options: list
         ? list.map((one) => ({ label: one.label, strong: one.id === now, onChoose: () => one.id !== now && press(id, { choice: one.id }) }))
         : [{ label: 'Cancel' }, { label: 'Start', strong: true, onChoose: () => press(id, { start: true }) }],

@@ -12,7 +12,12 @@ const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 export function makeLine(element, { space, wraps = true }) {
   let now = { text: '' };
   element.classList.add('line');
-  const tooWide = () => element.scrollWidth > element.clientWidth;
+  // scrollWidth is rounded, and less than a pixel too much already ends in "…".
+  const all = document.createRange();
+  function tooWide() {
+    all.selectNodeContents(element);
+    return element.scrollWidth > element.clientWidth || all.getBoundingClientRect().width > element.getBoundingClientRect().width;
+  }
   const tooHigh = () => space.scrollHeight > space.clientHeight;
   const moreLines = (size) => element.scrollHeight > element.clientHeight + size / 2;
 

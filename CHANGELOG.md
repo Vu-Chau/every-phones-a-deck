@@ -4,7 +4,8 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 
 ## Next
 
-- **The music player can start YouTube Music.** When it is closed and nothing plays, the player has the small triangle, like the button of a program: tap it, or hold the player, and choose Start. A normal tap still never starts anything. When YouTube Music is open but has no song yet, a tap brings it to the front, so that you can choose one.
+- **Start music from the phone.** While nothing plays, the music player shows a list of songs that you scroll with a finger: your liked songs, and the last 20 that played. A tap opens YouTube Music on the PC and plays that song. It needs YouTube Music as an app on your PC.
+- **The last songs stay on your PC.** The deck keeps their names, covers and addresses there. In the app on the PC you can switch that off, which also deletes them.
 - **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.
 - **The phone's screen goes off with the PC's screen,** and comes on again with it. Before, it only dimmed.
 - **The Edge and Chrome buttons no longer go to a website that is installed as an app,** such as Facebook. They go to the browser itself.

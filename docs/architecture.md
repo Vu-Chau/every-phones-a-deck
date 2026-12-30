@@ -57,7 +57,7 @@ flowchart TB
   SPEAKERSJS --> PCJS
   SPEAKERSJS <--> USED
   PCJS <-- "do this / this changed" --> SCRIPTS
-  SCRIPTS -- "song, artist, time, cover" --> MUSICJS
+  SCRIPTS -- "song, artist, time, cover, address" --> MUSICJS
   SCRIPTS <--> WINDOWS
   LAYOUT <--> DATA
 ```
@@ -135,7 +135,7 @@ The grown button ignores touches in its first 0.4 seconds, so a double tap on th
 
 Windows keeps a list of everything that plays, for its own controls next to the volume. The player reads that list, so it needs no account and doesn't care which program plays.
 
-While that list is empty and YouTube Music is closed, the player looks like the button of [a closed program](#a-program-that-is-closed), with the same triangle. If YouTube Music isn't on the PC, there is no triangle. When it has just opened, it isn't on Windows' list until someone chooses a song, and the play key does nothing. Then a tap brings its window to the front.
+It has one gap: YouTube Music isn't on that list until someone chooses a song, and until then the play key does nothing. So while the list is empty, the player offers [songs to start](#starting-a-song) instead of its buttons.
 
 ```mermaid
 sequenceDiagram
@@ -167,6 +167,26 @@ sequenceDiagram
 - **The page shows a pause right away** and takes it back after 2.5 seconds if Windows doesn't agree.
 - **AutoHotkey has no names for these Windows functions.** The script calls them by number. The numbers are the order in which Windows declares them, starting after the first six, which every such object has.
 - **AutoHotkey doesn't tell capitals apart.** A variable `cover` hides a function `Cover`, without a warning inside a `try`.
+
+### Starting a song
+
+```mermaid
+flowchart TD
+  PLAYS["A song plays in the YouTube Music app"] --> LINK["pc/watch-music.ahk reads the address<br/>that this window shows: song and list"]
+  LINK --> KEEP["src/recent.js keeps the last 20<br/>with name, artist and cover: recent.json"]
+  EMPTY{"Does anything play?"} -- "no, and the app is on this PC" --> LIST["The player shows a list:<br/>Liked songs, the last songs, Open"]
+  KEEP --> LIST
+  LIST -- "tap: POST /api/press<br/>with the id of one of them" --> OPEN["pc/open.ahk opens the app<br/>with the address of that song"]
+  OPEN --> CLOSE["The new window plays by itself.<br/>The app's old windows are closed"]
+  CLOSE --> PLAYS
+```
+
+- **An app plays by itself when it is opened with a song's address.** A normal start and the play key don't do that. The browser gets the address the way the entries in an app's menu in the start menu give it: `--app-id` with `--app-launch-url-for-shortcuts-menu-item`. `BrowserOf` in `pc/open.ahk` finds the browser, the profile and the app's number in the start menu. This was tried with Edge. For Chrome it is written after Chrome's shortcuts, but not tried.
+- **Such an address always opens another window.** That is why the old ones are closed, and why the list is only there while nothing plays.
+- **The address comes from the window itself,** through UI Automation, the part of Windows that screen readers use. `AddressOf` only asks windows of the YouTube Music app, never another tab or window. The first answer is often empty, so it asks again. It is only there while the window shows the song's page and has its name in the title.
+- **The address is taken apart and checked.** Only the ids of the song and the list are kept, in letters, digits, `-` and `_`. `pc/open.ahk` checks them again and puts them into the one address that is in `pc/programs.ahk`.
+- **Liked songs** is the list `LM`, which each account of YouTube Music has.
+- **`recent: false`** on the player's button in `layout.json` switches the memory off. `src/recent.js` then deletes the file.
 
 ## Wide buttons
 
@@ -476,9 +496,9 @@ The file holds only what is in Git, so no settings, keys or saved buttons.
 
 These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
 
-- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, and for the music player one of `previous`, `play` and `next`. Anything else does nothing.
+- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, and for the music player one of `previous`, `play`, `next`, `liked`, `open` or the id of a song in its list. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
-- **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
+- **A tap on a program's button never starts it.** Only the word `start` next to the name does, and only for a function that has something to start. In the list of songs a tap does start YouTube Music, because that is what the list is for.
 - **The phone can ask for two things besides a button:** one tap on itself for full screen, and its own screen to go off. The second only works while the PC's screen is off.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
 - **Pairing only works over the cable,** because someone has to plug it in. On the Wi-Fi, any device could pretend to be the phone.
@@ -486,7 +506,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
 - **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log. The project's owner gets nothing at all.
 - **Nothing is hidden, for people or for an AI.** `test/promise.test.js` fails when the code gets an address on the internet that isn't on its list, or when a file has characters or comments that people don't see. It also fails when the project has a file that AI programs follow by themselves, such as `CLAUDE.md`: that would steer the AI of everyone who downloads it. The front page promises all this, so change both together. The test only runs in a Git checkout: in a download, people may change their own copy as they like.
-- **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. They are never saved and never written to the log.
+- **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. The last 20 songs from the YouTube Music app are kept in `recent.json` on the PC, unless someone switches that off. They are never written to the log, and the deck sends them nowhere. Only when someone taps one, the YouTube Music app opens it.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
 ### What it trusts
@@ -534,6 +554,7 @@ These stay out of Git, because they belong to one PC only:
 | Your profiles: which button does what | `installed/data/layout.json` | The standard buttons come back, in one profile |
 | Which speakers were used last | `installed/data/speakers.json` | It learns them again |
 | The town for the weather | `installed/data/weather.json` | Choose it again |
+| The last songs of the music player | `installed/data/recent.json` | The list fills again while you listen |
 | Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself, on the cable |
 | Which phone to look for on the Wi-Fi | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
 | Icons of programs | `installed/data/pictures/` | The next release takes them again |

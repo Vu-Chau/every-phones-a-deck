@@ -2,6 +2,7 @@
 ; Shared by the scripts here: the programs the deck can go to and start.
 ; window = how to recognise its window, start = what starts it. "steam:" and a number is a game.
 ; website = the name in the start menu of a website that is installed as an app, with Edge, Chrome or the Store.
+; songs = where that website plays a song.
 Chrome := A_ProgramFiles "\Google\Chrome\Application\chrome.exe"   ; the full path, as other programs bring their own
 Programs := Map(
     "edge", {window: "ahk_class Chrome_WidgetWin_1 ahk_exe msedge.exe", start: "msedge.exe"},
@@ -9,7 +10,7 @@ Programs := Map(
     "files", {window: "ahk_class CabinetWClass ahk_exe explorer.exe", start: "explorer.exe"},
     "remote", {window: "ahk_exe mstsc.exe", start: "mstsc.exe"},
     "dota", {window: "ahk_exe dota2.exe", start: "steam://rungameid/570"},
-    "youtube-music", {website: "YouTube Music"},
+    "youtube-music", {website: "YouTube Music", songs: "https://music.youtube.com/watch?"},
     "facebook", {website: "Facebook"})
 OurApp := "Phone deck"   ; the app to change the buttons is an Edge window too, but not the one meant
 
@@ -18,15 +19,22 @@ OurApp := "Phone deck"   ; the app to change the buttons is an Edge window too, 
 WindowOf(name) {
     program := Programs[name]
     if program.HasProp("website") {
-        for window in WinGetList("ahk_class Chrome_WidgetWin_1")
-            if (NameOf(AppOf(window)) = program.website)
-                return window
-        return 0
+        windows := WindowsOf(program.website)
+        return windows.Length ? windows[1] : 0
     }
     for window in WinGetList(program.window, , OurApp)
         if !IsWebApp(AppOf(window))
             return window
     return 0
+}
+
+; All windows of a website that is installed as an app.
+WindowsOf(website) {
+    windows := []
+    for window in WinGetList("ahk_class Chrome_WidgetWin_1")
+        if (NameOf(AppOf(window)) = website)
+            windows.Push(window)
+    return windows
 }
 
 IsWebApp(id) => id ~= "!|_crx_"

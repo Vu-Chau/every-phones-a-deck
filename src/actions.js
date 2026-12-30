@@ -1,7 +1,8 @@
-import { MICROPHONES, SPEAKERS_FILE, WEATHER_FILE } from './config.js';
+import { MICROPHONES, RECENT_FILE, SPEAKERS_FILE, WEATHER_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
-import { goTo, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, watch } from './pc.js';
+import { goTo, playSong, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, watch } from './pc.js';
+import { createRecent } from './recent.js';
 import { createSpeakers } from './speakers.js';
 import { createWeather } from './weather.js';
 
@@ -50,20 +51,37 @@ function profileLook({ active, profiles }) {
 }
 
 // The music player. It shows what is playing on the PC, and has three buttons of its own. While nothing
-// plays, it can start YouTube Music, in the same way as the button of a program. Just opened, that has
-// no song yet, and then Windows has nothing to play. So a tap goes there, to choose one.
+// plays, Windows has nothing to continue. So it then offers the last songs from YouTube Music instead,
+// if that is an app on this PC. Choosing one opens the app if needed, because that is what it says.
 const PLAYER = 'YouTube Music';
 let showMusic = () => {};
-const music = createMusic({ show: (look) => showMusic(look), program: PLAYER });
+const recent = createRecent({ file: RECENT_FILE });
+const music = createMusic({ show: (look) => showMusic(look), program: PLAYER, recent });
+let opening = false;
+async function openMusic(work) {
+  if (opening) return 'Already opening it';
+  opening = true;
+  try {
+    return await work({ 3: `${PLAYER} isn't on this PC` });
+  } finally {
+    opening = false;
+  }
+}
 async function playMusic(what) {
-  const says = { 3: `${PLAYER} isn't open` };
-  if (music.isClosed()) return says[3];
-  return music.needsSong() ? goTo('youtube-music', says) : simple(what);
+  if (['previous', 'play', 'next'].includes(what)) return music.canChoose() ? 'Choose a song' : simple(what);
+  if (what === 'open') return openMusic((says) => start('youtube-music', says));
+  const song = what === 'liked' ? { list: 'LM' } : recent.find(what);
+  return song ? openMusic((says) => playSong('youtube-music', song, says)) : 'This song is gone';
 }
 function watchMusic(show, { layout }) {
   showMusic = show;
   watch('youtube-music', music.follows);
-  layout.follow(() => music.follow(shown(layout.get()).includes('music')));
+  layout.follow(() => {
+    const player = layout.get().buttons.find((button) => button?.id === 'music');
+    if (player) recent.keep(player.recent !== false);
+    music.follow(shown(layout.get()).includes('music'));
+    music.tell();
+  });
 }
 
 // The weather. The town is chosen in the app on the PC.
@@ -104,7 +122,7 @@ export const ACTIONS = [
   program({ id: 'facebook', label: 'Facebook', icon: 'globe' }),
   program({ id: 'files', label: 'Files', about: 'Goes to your folders', icon: 'folder' }),
 
-  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => playMusic('play'), start: () => start('youtube-music', { 3: `${PLAYER} isn't on this PC` }), choose: (id) => (['previous', 'play', 'next'].includes(id) ? playMusic(id) : 'Not in this player'), cover: music.picture, watch: watchMusic },
+  { id: 'music', label: 'Music player', about: 'What is playing, on three spots', icon: 'music', colour: 'youtube', other: 'When paused', long: 'Long names', wide: 3, player: true, logo: 'youtube-music', quick: true, run: () => playMusic('play'), choose: playMusic, cover: (song) => (song ? recent.picture(song) : music.picture()), watch: watchMusic },
   { id: 'previous', label: 'Previous', about: 'Goes back a song or video', icon: 'previous', colour: 'petrol', quick: true, run: () => simple('previous') },
   { id: 'play', label: 'Play or pause', about: 'Music or video', icon: 'play', colour: 'petrol', quick: true, run: () => simple('play') },
   { id: 'next', label: 'Next', about: 'Skips to the next song or video', icon: 'next', colour: 'petrol', quick: true, run: () => simple('next') },

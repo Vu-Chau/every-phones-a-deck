@@ -124,9 +124,21 @@ The wide button shows what is playing on your PC: the song, the artist, the cove
 
 - **Tap the arrows** to go back or to the next song.
 - **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
-- **When nothing is playing,** it says so and is darker.
-- **When YouTube Music is closed,** the player has a small triangle. Tap it, or hold the player, and choose **Start**. This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last.
-- **When YouTube Music has just opened,** it has no song yet, so there is nothing to play. The player says **Choose a song in YouTube Music**, and a tap brings its window to the front.
+- **When nothing is playing,** it shows songs to choose from, see below. Without the YouTube Music app it only says so, and is darker.
+
+**Start music from the phone.** While nothing plays, the player shows a list of songs instead:
+
+![The buttons on the phone. In the wide music player is a list with Liked songs and four songs with their covers, and a part of the next ones](songs.png)
+
+- **Scroll with your finger** to see more. The list begins with **Liked songs** and then has the last 20 songs that played.
+- **Tap a song** to play it. YouTube Music opens on the PC, and the song starts after a few seconds. **Liked songs** plays the ones you gave a thumbs up.
+- **At the end of the list** is **Open YouTube Music**, to choose something else there. If it is already open, it says **Go to YouTube Music**.
+
+This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last. Each song opens in a new window, and the deck closes the old window of YouTube Music, in which nothing plays.
+
+The list is short at first and grows while you listen. A song only gets on it when it plays in that app and its window shows the song's own page, because that is where the deck finds its address. Songs from Spotify or from a browser tab don't get on it.
+
+The deck keeps these songs on your PC only. If you don't want that, click the player in the app on the PC and switch off **Keep the last songs**. That also deletes the ones it has.
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. With only two spots it leaves out the cover, and with one spot also the arrows.
 
@@ -139,7 +151,7 @@ The cover fills a space as big as one button. In the app on the PC, click the pl
 - **Whole:** the whole cover, with the player's colour beside it.
 - **Stretched:** fills the space, but faces and text get a little wider.
 
-It can't like a song or choose a playlist, because Windows doesn't offer that. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
+The list is only there while nothing plays, so not during a pause either. The player can't like a song or show your playlists, because Windows doesn't offer that. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
 
 ### Speakers: change where the sound comes out
 
@@ -359,6 +371,7 @@ Your next phone pairs by itself on the cable. When you give the phone away, also
 |---|---|
 | Your buttons and profiles | `installed\data\layout.json` |
 | Your town for the weather | `installed\data\weather.json` |
+| The last songs, for the music player | `installed\data\recent.json` |
 | Your microphones | `settings.local.json` |
 | The key of your Android app | `secrets` |
 

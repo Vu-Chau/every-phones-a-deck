@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 import { createMusic } from '../src/music.js';
+import { createRecent } from '../src/recent.js';
 
 const PNG = Buffer.from('89504e470d0a1a0a00000000', 'hex').toString('base64');
 
@@ -24,25 +28,47 @@ test('the player shows what Windows says', () => {
   assert.deepEqual(now(), { cover: undefined });
 });
 
-test('while nothing plays, it can start a player, or help to choose a song in it', () => {
+test('while nothing plays, it offers the last songs and the liked ones', () => {
+  const file = path.join(os.tmpdir(), `deck-recent-${process.pid}.json`);
+  const recent = createRecent({ file });
   const looks = [];
-  const music = createMusic({ show: (look) => looks.push(look), program: 'Some player' });
-  const now = () => looks.at(-1);
+  const music = createMusic({ show: (look) => looks.push(look), program: 'Some player', recent });
+  const ids = () => looks.at(-1).songs?.map(({ id }) => id);
+  const label = (id) => looks.at(-1).songs.find((one) => one.id === id).label;
   music.follows(undefined); // not known yet
-  assert.deepEqual([now().state, music.isClosed()], [undefined, false]);
+  assert.deepEqual([ids(), music.canChoose()], [undefined, false]);
   music.follows('closed');
-  assert.deepEqual([now(), music.isClosed()], [{ state: 'closed', program: 'Some player' }, true]);
-  music.read('now\tplaying\tA video\tIn the browser'); // another player works as before
-  assert.deepEqual([now().state, music.isClosed(), music.needsSong()], ['playing', false, false]);
+  assert.deepEqual([ids(), label('open'), music.canChoose()], [['liked', 'open'], 'Open Some player', true]);
+
+  music.read('now\tplaying\tFirst\tSomeone');
+  assert.deepEqual([ids(), music.canChoose()], [undefined, false]);
+  music.read(`cover\t${PNG}`);
+  music.read('link\tAAAAAAAAAAA\tLM');
+  music.read('now\tplaying\tSecond\tSomeone'); // its link never comes, so it can't be played again
+  music.read('now\tplaying\tThird\tSomeone');
+  music.read('link\tCCCCCCCCCCC\t');
   music.read('now\tnone\t\t');
-  assert.equal(now().state, 'closed');
   music.follows('open');
-  assert.deepEqual([now(), music.isClosed(), music.needsSong()], [{ program: 'Some player' }, false, true]);
-  music.read('now\tpaused\tSong\tArtist');
-  assert.deepEqual([now().state, music.needsSong()], ['paused', false]);
-  music.read('now\tnone\t\t');
-  music.follows('missing'); // it isn't on this PC, so there is nothing to start
-  assert.deepEqual([now().program, music.isClosed(), music.needsSong()], [undefined, false, false]);
+  assert.deepEqual([ids(), label('AAAAAAAAAAA'), label('open')], [['liked', 'CCCCCCCCCCC', 'AAAAAAAAAAA', 'open'], 'First', 'Go to Some player']);
+  assert.equal(recent.picture('AAAAAAAAAAA').type, 'image/png');
+  assert.deepEqual(createRecent({ file }).list(), recent.list()); // also after a restart
+
+  music.follows('missing'); // without the app there is nothing to offer
+  assert.deepEqual([ids(), music.canChoose()], [undefined, false]);
+  recent.keep(false);
+  recent.add({ id: 'DDDDDDDDDDD', list: '', title: 'Fourth', artist: 'Someone' });
+  assert.deepEqual([recent.list(), fs.existsSync(file)], [[], false]); // switched off in the app
+});
+
+test('it keeps the last songs, each one once, and nothing odd', () => {
+  const recent = createRecent({ file: path.join(os.tmpdir(), 'no', 'such', 'folder.json'), most: 6 });
+  const add = (letter) => recent.add({ id: letter.repeat(11), list: 'LM', title: letter, artist: '' });
+  for (const letter of 'ABCDEFGHB') add(letter);
+  assert.equal(recent.list().map(({ title }) => title).join(''), 'BHGFED');
+  recent.add({ id: '"AAAAAAAAA"', list: 'LM', title: 'x', artist: '' });
+  recent.add({ id: 'AAAAAAAAAAA', list: 'a&b', title: 'x', artist: '' });
+  assert.equal(recent.list().length, 6);
+  assert.equal(recent.find('liked'), undefined);
 });
 
 test('the time goes on while it plays, and starts again with the next song', () => {

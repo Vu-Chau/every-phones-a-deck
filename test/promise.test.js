@@ -25,7 +25,8 @@ test('the code knows no other addresses than these', ours, () => {
     'open-meteo.com', 'www.bom.gov.au', 'developer.android.com', 'nodejs.org', 'www.autohotkey.com', 'adoptium.net', // only links to click or read
     'schemas.android.com', 'www.w3.org', // names in a file format, never opened
     'android.app', 'android.net', // parts of Android, not addresses
-    'music.youtube.com', 'www.facebook.com', // how the setup recognises those apps on this PC, to take their icon
+    'music.youtube.com', // the app on this PC opens a song there, when someone chooses one
+    'www.facebook.com', // how the setup recognises that app on this PC, to take its icon
   ];
   const found = CODE.flatMap(textsIn).flatMap((name) => [
     ...[...read(name).matchAll(/\b(?:https?|wss?|ftp):\/\/([a-z0-9.-]+)/gi)].map(([, host]) => host),

@@ -261,8 +261,9 @@ function drawChosen() {
   for (const [group, wanted] of [['#fits', button.fit || fits[0].id], ['#names', button.names || names[0].id], ['#rest', button.rest || rest[0].id]]) {
     for (const element of $(group).children) element.setAttribute('aria-pressed', element.value === wanted);
   }
-  $('#player .switch').hidden = !logos.has(usual.logo);
+  $('#logo').parentElement.hidden = !logos.has(usual.logo);
   $('#logo').checked = button.logo !== false;
+  $('#recent').checked = button.recent !== false;
 }
 
 // The two sliders for the size of the icons, one for all and one for the chosen button. While someone
@@ -420,6 +421,10 @@ $('#chosen input').addEventListener('change', ({ target }) => {
 $('#clear').addEventListener('click', () => takeOff(chosen));
 $('#undo').addEventListener('click', undo);
 $('#usual').addEventListener('click', () => paint(functions.get(layout.buttons[chosen].id).colour));
+$('#recent').addEventListener('change', ({ target }) => change(target.checked ? 'The player keeps the last songs, only on this PC.' : 'The last songs are deleted, and no new ones are kept.', ({ buttons }) => {
+  if (target.checked) delete buttons[chosen].recent;
+  else buttons[chosen].recent = false;
+}));
 $('#logo').addEventListener('change', ({ target }) => change(`The YouTube Music icon is ${target.checked ? 'on' : 'off'}.`, ({ buttons }) => {
   if (target.checked) delete buttons[chosen].logo;
   else buttons[chosen].logo = false;

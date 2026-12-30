@@ -90,6 +90,8 @@ async function orSay(work, says) {
 
 export const goTo = (program, says) => orSay(act('open.ahk', program), says);
 export const start = (program, says) => orSay(act('open.ahk', program, 'start'), says);
+// Plays a song in the app of YouTube Music, or a list when there is no song.
+export const playSong = (program, { id, list }, says) => orSay(act('open.ahk', program, 'play', id || '-', list || '-'), says);
 export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
 
 export const useSpeakers = (id) => orSay(actAndWait('speakers', 'switch-speakers.ahk', id), { 3: "They aren't connected" });

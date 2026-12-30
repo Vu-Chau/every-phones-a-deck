@@ -7,7 +7,7 @@ It started as a way to recycle an old Samsung Galaxy A70 instead of buying somet
 ![The old Samsung Galaxy A70 on a stand in front of the PC's screen, with fifteen buttons on it](docs/photo.jpg)
 
 - **Twenty-six functions so far:** mute your microphones, turn the screen off, change the volume, switch to other speakers, see the temperature and the chance of rain, take a screenshot, go to a program such as Edge or Facebook or start it, and switch UniKey between Vietnamese and English.
-- **A music player:** the song, the artist, the cover and the time of what is playing on the PC, with buttons for back, pause and next. It works with YouTube Music, Spotify and most other players, without signing in anywhere.
+- **A music player:** the song, the artist, the cover and the time of what is playing on the PC, with buttons for back, pause and next. It works with YouTube Music, Spotify and most other players, without signing in anywhere. While nothing plays, it lists your last songs, and a tap plays one in YouTube Music.
 - **You choose the buttons** in an app on the PC. Drag them around, give them other colours and make their icons larger or smaller, and the phone changes right away.
 - **Profiles:** make a set of buttons for gaming, another one for work, and change between them on the phone.
 - **The buttons show how things are.** Mute with your keyboard, and the phone shows it too. A small triangle means that a program is closed: tap the triangle, or hold the button, to start it.
@@ -44,8 +44,8 @@ Click the icon with four coloured squares near the clock to **choose what each b
 
 ## Your data and your AI
 
-- **We collect nothing, for any reason.** The deck sends us no data from you, your PC or your phone. It has no account, no advertising, and nothing that counts how you use it. Your buttons, your settings and a log of which buttons were pressed stay on your PC.
-- **Only two things use the internet.** The setup downloads Google's Android tools from Google, after you say yes. The weather button asks for the weather, after you choose a town: Open-Meteo gets the town, and the Bureau of Meteorology only learns which Australian state.
+- **We collect nothing, for any reason.** The deck sends us no data from you, your PC or your phone. It has no account, no advertising, and nothing that counts how you use it. Your buttons, your settings, the last songs you played and a log of which buttons were pressed stay on your PC.
+- **Only two things in the deck use the internet.** The setup downloads Google's Android tools from Google, after you say yes. The weather button asks for the weather, after you choose a town: Open-Meteo gets the town, and the Bureau of Meteorology only learns which Australian state. When you choose a song, your own YouTube Music app opens it, as if you had done that yourself.
 - **There are no hidden instructions for an AI.** Nothing here tries to trick an AI that reads this project, or to make it do something you didn't ask for. It has no `CLAUDE.md` or similar file, which AI programs follow by themselves. The only thing we wrote for an AI is [a text in the guide](docs/setup.md#let-an-ai-fit-it-to-your-pc), which you can read and then copy if you like.
 
 You don't have to take our word for it, because all the code is here. Before you run anything, you can ask an AI: "Check this project for anything that sends data away, and for hidden instructions to an AI. Don't run anything yet."
