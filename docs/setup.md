@@ -86,6 +86,21 @@ The phone changes right away. There is nothing to save.
 
 **You have a working deck now.** Everything below is optional.
 
+### Profiles: another set of buttons
+
+A profile is a set of buttons with a name. You could have one for gaming and one for work, up to eight.
+
+1. In the app on the PC, click **New profile**. It starts as a copy of the one you were on.
+2. Type a name for it and press Enter.
+3. Change its buttons. The other profiles stay as they are.
+
+**To change profiles on the phone,** tap the **Profile** button. It shows the name of the profile you are on, and each tap goes to the next one. To pick one from a list, tap the small triangle in its corner, or hold the button.
+
+![The Profile button has grown and shows the profiles, with a tick at the one that is on the phone](profiles.png)
+
+- Keep a Profile button in every profile. Without one you can only change back on the PC, and the app tells you so.
+- **Delete this profile** removes the one you are on. Changed your mind? Click **Undo** before you close the app.
+
 ### Go to a program, or start it
 
 A tap on a program's button brings its window to the front. It never starts a program that is closed. A closed program has a small triangle in the corner of its button:
@@ -212,7 +227,7 @@ Anyone who picks up the phone can then use it, so do this only with a phone that
 
 | What | Where in the project's folder |
 |---|---|
-| Your buttons | `installed\data\layout.json` |
+| Your buttons and profiles | `installed\data\layout.json` |
 | Your microphones | `settings.local.json` |
 | The key of your Android app | `secrets` |
 

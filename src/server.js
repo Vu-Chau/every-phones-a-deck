@@ -24,14 +24,16 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   async function press(req, res) {
     let id;
     let start;
+    let choice;
     try {
-      ({ id, start } = JSON.parse(await readBody(req, MAX_BODY)));
+      ({ id, start, choice } = JSON.parse(await readBody(req, MAX_BODY)));
     } catch {
       return send(res, 400, { message: 'Unreadable request' });
     }
     const action = byId.get(id);
     if (!action || !shown(layout.get()).includes(id)) return send(res, 404, { message: 'This button is not on the phone' });
     if (start !== undefined && (start !== true || !action.start)) return send(res, 404, { message: 'Nothing to start' });
+    if (choice !== undefined && (typeof choice !== 'string' || !action.choose)) return send(res, 404, { message: 'Nothing to choose' });
     if (!action.run) {
       log(`Test: ${action.label}`);
       return send(res, 200, { test: true, message: action.would });
@@ -39,7 +41,8 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
     if (busy.has(id) && !action.quick) return send(res, 409, { message: 'Still working on it' });
     busy.add(id);
     try {
-      const message = await (start ? action.start() : action.run());
+      const work = () => (choice === undefined ? action.run({ layout }) : action.choose(choice, { layout }));
+      const message = await (start ? action.start() : work());
       log(`${start ? 'Started' : 'Done'}: ${action.label}`);
       return send(res, 200, { message: message || '' });
     } catch (error) {

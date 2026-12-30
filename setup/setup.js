@@ -4,8 +4,10 @@ const $ = (query) => document.querySelector(query);
 const deck = $('#deck');
 const list = $('aside');
 const functions = new Map(); // id -> { label, about, icon, picture, colour }
-const past = []; // earlier layouts, for Undo
-let layout; // { columns, rows, buttons: [{ id, on } or null] }, the same as in the file
+const past = []; // how it was before each change, for Undo
+let profiles; // [{ id, name, columns, rows, buttons: [{ id, on } or null] }], the same as in the file
+let layout; // the one of them that is on the phone, and in this app
+let changes = 0;
 let standard;
 let version;
 let chosen = null; // the number of the chosen spot
@@ -22,9 +24,11 @@ function say(text, problem = false) {
 
 // ---- Changing the layout. Every change is saved at once, and can be undone.
 
+// `active` is only sent when this app changes which profile is on the phone.
 let saving = Promise.resolve();
-function save(what) {
-  const body = JSON.stringify(layout);
+function save(what, active) {
+  const body = JSON.stringify({ profiles, active });
+  changes += 1;
   saving = saving.then(async () => {
     try {
       const response = await fetch('/api/layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(5000) });
@@ -37,14 +41,49 @@ function save(what) {
   });
 }
 
+function use(list, id) {
+  profiles = list;
+  layout = list.find((profile) => profile.id === id) || list[0];
+}
+
+// `edit` changes a copy of the profile, or the whole list. It returns the id of another profile to
+// go to, if any.
 function change(what, edit) {
-  const next = structuredClone(layout);
-  edit(next);
-  if (JSON.stringify(next) === JSON.stringify(layout)) return;
-  past.push(layout);
-  layout = next;
+  const next = structuredClone(profiles);
+  const goTo = edit(next.find(({ id }) => id === layout.id), next);
+  if (JSON.stringify(next) === JSON.stringify(profiles)) return;
+  past.push({ profiles, id: layout.id });
+  use(next, goTo || layout.id);
   draw();
-  save(what);
+  save(what, goTo);
+}
+
+function goTo(id) {
+  use(profiles, id);
+  chosen = null;
+  draw();
+  save(`${layout.name}.`, id);
+}
+
+function addProfile() {
+  const numbers = profiles.map(({ id }) => Number(id.slice(1)));
+  const number = Math.max(...numbers) + 1;
+  chosen = null;
+  change(`This is a copy of ${layout.name}. Give it a name and change its buttons.`, (now, list) => {
+    list.push({ ...structuredClone(now), id: `p${number}`, name: `Profile ${list.length + 1}` });
+    return `p${number}`;
+  });
+  $('#name').select();
+}
+
+function removeProfile() {
+  const { name, id } = layout;
+  chosen = null;
+  change(`Deleted ${name}. Undo brings it back.`, (now, list) => {
+    const at = list.findIndex((profile) => profile.id === id);
+    list.splice(at, 1);
+    return list[Math.max(0, at - 1)].id;
+  });
 }
 
 const swap = (from, to) => change(`Moved ${nameOf(layout.buttons[from].id)}.`, ({ buttons }) => {
@@ -66,9 +105,10 @@ const takeOff = (spot) => change(`Took off ${nameOf(layout.buttons[spot].id)}.`,
 
 function undo() {
   if (!past.length) return;
-  layout = past.pop();
+  const before = past.pop();
+  use(before.profiles, before.id);
   draw();
-  save('Undone.');
+  save('Undone.', before.id);
 }
 
 // ---- Drawing
@@ -181,7 +221,18 @@ function drawChosen() {
 function draw() {
   if (chosen !== null && chosen >= spotsShown()) chosen = null;
   const focused = document.activeElement?.dataset;
-  const again = focused?.spot ? `[data-spot="${focused.spot}"]` : focused?.id && `[data-id="${focused.id}"]`;
+  const again = focused?.spot ? `[data-spot="${focused.spot}"]` : (focused?.id && `[data-id="${focused.id}"]`) || (focused?.profile && `[data-profile="${focused.profile}"]`);
+
+  $('#profiles').replaceChildren(...profiles.map(({ id, name }) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
+    button.dataset.profile = id;
+    button.setAttribute('aria-pressed', String(id === layout.id));
+    button.addEventListener('click', () => { if (id !== layout.id) goTo(id); });
+    return button;
+  }));
+  $('#add').disabled = profiles.length >= 8;
+  $('#remove').disabled = profiles.length < 2;
+  if (document.activeElement !== $('#name')) $('#name').value = layout.name;
 
   deck.style.setProperty('--columns', layout.columns);
   deck.style.setProperty('--rows', layout.rows);
@@ -190,6 +241,7 @@ function draw() {
   const ids = [...functions.keys()];
   $('#used').replaceChildren(...ids.filter((id) => onPhone.has(id)).map(makeFunction));
   $('#unused').replaceChildren(...ids.filter((id) => !onPhone.has(id)).map(makeFunction));
+  $('#no-way-back').hidden = profiles.length < 2 || onPhone.has('profile');
   $('#size').value = `${layout.columns}x${layout.rows}`;
   $('#undo').disabled = !past.length;
   drawChosen();
@@ -204,12 +256,24 @@ $('#chosen input').addEventListener('change', ({ target }) => {
 });
 $('#clear').addEventListener('click', () => takeOff(chosen));
 $('#undo').addEventListener('click', undo);
-$('#standard').addEventListener('click', () => change('Back to the standard layout.', (next) => Object.assign(next, structuredClone(standard))));
+$('#add').addEventListener('click', addProfile);
+$('#remove').addEventListener('click', removeProfile);
+$('#name').addEventListener('change', ({ target }) => {
+  const name = target.value.trim();
+  target.value = name || layout.name;
+  if (name) change(`The name is ${name} now.`, (now) => { now.name = name; });
+});
+$('#name').addEventListener('keydown', ({ key, target }) => {
+  if (key === 'Escape') target.value = layout.name;
+  if (key === 'Enter' || key === 'Escape') target.blur();
+});
+$('#standard').addEventListener('click', () => change('Back to the standard layout.', (next) => { Object.assign(next, structuredClone(standard)); }));
 $('#size').addEventListener('change', ({ target }) => {
   const [columns, rows] = target.value.split('x').map(Number);
-  change(`Now ${columns * rows} buttons.`, (next) => Object.assign(next, { columns, rows }));
+  change(`Now ${columns * rows} buttons.`, (next) => { Object.assign(next, { columns, rows }); });
 });
 document.addEventListener('keydown', (event) => {
+  if (event.target === $('#name')) return; // these keys are for the text there
   if (event.ctrlKey && event.key.toLowerCase() === 'z') undo();
   if (event.key === 'Escape' && chosen !== null) {
     chosen = null;
@@ -219,9 +283,13 @@ document.addEventListener('keydown', (event) => {
 });
 makeDropPlace(list, () => dragged.spot !== undefined, (what) => takeOff(what.spot));
 
+// Also follows the phone, because someone can choose another profile there.
 async function load() {
+  await saving;
+  const before = changes;
   try {
     const setup = await (await fetch('/api/setup')).json();
+    if (before !== changes || dragged) return undefined; // something was changed here in the meantime
     if (version && version !== setup.version) return location.reload(); // the deck was updated
     const first = !version;
     ({ version, standard } = setup);
@@ -229,8 +297,9 @@ async function load() {
       for (const { id, ...rest } of setup.functions) functions.set(id, rest);
       $('#size').replaceChildren(...setup.sizes.map(([columns, rows]) => new Option(`${columns * rows} buttons, ${columns} by ${rows}`, `${columns}x${rows}`)));
     }
-    if (first || JSON.stringify(layout) !== JSON.stringify(setup.layout)) {
-      layout = setup.layout;
+    if (first || layout.id !== setup.active || JSON.stringify(profiles) !== JSON.stringify(setup.profiles)) {
+      if (!first && layout.id !== setup.active) chosen = null;
+      use(setup.profiles, setup.active);
       draw();
     }
   } catch {
@@ -239,4 +308,5 @@ async function load() {
   return undefined;
 }
 window.addEventListener('focus', load);
+setInterval(() => { if (document.visibilityState === 'visible') load(); }, 1500);
 load();

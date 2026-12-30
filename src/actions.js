@@ -31,10 +31,19 @@ const program = ({ id, needs, ...looks }) => ({
   watch: (show) => watch(id, (now) => show(now === 'closed' ? { state: 'closed' } : {})),
 });
 
+// The set of buttons on the phone. With more than one, the button carries the name of the one that is
+// on the phone, and the triangle lets someone choose another.
+function profileLook({ active, profiles }) {
+  if (profiles.length < 2) return {};
+  const list = profiles.map(({ id, name }) => ({ id, label: name }));
+  return { label: list.find(({ id }) => id === active).label, choices: { question: 'Choose a profile', now: active, list } };
+}
+
 // The complete list of things the phone may trigger. Which of them are on the phone, and where, is
 // chosen in the app on the PC. The phone only ever sends an id, and only one that is on it works.
 // - `run` does the real work on the PC. Without it, a button only says what it `would` do.
 // - `start` is what the Start inside a grown button does.
+// - `choose` does the same for a button with several things to choose from. It gets the chosen id.
 // - `watch` keeps the button in step with the PC by calling `show` with a new look.
 // - `quick` buttons count every tap, also while the last one is still running.
 // - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
@@ -58,6 +67,7 @@ export const ACTIONS = [
   { id: 'louder', label: 'Louder', about: 'Turns the sound up a little', icon: 'louder', colour: 'wine', quick: true, run: () => simple('louder') },
   { id: 'sound', label: 'Sound', about: "Mutes or unmutes the PC's sound", icon: 'sound', colour: 'wine', run: () => simple('sound'), watch: (show) => watch('sound', (now) => show(soundLook(now))) },
 
+  { id: 'profile', label: 'Profile', about: 'Changes to your next set of buttons', icon: 'profile', colour: 'ochre', quick: true, run: ({ layout }) => (layout.next() ? '' : 'Add one in the app on the PC'), choose: (id, { layout }) => (layout.set({ active: id }) ? '' : 'This profile is gone'), watch: (show, { layout }) => layout.follow(() => show(profileLook(layout.all()))) },
   { id: 'last-window', label: 'Last window', about: 'Goes back to the one before', icon: 'windows', colour: 'moss', run: () => simple('last-window', 'No other window') },
   { id: 'all-windows', label: 'All windows', about: 'Shows everything that is open', icon: 'grid', colour: 'moss', run: () => simple('all-windows') },
   { id: 'minimize', label: 'Minimize', about: 'Hides the window in front', icon: 'minimize', colour: 'moss', run: () => simple('minimize', 'No window in front') },
@@ -71,7 +81,7 @@ export const STANDARD = {
   rows: 3,
   buttons: [
     'mute', 'screen', 'dota', 'remote', 'edge',
-    'previous', 'play', 'next', 'files', 'last-window',
+    'previous', 'play', 'next', 'files', 'profile',
     'quieter', 'louder', 'sound', 'desktop', 'screenshot',
   ].map((id) => ({ id, on: true })),
 };

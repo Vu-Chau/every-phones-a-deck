@@ -3,11 +3,11 @@ import path from 'node:path';
 import { SIZES } from './layout.js';
 import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
 
-const MAX_BODY = 4096;
+const MAX_BODY = 32768;
 
 // The app on the PC that decides which button does what. It has a port of its own, which is never
 // passed on to the phone, so the phone can't open it or change anything.
-export function createSetupServer({ port, version = 'dev', actions, layout, setupDir, publicDir, picturesDir = '', phoneIsWatching = () => false, onChange = () => {}, openPhone = () => false }) {
+export function createSetupServer({ port, version = 'dev', actions, layout, setupDir, publicDir, picturesDir = '', phoneIsWatching = () => false, openPhone = () => false }) {
   const files = new Map([
     ['/', path.join(setupDir, 'index.html')],
     ...['setup.js', 'setup.css'].map((name) => [`/${name}`, path.join(setupDir, name)]),
@@ -21,7 +21,7 @@ export function createSetupServer({ port, version = 'dev', actions, layout, setu
     if (!url) return undefined;
     const route = `${req.method} ${url.pathname}`;
     if (req.method === 'GET' && files.has(url.pathname)) return sendFile(res, files.get(url.pathname));
-    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, functions, layout: layout.get(), standard: layout.standard });
+    if (route === 'GET /api/setup') return send(res, 200, { version, sizes: SIZES, functions, ...layout.all(), standard: layout.standard });
     if (route === 'POST /api/layout') {
       let next;
       try {
@@ -29,8 +29,7 @@ export function createSetupServer({ port, version = 'dev', actions, layout, setu
       } catch {
         return send(res, 400, { message: 'Unreadable request' });
       }
-      if (!layout.set(next)) return send(res, 400, { message: 'This layout is not possible' });
-      onChange();
+      if (typeof next !== 'object' || !next || !layout.set(next)) return send(res, 400, { message: 'This layout is not possible' });
       return send(res, 200, { onPhone: phoneIsWatching() });
     }
     // tools/app.js asks this when it has put the app on the phone, so that it is paired right away.

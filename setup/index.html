@@ -16,6 +16,11 @@
       <p id="status" role="status">Drag a button to move it. The phone changes right away.</p>
     </header>
 
+    <nav aria-label="Profiles">
+      <div id="profiles" role="group" aria-label="The profile on the phone"></div>
+      <button type="button" id="add">New profile</button>
+    </nav>
+
     <div id="deck" role="group" aria-label="The buttons on the phone"></div>
 
     <section id="chosen" aria-label="The chosen button">
@@ -28,10 +33,18 @@
       <button type="button" id="clear">Empty this spot</button>
     </section>
 
+    <p id="no-way-back" hidden>This profile has no Profile button. On the phone you can't change to another one from here.</p>
+
     <footer>
-      <label>Size <select id="size"></select></label>
-      <button type="button" id="undo" disabled>Undo</button>
-      <button type="button" id="standard">Standard layout</button>
+      <div>
+        <label>Name <input type="text" id="name" maxlength="20" autocomplete="off" spellcheck="false"></label>
+        <button type="button" id="remove">Delete this profile</button>
+        <button type="button" id="undo" disabled>Undo</button>
+      </div>
+      <div>
+        <label>Size <select id="size"></select></label>
+        <button type="button" id="standard">Standard layout</button>
+      </div>
     </footer>
   </main>
 

@@ -1,5 +1,5 @@
-// A button that grows over its neighbours, with something to choose in it. For now that is only Start,
-// for a program that is closed.
+// A button that grows over its neighbours, with something to choose in it: Start for a program that is
+// closed, or one of several profiles.
 const { iconOf } = await import(`/tile.js${new URL(import.meta.url).search}`);
 
 const HOLD_MS = 450; // how long to hold a button
@@ -33,8 +33,9 @@ export function listenToTile(element, { canGrow, onTap, onGrow }) {
   });
 }
 
-// `over` is the button that grows. Returns a function that makes it small again.
-export function grow(over, { look, text, choice, onChoose, onClose }) {
+// `over` is the button that grows. Each option is { label, strong, onChoose }; without onChoose it only
+// closes. Returns a function that makes it small again.
+export function grow(over, { look, text, options, onClose }) {
   const deck = over.parentElement;
   const layer = make('div', 'grown');
   const panel = make('div', 'panel');
@@ -43,20 +44,21 @@ export function grow(over, { look, text, choice, onChoose, onClose }) {
   panel.setAttribute('aria-label', text);
   const icon = make('span', 'icon');
   icon.append(iconOf(look));
-  const choose = make('button', 'choose', choice);
-  const cancel = make('button', 'cancel', 'Cancel');
   const choices = make('div', 'choices');
-  choices.append(cancel, choose);
+  const chosen = new Map(options.map(({ label, strong, onChoose }) => [make('button', strong ? 'strong' : '', label), onChoose]));
+  choices.append(...chosen.keys());
+  panel.classList.toggle('many', options.length > 2 || Boolean(look.choices)); // then the icon makes room
   panel.append(icon, make('p', '', text), choices);
   layer.append(panel);
 
   // Twice the button, in the same place, but always inside the screen.
   const width = between(SMALLEST.width, over.offsetWidth * 2, deck.offsetWidth);
-  const height = between(SMALLEST.height, over.offsetHeight * 2, deck.offsetHeight);
+  Object.assign(panel.style, { width: `${width}px`, minHeight: `${between(SMALLEST.height, over.offsetHeight * 2, deck.offsetHeight)}px` });
+  document.body.append(layer);
+  const height = Math.min(panel.offsetHeight, deck.offsetHeight); // more to choose from makes it taller
   const left = between(0, over.offsetLeft + (over.offsetWidth - width) / 2, deck.offsetWidth - width);
   const top = between(0, over.offsetTop + (over.offsetHeight - height) / 2, deck.offsetHeight - height);
-  Object.assign(panel.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
-  document.body.append(layer);
+  Object.assign(panel.style, { left: `${left}px`, top: `${top}px`, height: `${height}px`, minHeight: '' });
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const x = over.offsetLeft - left;
     const y = over.offsetTop - top;
@@ -88,8 +90,8 @@ export function grow(over, { look, text, choice, onChoose, onClose }) {
   });
   layer.addEventListener('click', (event) => {
     if (event.detail && !began) return; // detail is 0 when a key did it
-    if (event.target === choose) onChoose();
-    if (event.target === layer || event.target === cancel || event.target === choose) close();
+    chosen.get(event.target)?.();
+    if (event.target === layer || chosen.has(event.target)) close();
   });
   return close;
 }

@@ -27,7 +27,7 @@ main { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem 1.75re
   grid-template-columns: repeat(var(--columns, 5), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr));
   gap: 3px;
-  width: min(100%, calc((100vh - 17rem) * 2.13));
+  width: min(100%, calc((100vh - 21rem) * 2.13));
   aspect-ratio: 875 / 411;
   border: .75rem solid var(--night);
   border-left-width: 2rem;
@@ -50,8 +50,18 @@ main { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem 1.75re
 .picture { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; }
 .picture svg, .picture img { width: 1.9rem; height: 1.9rem; }
 
-footer { display: flex; align-items: center; gap: .75rem; }
-footer label { margin-right: auto; }
+nav, #profiles { display: flex; flex-wrap: wrap; gap: 3px; }
+nav { gap: .75rem; }
+#profiles button { border-color: transparent; background: var(--night); }
+#profiles button[aria-pressed="true"] { background: var(--ochre); font-weight: 700; }
+#no-way-back { color: var(--amber); }
+
+footer { display: grid; gap: .75rem; }
+footer div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+footer label { display: grid; grid-template-columns: 3.25rem auto; align-items: center; }
+footer #name, footer #size { width: 15rem; }
+#undo { margin-left: auto; }
+footer input { padding: .5rem .7rem; border: 2px solid var(--steel); background: var(--night); color: inherit; font: inherit; user-select: text; }
 
 main button:not(.button), select {
   padding: .5rem .9rem;

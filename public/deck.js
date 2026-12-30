@@ -1,5 +1,5 @@
 const { search } = new URL(import.meta.url);
-const { makeTile } = await import(`/tile.js${search}`);
+const { canGrow, makeTile } = await import(`/tile.js${search}`);
 const { grow, listenToTile } = await import(`/grow.js${search}`);
 
 const SILENCE_MS = 12000; // the PC says it's there every 5 seconds
@@ -106,16 +106,17 @@ export function start({ version, update }) {
   let justSeen = false;
   const layer = makeLayer();
 
-  async function press(id, start) {
+  // `more` says what was chosen in a grown button: { start: true } or { choice: an id }.
+  async function press(id, more = {}) {
     navigator.vibrate?.(15);
     fillScreen();
-    if (start) buttons.get(id)?.answer('Starting');
+    if (more.start) buttons.get(id)?.answer('Starting');
     let message;
     try {
       const response = await fetch('/api/press', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, start }), // without start, only the id is sent
+        body: JSON.stringify({ id, ...more }),
         signal: AbortSignal.timeout(8000),
       });
       ({ message } = await response.json());
@@ -125,17 +126,18 @@ export function start({ version, update }) {
     buttons.get(id)?.answer(message);
   }
 
-  // The PC only ever gets a name and "start". What that starts is on its own list.
   function growTile(id) {
     navigator.vibrate?.(25);
     fillScreen();
     grown?.close();
     const look = looks.get(id);
+    const { question, now, list } = look.choices || {};
     const close = grow(buttons.get(id).element, {
       look,
-      text: `${look.label} isn't open`,
-      choice: 'Start',
-      onChoose: () => press(id, true),
+      text: question || `${look.label} isn't open`,
+      options: list
+        ? list.map((one) => ({ label: one.label, strong: one.id === now, onChoose: () => one.id !== now && press(id, { choice: one.id }) }))
+        : [{ label: 'Cancel' }, { label: 'Start', strong: true, onChoose: () => press(id, { start: true }) }],
       onClose: () => { grown = undefined; },
     });
     grown = { id, close };
@@ -144,7 +146,7 @@ export function start({ version, update }) {
   function show(now) {
     looks.set(now.id, now);
     buttons.get(now.id)?.look(now);
-    if (grown?.id === now.id && now.state !== 'closed') grown.close(); // it was opened in the meantime
+    if (grown?.id === now.id && !canGrow(now)) grown.close(); // it was opened in the meantime
   }
 
   function heard() {
@@ -178,7 +180,7 @@ export function start({ version, update }) {
       if (!now) return document.createElement('span'); // an empty spot
       const button = makeTile();
       listenToTile(button.element, {
-        canGrow: () => looks.get(now.id).state === 'closed',
+        canGrow: () => canGrow(looks.get(now.id)),
         onTap: () => press(now.id),
         onGrow: () => growTile(now.id),
       });

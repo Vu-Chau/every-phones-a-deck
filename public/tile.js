@@ -11,6 +11,9 @@ export function iconOf({ picture, icon }) {
   return image;
 }
 
+// Whether there is something to choose in it: Start for a closed program, or one of several things.
+export const canGrow = ({ state, choices }) => state === 'closed' || choices?.list.length > 1;
+
 export function makeTile() {
   const element = document.createElement('button');
   element.type = 'button';
@@ -28,7 +31,7 @@ export function makeTile() {
     look(now) {
       element.dataset.colour = now.colour;
       element.dataset.state = now.state || '';
-      if (now.state === 'closed') element.append(more);
+      if (canGrow(now)) element.append(more);
       else more.remove();
       icon.replaceChildren(iconOf(now));
       usual = now.label;

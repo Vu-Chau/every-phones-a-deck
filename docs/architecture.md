@@ -2,7 +2,7 @@
 
 For whoever maintains it. To only set it up, follow [setup.md](setup.md).
 
-**In one paragraph:** a small web server on the PC serves a page with buttons. The phone shows that page through its USB cable, or over the Wi-Fi. A tap sends the *name* of a function to the PC. If that name is on a fixed list, the PC runs the script that belongs to it. A second page, only for the PC, decides which function is on which button. A startup app keeps the server running and changes to new versions.
+**In one paragraph:** a small web server on the PC serves a page with buttons. The phone shows that page through its USB cable, or over the Wi-Fi. A tap sends the *name* of a function to the PC. If that name is on a fixed list, the PC runs the script that belongs to it. A second page, only for the PC, decides which function is on which button. There can be several such sets of buttons, called profiles, and the phone can change between them. A startup app keeps the server running and changes to new versions.
 
 Keep the diagrams in step with the code: when a part, a port, a file or the order of things changes, change it here in the same commit.
 
@@ -25,7 +25,7 @@ flowchart TB
       SERVER["Server for the phone<br/>src/server.js, port 8484"]
       SETUP["Server for the PC<br/>src/setup-server.js, port 8486"]
       LIST["Fixed list of functions<br/>src/actions.js"]
-      LAYOUT["Which button does what<br/>src/layout.js"]
+      LAYOUT["Profiles: which button does what<br/>src/layout.js"]
       PCJS["Runs scripts, follows the PC<br/>src/pc.js"]
     end
 
@@ -106,6 +106,42 @@ flowchart TD
 ```
 
 The grown button ignores touches in its first 0.4 seconds, so a double tap on the triangle can't start anything.
+
+## Changing profiles
+
+A profile is a set of buttons with a name. `src/layout.js` keeps all of them, and which one is on the phone. Both servers use it, so a change on one side shows on the other.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Phone as The page on the phone
+  participant Server as src/server.js
+  participant Actions as src/actions.js
+  participant Layout as src/layout.js
+  participant App as App on the PC
+
+  alt a tap on the button Profile
+    Phone->>Server: POST /api/press, id "profile"
+    Server->>Actions: run
+    Actions->>Layout: the next one
+  else chosen from the list in the grown button
+    Phone->>Server: the same, with choice "p2"
+    Server->>Actions: choose
+    Actions->>Layout: this one, if it exists
+  else clicked or changed on the PC
+    App->>Layout: POST /api/layout, through src/setup-server.js
+  end
+  Layout->>Layout: checks it, saves layout.json
+  Layout-->>Server: something changed
+  Server-->>Phone: the new name on the button, then "layout"
+  Phone->>Server: GET /api/deck
+  Server-->>Phone: the buttons of this profile
+  App->>Layout: every 1.5 seconds: which one is it now?
+```
+
+- **The phone can only choose a profile that exists.** Making, naming, changing and deleting them works only in the app on the PC.
+- **`layout.json`** is `{ active, profiles }`, and each profile is `{ id, name, columns, rows, buttons }`. A file from before there were profiles holds a single layout. It becomes the profile Main when it is read, and is written in the new form at the first change.
+- **A version from before there were profiles can't read the new file.** If someone goes back to one, the standard buttons show, but the file stays as it is until they change a button.
 
 ## The phone connects
 
@@ -223,6 +259,8 @@ A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, w
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
 | How long until the phone goes black | `DARK_AFTER_MS` in `public/deck.js` |
 | Other sizes to choose from | `SIZES` in `src/layout.js` |
+| How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `src/layout.js`, and the same two numbers in `setup/` |
+| A button with a list to choose from | `choose` in `src/actions.js`, and `choices` in its look. The button Profile is the example. |
 | The buttons someone starts with | `STANDARD` in `src/actions.js` |
 | The Android app | `android/`, then `node tools/app.js`. It is only a frame around the page, so this is rare. |
 
@@ -244,8 +282,8 @@ case "calculator": Run "calc.exe"
 
 These are the reason a stranger can't use your PC through the deck. `npm test` checks them.
 
-- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404.
-- **Only what is on the phone right now works.** A function that you took off the phone is refused.
+- **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, and only one that exists counts.
+- **Only what is on the phone right now works.** A function that you took off the phone, or that is only in another profile, is refused.
 - **A tap never starts a program.** Only the word `start` next to the name does, and only for a function that has something to start.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
 - **Pairing only works over the cable,** because only the cable proves which phone it is.
@@ -285,7 +323,7 @@ These stay out of Git, because they belong to one PC only:
 | Settings, written by hand | `settings.local.json`, see `settings.example.json` | Write them again |
 | Google's tools | `downloads/` | `tools/download.ps1` gets them again |
 | The running deck | `installed/` | `tools/release.js` makes it again |
-| Which button does what | `installed/data/layout.json` | The standard buttons come back |
+| Your profiles: which button does what | `installed/data/layout.json` | The standard buttons come back, in one profile |
 | Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself, on the cable |
 | Which phone to look for on the Wi-Fi | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
 | Icons of programs | `installed/data/pictures/` | The next release takes them again |
