@@ -475,7 +475,7 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | USB debugging can't be turned on (newer Samsung phones) | Turn off **Auto Blocker** in Settings, Security and privacy. It blocks commands over USB. |
 | The phone never asks "Allow USB debugging?" | In Developer options, tap **Revoke USB debugging authorisations**, then unplug the phone and connect it again. |
 | "Waiting for the PC" on the phone | Is the PC on? Is the cable in, or is the phone on your Wi-Fi? Is the icon with four squares near the clock? If not, open **Set up** again. |
-| It doesn't come back over Wi-Fi | Open the app "Phone deck" on the phone and wait half a minute. If that doesn't help, connect the cable and double-click **Use Wi-Fi** again. |
+| It doesn't come back over Wi-Fi | Open the app "Phone deck" on the phone and wait half a minute. If that doesn't help, connect the cable and leave it in for a minute: the deck then repairs the connection by itself. If it still doesn't work, double-click **Use Wi-Fi** again. |
 | "Allow wireless debugging on this network?" appears again | Tick **Always allow on this network** and tap **Allow**. Android asks once for each Wi-Fi access point, so a house with several of them can ask several times. |
 | The PC doesn't find the phone on the Wi-Fi | Both must be on the same network, not on a guest Wi-Fi: that often keeps devices apart. A VPN on the PC or the phone can do the same. |
 | "Not paired yet" on the phone | Connect the cable; pairing only works over the cable. If it stays, click the icon near the clock with the right mouse button and choose **Restart the deck**. |

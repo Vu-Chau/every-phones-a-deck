@@ -494,7 +494,7 @@ A code works once and for two minutes. The cookie works for a year. The PC keeps
 
 ## Without the cable
 
-`Use Wi-Fi.cmd` runs `tools/wifi.js` once, with the phone on the cable. It turns on Android's Wireless debugging, waits for the Allow on the phone, writes down which phone it is in `data/secrets/wifi.json`, and gives our app a permission. From then on:
+`Use Wi-Fi.cmd` runs `tools/wifi.js` once, with the phone on the cable. It turns on Android's Wireless debugging, waits for the Allow on the phone, writes down in `data/secrets/wifi.json` which phone it is and where on the network, and gives our app a permission. From then on:
 
 ```mermaid
 sequenceDiagram
@@ -510,6 +510,7 @@ sequenceDiagram
     Adb-->>Wifi: its address, with a port that changes
     Wifi->>Adb: connect, unless it is connected there already
   end
+  Note over Wifi: no answer? Then its last place counts
   Adb->>Android: connect, encrypted
   Note over Android: Accepts only a PC that was<br/>allowed over the cable
   Adb-->>Js: a phone is ready
@@ -520,7 +521,13 @@ sequenceDiagram
   App->>Android: turns it on again within seconds
   Note over Android: after a restart, someone taps Allow once more
   Wifi->>Adb: finds the new port, drops the old connection
+
+  Note over Wifi,Android: The phone is on the cable, but silent on the Wi-Fi for half a minute
+  Js->>Android: Wireless debugging off and on
+  Android-->>Adb: says anew where it is
 ```
+
+- **A phone can go silent.** Its Wireless debugging runs, and its setting says so, but it no longer tells the network where it is. It happened on our phone after a day, and nobody noticed while the cable was in. The PC had restarted since, so it didn't know the place any more either, and pulling the cable ended in "Waiting for the PC". That is why `src/wifi.js` remembers the last place, and repairs the phone while the cable is in: at most three times, ten minutes apart, until it is found. It never turns on what someone turned off.
 
 - **The PC goes to the phone, never the other way round.** So the PC opens no port, and the firewall needs no exception.
 - **The PC can't check over Wi-Fi which phone it really is.** Android checks the PC, but nothing checks the phone. That is why a code that pairs is only ever sent over the cable. A device that pretends to be the phone gets the page of an unpaired phone, which can do nothing.
@@ -738,7 +745,7 @@ These stay out of Git, because they belong to one PC only:
 | When the PC shuts down later | `installed/data/timer.json` | It doesn't shut down |
 | The last songs of the music player | `installed/data/recent.json` | The list fills again while you listen |
 | Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself, on the cable |
-| Which phone to look for on the Wi-Fi | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
+| Which phone to look for on the Wi-Fi, and its last address there | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
 | Icons of programs | `installed/data/pictures/` | The next release takes them again |
 | Your own pictures for logos | The same folder, as `own-….png` | Choose them again. Until then, the button shows our drawing. |
 | What happened | `installed/data/deck.log` | It starts a new one |

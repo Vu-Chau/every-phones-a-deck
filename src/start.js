@@ -6,7 +6,7 @@ import { networkCards } from './network-cards.js';
 import { createPairing } from './pairing.js';
 import { watch } from './pc.js';
 import { createPictures } from './pictures.js';
-import { openOnPhone, sleepPhone, tapPhone, wakePhone, watchPhones, works } from './phone.js';
+import { openOnPhone, restartWireless, sleepPhone, tapPhone, wakePhone, watchPhones, works } from './phone.js';
 import { createDeckServer } from './server.js';
 import { createSetupServer } from './setup-server.js';
 import { followWifi } from './wifi.js';
@@ -84,7 +84,14 @@ deck.server.listen(port, '127.0.0.1', () => {
     wake();
   });
   if (preview) return log(`Open this once to look at the page: http://localhost:${port}/pair?code=${pairing.newCode()}\nChange the buttons: http://localhost:${setupPort}`);
-  followWifi({ file: WIFI_FILE, pageIsOpen: deck.phoneIsWatching, works: (serial) => works({ adb: ADB, serial }), log });
+  followWifi({
+    file: WIFI_FILE,
+    pageIsOpen: deck.phoneIsWatching,
+    works: (serial) => works({ adb: ADB, serial }),
+    onCable: (serial) => phone === serial, // over Wi-Fi, it has another name
+    restart: (serial) => restartWireless({ adb: ADB, serial }),
+    log,
+  });
   return watchPhones({
     adb: ADB,
     log,

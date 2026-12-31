@@ -2,6 +2,10 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
+## Next
+
+- **Repaired: after pulling the cable, the phone could stay on "Waiting for the PC",** although Wi-Fi was set up. A phone can stop telling the network where it is. The deck now remembers where it was, and repairs this by itself while the cable is in.
+
 ## 1.3.0 (31 December 2026)
 
 **Coming from an older version?** Your buttons and settings stay as they are. If you use our app on the phone and want to turn on the PC with it, [make the app again](docs/setup.md#6-the-android-app-optional). Everything else works with the app you have.

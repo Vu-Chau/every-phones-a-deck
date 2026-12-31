@@ -105,6 +105,16 @@ const onScreen = (command) => ({ adb, serial }) => run(adb, ['-s', serial, 'shel
 export const sleepPhone = onScreen('input keyevent KEYCODE_SLEEP');
 export const wakePhone = onScreen(WAKE);
 
+// Starts Wireless debugging again if it is on. The phone then says anew where it is. It answers "again" when it did.
+export const RESTART_WIRELESS = [
+  '[ "$(settings get global adb_wifi_enabled)" = 1 ] || exit 0',
+  'settings put global adb_wifi_enabled 0',
+  'sleep 2',
+  'settings put global adb_wifi_enabled 1',
+  'echo again',
+].join('; ');
+export const restartWireless = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', RESTART_WIRELESS], { timeout: 12000 }).then(({ stdout }) => stdout.includes('again'));
+
 export const works = ({ adb, serial }) => run(adb, ['-s', serial, 'shell', 'true'], { timeout: 4000 }).then(() => true, () => false);
 
 const PAGE_RETURNS_MS = 8000; // an open page tries again every few seconds
