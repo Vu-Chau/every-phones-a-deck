@@ -14,7 +14,8 @@ model from Anthropic (Claude Opus 5.6). Every commit names both.
 
 There are none in this repository. The setup downloads Google's Android tools from Google itself, after you accept
 Google's own licence. The icons of programs such as Edge, Facebook and YouTube Music are taken from the programs on your own PC, and stay there.
-The photo on the front page shows a few of them on the phone's screen. The covers in the music player come from the
+The photo on the front page shows a few of them on the phone's screen. They belong to Microsoft and Valve, and this project's licence doesn't cover them.
+What each company says about its logos is in [docs/dependencies.md](docs/dependencies.md#what-the-companies-say-about-their-logos). The covers in the music player come from the
 player on your PC. Those of the last songs are kept there, for its list. The song and the cover in the guide's pictures are made up.
 
 The weather in Australia is © Commonwealth of Australia, [Bureau of Meteorology](http://www.bom.gov.au/). Each deck gets it

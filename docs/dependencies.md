@@ -123,6 +123,20 @@ Of the deck itself, only the weather needs it. No service here needs an account 
 
 Without a program's own icon, its button shows a drawn one. Please keep real logos and covers out of anything you send to this project, also out of pictures of the screen. [NOTICE.md](../NOTICE.md) has the rest.
 
+### What the companies say about their logos
+
+Read on 31 December 2026. None of these pages makes an exception for a free or open project, or for a button that opens the program. So the real icons stay out of this repository, and each deck takes them from its own PC. This is a summary, not legal advice.
+
+| Whose | Its icon in a public repository | Its rules |
+|---|---|---|
+| Microsoft: Edge, Files, Remote Desktop | Only with a licence from Microsoft | [Trademarks](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks), [icons and screenshots](https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions) |
+| Google: Chrome | Only after a request through Google's form | [Showing Google's brand](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
+| YouTube: YouTube Music | Only after approval through YouTube's form | [Brand request](https://support.google.com/youtube/contact/brand_request?hl=en) |
+| Meta: Facebook | Only for the uses in its guide, or with permission. The guide names neither a button like ours nor passing the file on. | [Facebook logo](https://www.meta.com/brand/resources/facebook/logo/) |
+| Valve: Dota 2 | Only with Valve's written consent. Fan art is free for noncommercial use, but Valve doesn't say that a copied icon counts as that. | [Subscriber agreement](https://store.steampowered.com/subscriber_agreement/), [trademarks](https://store.steampowered.com/legal) |
+
+The names of the programs in plain text are another matter: Microsoft and Google allow them, as long as nothing suggests that they belong to this project or support it.
+
 ## Versions that worked together
 
 Seen working on 31 December 2026. Newer ones usually work too. When something stopped after an update, compare with this list.
