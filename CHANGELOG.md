@@ -2,29 +2,48 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
-## Next
+## 1.3.0 (31 December 2026)
 
-- **Start music from the phone.** While nothing plays, the music player shows a list of songs that you scroll with a finger: your liked songs, and the last 20 that played. A tap opens YouTube Music on the PC and plays that song. It needs YouTube Music as an app on your PC.
-- **Hold the music player to see the current playlist,** while a song plays or is paused. A tap on a song goes to it. This needs YouTube Music as an app on your PC.
-- **Hold it while nothing plays to open one of your playlists,** and play it from the start or from any song. While a song plays, the arrow beside the current playlist leads there too. YouTube Music has to be open for that.
-- **You choose what is in the list when nothing plays:** one switch for your liked songs and one for the last songs. The last songs stay on your PC, and switching them off also deletes them.
-- **Any button can cover more than one spot.** In the app on the PC, pull its corner, or use the buttons for width and height. The ones in its way move to empty spots or go back to the list. The music player needs a width of two, and shows a larger cover when it is higher.
-- **One tap can start a closed program,** if you want that. It is a switch for each program in the app on the PC, also for YouTube Music in the music player. Without it, only the small triangle starts it, as before.
-- **A volume button with a bar to slide,** and Quieter and Louder below it. A tap on the bar mutes the PC.
-- **The PC shows each change of the volume** from the phone in a small bar above the taskbar, with the song that plays. You choose its colour. Louder now also ends muting, like the keys of a keyboard.
-- **The UniKey button can start UniKey** when it is closed, like the buttons of other programs.
-- **Layouts with 2, 3, 4 and 5 large buttons,** next to the ones with 6 to 24.
-- **A thin line in the music player** shows how far the song is.
-- **The song's name and the artist can be larger or smaller,** each with a slider in the app on the PC.
-- **A power button.** A tap opens three choices: shut down, restart and sleep.
-- **Turn on the PC from the phone.** While the PC is off, the phone has a button for it. This needs the newest Android app and a PC on a network cable, and some PCs need a setting for it.
-- **Shut down later.** Set a time, or how long from now. The button then counts down.
-- **The PC says so before it shuts down or restarts,** in a small window with a button to stop it: ten seconds before when you choose it now, and one minute before when you set it for later.
-- **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.
+**Coming from an older version?** Your buttons and settings stay as they are. If you use our app on the phone and want to turn on the PC with it, [make the app again](docs/setup.md#6-the-android-app-optional). Everything else works with the app you have.
+
+**Not tried for real yet:** restart, sleep and shut down later. We only tested them without really switching a PC off. So save your work before you use them for the first time. As before, all of this was only tested on one PC and one phone.
+
+### Music
+
+This needs [YouTube Music as an app on your PC](docs/setup.md#the-music-player), because the deck reads the lists from it.
+
+- **Start music from the phone.** While nothing plays, the music player lists your liked songs and the last 20 that played. Tap one to play it. You choose which of the two are in the list. The last songs stay on your PC, and switching them off deletes them.
+- **Hold the player to see the current playlist,** and tap a song to go to it. The arrow beside its name leads to all your playlists.
+- **Hold it while nothing plays to open one of your playlists,** and play it from the start or from any song.
+- **A thin line shows how far the song is.** This works with every player, and so do the sliders for the size of the song's name and the artist.
+
+### Power
+
+- **A Power button** with three choices: shut down, restart and sleep.
+- **Shut down later:** at a time, or in so many hours and minutes. The button counts down.
+- **The PC warns you first,** in a small window with a button to stop it: ten seconds before, or one minute when you set it for later.
+- **Turn on the PC from the phone.** This needs our app on the phone, a PC on a network cable, and on some PCs [a setting](docs/setup.md#9-turn-on-the-pc-from-the-phone-optional).
 - **The phone's screen goes off with the PC's screen,** and comes on again with it. Before, it only dimmed.
-- **The Edge and Chrome buttons no longer go to a website that is installed as an app,** such as Facebook. They go to the browser itself.
-- **Give any button another logo.** Choose one of eight example logos, or [a picture of your own](docs/setup.md#change-a-logo). The logo on the cover in the music player can change too.
-- **A list of what each button depends on:** [the programs, parts of Windows and websites](docs/dependencies.md) behind it, and where to look when one stops working.
+
+### Volume
+
+- **A Volume button with a bar to slide,** and Quieter and Louder below it.
+- **The PC shows each change** from the phone in a small bar above the taskbar, with the song that plays. You choose its colour.
+- **Louder also ends muting,** like the keys of a keyboard.
+
+### Buttons
+
+- **Give any button another logo:** one of eight example logos, or [a picture of your own](docs/setup.md#change-a-logo).
+- **Any button can cover more than one spot.** Pull its corner in the app on the PC.
+- **Layouts with 2, 3, 4 and 5 large buttons,** next to the ones with 6 to 24.
+- **One tap can start a closed program,** if you want that. Each program has its own switch.
+- **A button for Facebook,** if you have it as an app on your PC. The Edge and Chrome buttons no longer go to such apps, but to the browser itself.
+- **The UniKey button can start UniKey** when it is closed.
+
+### The guide
+
+- **[Everything you need](docs/setup.md#what-you-need)** is in one place now, also for single buttons.
+- **[What each button depends on](docs/dependencies.md)** says where to look when one stops working.
 
 ## 1.2.0 (30 December 2026)
 

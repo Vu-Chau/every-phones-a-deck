@@ -516,6 +516,7 @@ Your next phone pairs by itself on the cable. When you give the phone away, also
 | Your buttons and profiles | `installed\data\layout.json` |
 | Your town for the weather | `installed\data\weather.json` |
 | The last songs, for the music player | `installed\data\recent.json` |
+| Your own pictures for logos | the files `own-….png` in `installed\data\pictures` |
 | Your microphones | `settings.local.json` |
 | The key of your Android app | `secrets` |
 
