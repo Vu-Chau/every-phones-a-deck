@@ -2,9 +2,11 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
-## Next
+## 1.3.2 (31 December 2026)
 
-- **Shut down and Restart wait three seconds instead of ten.** You can still stop them in that time, on the phone or at the PC.
+- **Shut down and Restart wait three seconds instead of ten.** You can still stop them in that time: tap **Power** on the phone, or click the button in the small window on the PC. Three seconds are too short to save something, so save your work before you tap.
+
+**Shut down later** still warns you one minute before. Your buttons, your settings and the app on the phone stay as they are.
 
 ## 1.3.1 (31 December 2026)
 
