@@ -65,6 +65,9 @@ main { display: grid; grid-auto-rows: max-content; align-content: start; gap: 1.
 [type="range"] { width: 10rem; accent-color: var(--amber); cursor: pointer; }
 :is(#icon-size, #song-sizes, #icon-sizes) output { min-width: 3rem; font-variant-numeric: tabular-nums; }
 #when { min-width: 5.5rem; }
+#pictures { display: flex; flex-wrap: wrap; gap: 3px; }
+#pictures button { padding: 0; border: .2rem solid transparent; }
+#pictures button[aria-pressed="true"] { border-color: var(--amber); }
 #area > div { display: flex; align-items: center; gap: .5rem; }
 #area button { width: 2.5rem; padding-inline: 0; }
 #area output { min-width: 3.75rem; text-align: center; }

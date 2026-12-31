@@ -1,7 +1,8 @@
 import http from 'node:http';
 import path from 'node:path';
 import { shown, tilesOf } from './layout.js';
-import { letIn, pictureFiles, readBody, send, sendFile } from './web.js';
+import { DRAWN } from './pictures.js';
+import { letIn, ownPicture, pictureFiles, readBody, send, sendFile } from './web.js';
 
 const FILES = ['deck.css', 'tiles.css', 'shell.js', 'deck.js', 'tile.js', 'player.js', 'line.js', 'grow.js', 'timer.js', 'slider.js', 'waiting.js', 'icons.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 const MAX_BODY = 1024;
@@ -12,7 +13,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   const files = new Map([
     ['/', path.join(publicDir, 'index.html')],
     ...FILES.map((name) => [`/${name}`, path.join(publicDir, name)]),
-    ...pictureFiles(actions, picturesDir),
+    ...pictureFiles(actions, picturesDir, publicDir),
   ]);
   const listeners = new Set();
   const busy = new Set(); // ids of buttons whose action is still running
@@ -21,12 +22,13 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   function lookOf({ id, label, icon, picture, colour, player, slider, logo, long, start }) {
     const { buttons, iconSize } = layout.get();
     const chosen = buttons.find((button) => button?.id === id) || {};
+    const other = chosen.picture === DRAWN ? undefined : chosen.picture; // the logo that someone chose instead
     return {
       id,
       label,
       icon,
       iconSize: chosen.iconSize || iconSize,
-      picture,
+      picture: picture && chosen.picture ? other : picture,
       colour: chosen.colour || colour,
       otherColour: chosen.otherColour,
       player,
@@ -35,7 +37,7 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
       songSize: chosen.songSize,
       artistSize: chosen.artistSize,
       ...(long && { names: chosen.names || 'shrink', rest: chosen.rest || 'wrap' }),
-      logo: chosen.logo === false ? undefined : logo,
+      logo: chosen.logo === false ? undefined : logo && (other || logo),
       starts: start && chosen.starts,
       ...looks.get(id),
     };
@@ -93,7 +95,8 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
       return res.end();
     }
 
-    if (req.method === 'GET' && files.has(url.pathname)) return sendFile(res, files.get(url.pathname));
+    const file = files.get(url.pathname) || ownPicture(url.pathname, picturesDir);
+    if (req.method === 'GET' && file) return sendFile(res, file);
     // The startup app asks this to see whether the right version is running.
     if (route === 'GET /version') return res.setHeader('Content-Type', 'text/plain').end(version);
 

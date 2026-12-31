@@ -7,15 +7,14 @@ made. Where the licence says "the software", that means all of it: the code, the
 
 ## Made with AI
 
-The idea and the decisions are Vu-Chau's. The code, the documents and the drawn icons were written with Claude, the AI
+The idea and the decisions are Vu-Chau's. The code, the documents, the drawn icons and the example logos were made with Claude, the AI
 model from Anthropic (Claude Opus 5.6). Every commit names both.
 
 ## Parts from other people
 
 There are none in this repository. The setup downloads Google's Android tools from Google itself, after you accept
 Google's own licence. The icons of programs such as Edge, Facebook and YouTube Music are taken from the programs on your own PC, and stay there.
-The photo on the front page shows a few of them on the phone's screen. They belong to Microsoft and Valve, and this project's licence doesn't cover them.
-What each company says about its logos is in [docs/dependencies.md](docs/dependencies.md#what-the-companies-say-about-their-logos). The covers in the music player come from the
+In the photo on the front page, four of them on the phone's screen were replaced with our own example logos. What each company says about its logos is in [docs/dependencies.md](docs/dependencies.md#what-the-companies-say-about-their-logos). The covers in the music player come from the
 player on your PC. Those of the last songs are kept there, for its list. The song and the cover in the guide's pictures are made up.
 
 The weather in Australia is © Commonwealth of Australia, [Bureau of Meteorology](http://www.bom.gov.au/). Each deck gets it

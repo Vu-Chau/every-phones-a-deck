@@ -303,7 +303,7 @@ The same file decides what happens when a button is put somewhere (`place`) or g
 
 `COLOURS` in `src/actions.js` lists the colours to choose from, and `public/tiles.css` says what they look like. Text stays readable on each of them, which a free choice couldn't promise. `layout.json` only has a colour for a button that got another one, in that profile. All others follow `colour` in `src/actions.js`, so a new version can still change them. A button that is off is dark, unless someone chose an `otherColour` for that. It is offered for the functions with `other` in `src/actions.js`, which says when that is, such as "When muted".
 
-The music player also has `logo`, the icon of a program from this PC. It lies on the corner of the cover, or next to the song's name when there is no room for a cover.
+The music player also has `logo`, the icon of a program from this PC, or [another one that someone chose](#logos). It lies on the corner of the cover, or next to the song's name when there is no room for a cover.
 
 The cover's space is as big as one button, which is rarely square. `FITS` in `src/actions.js` lists the ways to fill it: cut the edges, show it whole with a blurred copy behind it, whole on the player's colour, or stretched. `layout.json` notes it as `fit` when it isn't the first one. `layout.json` notes `logo: false` when someone switched it off.
 
@@ -314,6 +314,26 @@ The cover's space is as big as one button, which is rarely square. `FITS` in `sr
 The music player also has `songSize` and `artistSize`, with the same limits, for its two names. `public/player.js` gives a larger name more of the height.
 
 The row with the icon can shrink and the rows with text can't. So a large icon gives way to a long text, and nothing is pushed off the button.
+
+## Logos
+
+The button of a program shows `picture` from `src/actions.js`: the program's own icon, which `tools/program-icons.ps1` took from this PC. When it isn't there, the page draws `icon` instead. The music player has `logo` for the corner of its cover.
+
+Someone can choose another one in the app on the PC. `layout.json` then has `picture` for that button:
+
+| `picture` | What it is |
+|---|---|
+| `logo-` and a name | One of our examples: a file in `public/logos/`, and a line in `LOGOS` in `src/pictures.js` |
+| `own-` and 16 letters and digits | A picture of their own, in `data/pictures/` |
+| `drawn` | Our line drawing, although the program's icon is there |
+
+- **Only buttons with a `picture` or a `logo` have this choice.** The icon of the others often says how things are, such as a muted microphone.
+- **The app makes a picture small before it sends it:** 256 pixels at most, always as PNG. So nothing but its pixels is kept, also no place or date from a camera. `src/pictures.js` checks the kind and the size again and takes nothing else. An SVG could hold a script, so only our own logos are SVG.
+- **Only the app on the PC can add one.** The phone has no way to do that.
+- **The name comes from what is in the picture,** so the same one is there only once. There can be 40.
+- **When the deck starts, it deletes the ones that no button has.** Until then they stay, so Undo works. It deletes none when `layout.json` couldn't be read.
+
+The examples have a cream edge, so that they stand out on every colour. They have no style sheet and no link, and `test/pictures.test.js` checks that.
 
 ## Long names
 
@@ -593,6 +613,7 @@ Some things to keep to:
 | How long to hold a button | `HOLD_MS` in `public/grow.js` |
 | Add a drawn icon | `public/icons.js` |
 | Use a program's own icon | `tools/program-icons.ps1`, and `picture` in `src/actions.js`. |
+| Add an example logo | An SVG file in `public/logos/`, drawn by yourself, and a line in `LOGOS` in `src/pictures.js` |
 | Other colours for the buttons | `public/tiles.css`, used by the phone and by the app on the PC |
 | Another colour to choose from | A line in `COLOURS` in `src/actions.js`, one in `public/tiles.css`, and one for `.player` in `public/deck.css` |
 | How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
@@ -718,6 +739,7 @@ These stay out of Git, because they belong to one PC only:
 | Who is paired | `installed/data/secrets/paired.json` | The phone pairs again by itself, on the cable |
 | Which phone to look for on the Wi-Fi | `installed/data/secrets/wifi.json` | Run `Use Wi-Fi.cmd` again |
 | Icons of programs | `installed/data/pictures/` | The next release takes them again |
+| Your own pictures for logos | The same folder, as `own-….png` | Choose them again. Until then, the button shows our drawing. |
 | What happened | `installed/data/deck.log` | It starts a new one |
 
 ### Other places

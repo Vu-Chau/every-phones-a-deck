@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { LOGOS } from './pictures.js';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -58,5 +59,12 @@ export function letIn(req, res, port) {
 
 // The names of all icons that come from programs on this PC
 export const picturesOf = (actions) => actions.flatMap(({ picture, logo }) => [picture, logo]).filter(Boolean);
-export const pictureFiles = (actions, folder) => new Map(picturesOf(actions)
-  .map((name) => [`/pictures/${name}.png`, path.join(folder, `${name}.png`)]));
+export const pictureFiles = (actions, folder, publicDir) => new Map([
+  ...picturesOf(actions).map((name) => [`/pictures/${name}.png`, path.join(folder, `${name}.png`)]),
+  ...LOGOS.map(({ id }) => `/logos/${id.slice('logo-'.length)}.svg`).map((name) => [name, path.join(publicDir, name)]),
+]);
+// Someone's own picture. These come and go while the deck runs.
+export function ownPicture(name, folder) {
+  const [, id] = /^\/pictures\/(own-[0-9a-f]{16})\.png$/.exec(name) || [];
+  return id && path.join(folder, `${id}.png`);
+}

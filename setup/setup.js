@@ -1,5 +1,5 @@
 import { areasOf, emptySpot, place, resize } from '/spans.js';
-import { iconOf, makeTile } from '/tile.js';
+import { addressOf, iconOf, makeTile } from '/tile.js';
 
 const $ = (query) => document.querySelector(query);
 const deck = $('#deck');
@@ -19,6 +19,10 @@ let town; // the name of the town for the weather
 let source; // where that weather comes from, and what else is possible
 const DARK = { id: 'dark', name: 'Dark' }; // how a button usually is when it is off
 const logos = new Set(); // the icons of programs that this PC really has
+let examples; // [{ id, name }], our own logos to choose from
+let own = []; // the ids of someone's own pictures
+const DRAWN = 'drawn'; // our line drawing instead of a logo
+const LONGEST_SIDE = 256; // of a picture, in pixels
 let version;
 let chosen = null; // the number of the chosen spot
 let dragged = null; // { spot } or { id }, or { pulled } for the corner of a button
@@ -29,9 +33,11 @@ const nameOf = (id) => functions.get(id).label;
 const usualOf = (id) => functions.get(id);
 // How a function looks where it is now, with its own colour when it has one.
 function lookOf(id) {
-  const { colour, iconSize, logo, starts } = layout.buttons[spotOf(id)] || {};
+  const { colour, iconSize, logo, starts, picture: chosenOne } = layout.buttons[spotOf(id)] || {};
   const usual = functions.get(id);
-  return { ...usual, ...(starts && { about: usual.about.replace('. The triangle starts it', ', or starts it') }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: logos.has(usual.logo) && logo !== false ? usual.logo : usual.picture };
+  const picture = (usual.picture || usual.logo) && chosenOne;
+  const onCover = logo !== false && ((picture !== DRAWN && picture) || (logos.has(usual.logo) && usual.logo));
+  return { ...usual, ...(starts && { about: usual.about.replace('. The triangle starts it', ', or starts it') }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: usual.logo ? onCover : (picture === DRAWN ? undefined : picture || usual.picture) };
 }
 const inWords = (names) => new Intl.ListFormat('en').format(names);
 
@@ -300,6 +306,7 @@ function drawChosen() {
   const usual = about && functions.get(button.id);
   $('#looks').classList.toggle('unused', !about);
   for (const part of ['#player', '#song-sizes', '#offers']) $(part).hidden = !usual?.player;
+  $('#logos').hidden = !usual?.picture && !usual?.logo;
   $('#other').hidden = !usual?.other;
   $('#bar').hidden = !usual?.bar;
   $('#program').hidden = !usual?.program;
@@ -310,6 +317,7 @@ function drawChosen() {
   if (!about) return;
   $(`#colours [value="${about.colour}"]`).checked = true;
   drawArea();
+  drawPictures(button, about);
   drawSize('#icon-size', about.iconSize);
   $('#same').hidden = !button.iconSize;
   if (usual.other) {
@@ -328,7 +336,7 @@ function drawChosen() {
   for (const [group, wanted] of [['#fits', button.fit || fits[0].id], ['#names', button.names || names[0].id], ['#rest', button.rest || rest[0].id]]) {
     for (const element of $(group).children) element.setAttribute('aria-pressed', element.value === wanted);
   }
-  $('#logo').parentElement.hidden = !logos.has(usual.logo);
+  $('#logo').parentElement.hidden = !logos.has(usual.logo) && !button.picture;
   $('#logo').checked = button.logo !== false;
   $('#starts').checked = Boolean(button.starts);
   $('#starts').nextElementSibling.textContent = `${usual.player ? 'Open YouTube Music' : 'Start it'} with one tap when it is closed`;
@@ -336,6 +344,74 @@ function drawChosen() {
   $('#recent').checked = button.recent !== false;
   drawSize('#song-size', button.songSize);
   drawSize('#artist-size', button.artistSize);
+}
+
+// The logos to choose from: the program's own, our drawing, our examples and someone's own pictures. In the
+// music player, the logo is on the cover, and a switch takes it off.
+let shownPictures;
+function drawPictures({ id, picture, logo }, { colour }) {
+  const usual = functions.get(id);
+  if (!usual.picture && !usual.logo) return;
+  const itsOwn = logos.has(usual.picture || usual.logo);
+  const wanted = JSON.stringify([id, own]);
+  if (wanted !== shownPictures) {
+    shownPictures = wanted;
+    const all = [
+      ...(itsOwn ? [{ id: '', name: 'Its own logo', picture: usual.picture || usual.logo }] : []),
+      ...(usual.picture ? [{ id: itsOwn ? DRAWN : '', name: 'Drawn' }] : []),
+      ...examples.map((one) => ({ ...one, picture: one.id })),
+      ...own.map((one) => ({ id: one, name: 'Your picture', picture: one })),
+    ];
+    $('#pictures').replaceChildren(...all.map(({ id: value, name, picture: address }) => {
+      const element = Object.assign(document.createElement('button'), { type: 'button', value, title: name, ariaLabel: name });
+      const inside = Object.assign(document.createElement('span'), { className: 'picture' });
+      inside.append(iconOf({ picture: address, icon: usual.icon }));
+      element.append(inside);
+      element.addEventListener('click', () => pickPicture(value, name));
+      return element;
+    }));
+  }
+  const now = picture === DRAWN && !itsOwn ? '' : picture || '';
+  for (const element of $('#pictures').children) {
+    element.setAttribute('aria-pressed', element.value === now && logo !== false);
+    element.firstChild.dataset.colour = colour;
+  }
+}
+function pickPicture(picture, name, spot = chosen) {
+  const { id } = layout.buttons[spot];
+  change(picture ? `${nameOf(id)} has a new logo: ${name}.` : `${nameOf(id)} has its own logo again.`, ({ buttons }) => {
+    if (picture) buttons[spot].picture = picture;
+    else delete buttons[spot].picture;
+    delete buttons[spot].logo; // it was switched off
+  });
+}
+// Makes a picture small enough for a button, whole and in the middle. Nothing but its pixels is kept.
+async function makeSmall(file) {
+  const image = await createImageBitmap(file);
+  const canvas = Object.assign(document.createElement('canvas'), { width: LONGEST_SIDE, height: LONGEST_SIDE });
+  const scale = LONGEST_SIDE / Math.max(image.width, image.height);
+  const [wide, high] = [image.width * scale, image.height * scale];
+  const pen = canvas.getContext('2d');
+  pen.imageSmoothingQuality = 'high';
+  pen.drawImage(image, (LONGEST_SIDE - wide) / 2, (LONGEST_SIDE - high) / 2, wide, high);
+  return canvas.toDataURL('image/png').split(',')[1];
+}
+async function useOwn(file) {
+  const { id } = layout.buttons[chosen];
+  let png;
+  try {
+    png = await makeSmall(file);
+  } catch {
+    return say("This file can't be used. Take a picture such as a PNG or JPG.", true);
+  }
+  try {
+    const { id: picture } = await post('/api/picture', { png });
+    if (!own.includes(picture)) own = [...own, picture];
+    if (spotOf(id) >= 0) pickPicture(picture, 'your picture', spotOf(id)); // someone can have chosen another button by now
+  } catch (error) {
+    say(error.message, true);
+  }
+  return undefined;
 }
 
 // How many spots the chosen button covers, and what else is possible.
@@ -543,10 +619,16 @@ $('#recent').addEventListener('change', ({ target }) => change(target.checked ? 
   if (target.checked) delete buttons[chosen].recent;
   else buttons[chosen].recent = false;
 }));
-$('#logo').addEventListener('change', ({ target }) => change(`The YouTube Music icon is ${target.checked ? 'on' : 'off'}.`, ({ buttons }) => {
+$('#logo').addEventListener('change', ({ target }) => change(`The logo on the cover is ${target.checked ? 'on' : 'off'}.`, ({ buttons }) => {
   if (target.checked) delete buttons[chosen].logo;
   else buttons[chosen].logo = false;
 }));
+$('#own').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', ({ target }) => {
+  const [file] = target.files;
+  target.value = ''; // so that the same file counts again
+  if (file) useOwn(file);
+});
 $('#find').addEventListener('click', findTown);
 $('#town').addEventListener('keydown', ({ key }) => { if (key === 'Enter') findTown(); });
 $('#town').addEventListener('focus', ({ target }) => target.select());
@@ -590,7 +672,7 @@ async function load() {
     if (before !== changes || dragged) return undefined; // something was changed here in the meantime
     if (version && version !== setup.version) return location.reload(); // the deck was updated
     const first = !version;
-    ({ version, standard, iconSizes, colours, fits, names, rest, town, source } = setup);
+    ({ version, standard, iconSizes, colours, fits, names, rest, town, source, logos: examples, own } = setup);
     if (first) {
       for (const { id, ...about } of setup.functions) functions.set(id, about);
       for (const slider of document.querySelectorAll('[type="range"]')) Object.assign(slider, { min: iconSizes.least, max: iconSizes.most });
@@ -601,9 +683,9 @@ async function load() {
       const longName = () => functions.get(layout.buttons[chosen].id).long;
       $('#names').replaceChildren(...makeWays('names', names, longName));
       $('#rest').replaceChildren(...makeWays('rest', rest, () => `${longName()}, when it still doesn't fit`));
-      await Promise.all(setup.functions.filter(({ logo }) => logo).map(({ logo }) => new Promise((resolve) => {
+      await Promise.all(setup.functions.map(({ picture, logo }) => picture || logo).filter(Boolean).map((logo) => new Promise((resolve) => {
         const image = Object.assign(new Image(), { onload: () => { logos.add(logo); resolve(); }, onerror: resolve });
-        image.src = `/pictures/${logo}.png`;
+        image.src = addressOf(logo);
       })));
       $('#size').replaceChildren(...setup.sizes.map(([columns, rows]) => new Option(`${columns * rows} buttons, ${columns} by ${rows}`, `${columns}x${rows}`)));
     }

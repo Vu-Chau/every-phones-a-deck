@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { areasOf, MOST } from '../public/spans.js';
+import { isPicture } from './pictures.js';
 
 export const SIZES = [[2, 1], [3, 1], [2, 2], [5, 1], [3, 2], [4, 2], [5, 2], [4, 3], [5, 3], [6, 3], [5, 4], [6, 4]]; // columns, rows
 export const ICON_SIZES = { least: 50, most: 175, usual: 100 }; // percent, also for the names in the music player
@@ -13,7 +14,8 @@ const NAME_LENGTH = 20;
 // - `wide` and `high`, how many spots it covers, when that isn't the usual size
 // - `iconSize`, instead of the one for all
 // - `colour`, and `otherColour` for when it is off or paused
-// - `fit` for the cover in the music player, and `logo: false` to leave out the icon of a program
+// - `picture` for another logo than the program's own, see pictures.js
+// - `fit` for the cover in the music player, and `logo: false` to leave out the logo on it
 // - `songSize` and `artistSize` for the names in the music player
 // - `starts: true` for a program that one tap starts when it is closed
 // - `liked: false` and `recent: false` for a player that doesn't offer the liked or the last songs
@@ -30,6 +32,7 @@ function clean(button) {
     ...(isSize(button.high, MOST.high) && { high: button.high }),
     ...Object.fromEntries(words.map((key) => [key, button[key]])),
     ...Object.fromEntries(['iconSize', 'songSize', 'artistSize'].filter((key) => isIconSize(button[key])).map((key) => [key, button[key]])),
+    ...(isPicture(button.picture) && { picture: button.picture }),
     ...(button.starts === true && { starts: true }),
     ...Object.fromEntries(['logo', 'liked', 'recent'].filter((key) => button[key] === false).map((key) => [key, false])),
   };
@@ -81,12 +84,15 @@ export function createLayout({ file, ids, standard, log }) {
   const followers = [];
   let profiles = [{ id: 'p1', name: 'Main', ...usual }];
   let active = 'p1';
+  let restored = false;
   try {
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
     const list = saved.profiles || [{ id: 'p1', name: 'Main', ...saved }]; // before there were profiles, it was one layout
     // A function that no longer exists leaves an empty spot.
     for (const profile of list) profile.buttons = profile.buttons.map((button) => (ids.includes(button?.id) ? button : null));
-    profiles = checkProfiles(list, ids) || profiles;
+    const right = checkProfiles(list, ids);
+    profiles = right || profiles;
+    restored = Boolean(right);
     active = profiles.some(({ id }) => id === saved.active) ? saved.active : profiles[0].id;
   } catch (error) {
     if (error.code !== 'ENOENT') log(`The saved layout can't be read, so the standard one is used: ${error.message}`);
@@ -108,6 +114,7 @@ export function createLayout({ file, ids, standard, log }) {
 
   return {
     standard: usual,
+    restored, // whether these are the saved profiles, and not the standard one because of a problem
     get: () => profiles.find(({ id }) => id === active),
     all: () => ({ active, profiles }),
     set,

@@ -5,10 +5,13 @@ const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 const ANSWER_MS = 2500;
 const READ_MS = 90; // for each letter of a long answer
 
-// The program's own icon, or our drawing when this PC doesn't have it.
+// Where a logo is: one of our examples, or a picture on this PC.
+export const addressOf = (picture) => (picture.startsWith('logo-') ? `/logos/${picture.slice('logo-'.length)}.svg` : `/pictures/${picture}.png`);
+
+// The chosen logo or the program's own icon, or our drawing when this PC doesn't have it.
 export function iconOf({ picture, icon }) {
   if (!picture) return drawIcon(icon);
-  const image = Object.assign(new Image(), { src: `/pictures/${picture}.png`, alt: '', draggable: false });
+  const image = Object.assign(new Image(), { src: addressOf(picture), alt: '', draggable: false });
   image.onerror = () => image.replaceWith(drawIcon(icon));
   return image;
 }

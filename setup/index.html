@@ -41,6 +41,12 @@
         <div role="group" aria-label="Height"><button type="button" data-part="high" data-step="-1" aria-label="Lower">−</button><output></output><button type="button" data-part="high" data-step="1" aria-label="Higher">+</button></div>
         <span id="least"></span>
       </div>
+      <div id="logos" class="more">
+        <span id="which-logo">Logo</span>
+        <div id="pictures" role="group" aria-labelledby="which-logo"></div>
+        <button type="button" id="own">Your own picture</button>
+        <input type="file" id="file" accept="image/png, image/jpeg, image/webp, image/gif, image/bmp, image/x-icon" hidden>
+      </div>
       <div id="icon-size" class="more">
         <label>Icon size <input type="range" step="5"> <output></output></label>
         <button type="button" id="same">Same as all</button>
@@ -71,7 +77,7 @@
       <div id="player" class="more">
         <span id="fit">Cover</span>
         <div id="fits" role="group" aria-labelledby="fit"></div>
-        <label class="switch"><input type="checkbox" role="switch" id="logo"><span>YouTube Music icon</span></label>
+        <label class="switch"><input type="checkbox" role="switch" id="logo"><span>Logo on the cover</span></label>
       </div>
       <div id="song-sizes" class="more">
         <label id="song-size">Song name <input type="range" step="5"> <output></output></label>

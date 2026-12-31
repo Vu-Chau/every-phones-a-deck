@@ -5,6 +5,7 @@ import { createLayout } from './layout.js';
 import { networkCards } from './network-cards.js';
 import { createPairing } from './pairing.js';
 import { watch } from './pc.js';
+import { createPictures } from './pictures.js';
 import { openOnPhone, sleepPhone, tapPhone, wakePhone, watchPhones, works } from './phone.js';
 import { createDeckServer } from './server.js';
 import { createSetupServer } from './setup-server.js';
@@ -41,6 +42,7 @@ async function wake() {
 }
 const pairing = createPairing(PAIRED_FILE);
 const layout = createLayout({ file: LAYOUT_FILE, ids: ACTIONS.map(({ id }) => id), standard: STANDARD, log });
+if (layout.restored) createPictures(PICTURES_DIR).tidy(layout.all().profiles);
 const shared = { version: VERSION, actions: ACTIONS, layout, publicDir: PUBLIC_DIR, picturesDir: PICTURES_DIR };
 const deck = createDeckServer({ ...shared, port, pairing, tapPhone: async () => phone && tapPhone({ adb: ADB, serial: phone }), sleepPhone: goToSleep, networkCards, log });
 deck.server.on('error', stop);

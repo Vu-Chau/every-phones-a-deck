@@ -6,9 +6,11 @@ It started as a way to recycle an old Samsung Galaxy A70 instead of buying somet
 
 ![The old Samsung Galaxy A70 on a stand in front of the PC's screen, with fifteen buttons on it](docs/photo.jpg)
 
+*The colourful logos on it are our own examples. Yours can be the programs' own, or [any picture you like](docs/setup.md#change-a-logo).*
+
 - **Twenty-nine functions so far:** mute your microphones, turn the screen off, shut the PC down now or later, let it sleep, change the volume with buttons or a bar to slide, switch to other speakers, see the temperature and the chance of rain, take a screenshot, go to a program such as Edge or Facebook or start it, and switch UniKey between Vietnamese and English.
 - **A music player:** the song, the artist, the cover and the time of what is playing on the PC, with buttons for back, pause and next. It works with YouTube Music, Spotify and most other players, without signing in anywhere. With YouTube Music, holding it shows the current playlist. While nothing plays, it lists your last songs, and holding it lists your playlists, to start one at any song.
-- **You choose the buttons** in an app on the PC. Drag them around, give them other colours and make their icons larger or smaller, and the phone changes right away.
+- **You choose the buttons** in an app on the PC. Drag them around, give them other colours, make their icons larger or smaller, or [change their logos](docs/setup.md#change-a-logo), and the phone changes right away.
 - **Profiles:** make a set of buttons for gaming, another one for work, and change between them on the phone.
 - **The phone can turn the PC on,** when the PC's settings allow it. This needs our Android app, and a PC on a network cable.
 - **The buttons show how things are.** Mute with your keyboard, and the phone shows it too. A small triangle means that a program is closed: tap the triangle, or hold the button, to start it. You can also let one tap start it.

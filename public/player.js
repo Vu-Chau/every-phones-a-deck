@@ -1,7 +1,7 @@
 // The music player: what is playing on the PC, with its picture, and buttons for back, pause and next.
 // As everywhere on the deck there is little to miss: a tap next to the three buttons pauses or plays.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
-const { iconOf, startsNow } = await import(`/tile.js${new URL(import.meta.url).search}`);
+const { addressOf, iconOf, startsNow } = await import(`/tile.js${new URL(import.meta.url).search}`);
 const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
@@ -93,7 +93,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     shownLogo = now.logo;
     element.querySelector('.logo')?.remove();
     if (!shownLogo) return;
-    const logo = Object.assign(new Image(), { className: 'logo', alt: '', draggable: false, src: `/pictures/${shownLogo}.png` });
+    const logo = Object.assign(new Image(), { className: 'logo', alt: '', draggable: false, src: addressOf(shownLogo) });
     logo.onerror = () => logo.remove(); // the program isn't on this PC
     element.append(logo);
   }
@@ -138,7 +138,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     const list = isOpener() ? opener() : queue?.list || withoutOpener();
     element.classList.toggle('choosing', Boolean(list));
     element.classList.toggle('queue', Boolean(queue));
-    const wanted = JSON.stringify([list, now.names, now.rest]);
+    const wanted = JSON.stringify([list, now.names, now.rest, now.logo]);
     if (!list || wanted === shownSongs) return;
     shownSongs = wanted;
     const before = waiting;
