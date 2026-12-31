@@ -55,7 +55,7 @@ This is about our project, in this place. Copies that others changed, GitHub, an
 
 ## Look inside
 
-[How it works](docs/architecture.md) has diagrams of all the parts, the rules that keep it safe, how to add your own function, and what to do when something breaks. [Changes](CHANGELOG.md) lists what is new in each version.
+[How it works](docs/architecture.md) has diagrams of all the parts, the rules that keep it safe, how to add your own function, and what to do when something breaks. [What everything depends on](docs/dependencies.md) lists what each button needs from Windows, other programs and the internet. [Changes](CHANGELOG.md) lists what is new in each version.
 
 ## Not there yet
 

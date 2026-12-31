@@ -394,7 +394,7 @@ Your PC has other programs, microphones and speakers than ours, and your phone m
 ```text
 Help me set up this project and fit it to my PC and my phone.
 
-First read README.md, docs/setup.md and docs/architecture.md, and run: node tools/check.js
+First read README.md and everything in docs, and run: node tools/check.js
 It was only tested on one PC with Windows 11 and one Samsung Galaxy A70, so look for what is different here.
 Explain each step in plain words, and tell me what I have to do on the phone myself.
 Ask me before you install something, change a setting of Windows, or change what starts with it.
@@ -486,4 +486,4 @@ Your next phone pairs by itself on the cable. When you give the phone away, also
 
 ---
 
-How it all works inside, exact versions, and how to change it: [architecture.md](architecture.md).
+How it all works inside, and how to change it: [architecture.md](architecture.md). What each button needs, and exact versions: [dependencies.md](dependencies.md).

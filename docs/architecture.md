@@ -578,6 +578,7 @@ Some things to keep to:
 - Keep the [rules that keep it safe](#rules-that-keep-it-safe).
 - It has to work on anyone's PC, so the code has no fixed drive letters or folders. Places of one PC go in `settings.local.json`.
 - A text that can be too long, such as a name from outside, gets the choices under [Long names](#long-names).
+- A new button gets a line in [dependencies.md](dependencies.md), and so does anything new that isn't ours. A test checks most of it.
 - Change the documents together with the code, and take a picture again when its screen changed.
 - Leave passwords, pairing codes, network names and device ids out of the project.
 
@@ -753,22 +754,13 @@ Nothing here is built yet.
 - **To solve first:** how the PC finds the phone when its address changes, and how the app keeps waiting while Android saves battery.
 - **The cable stays as it is,** also for the first pairing and for installing the app.
 
-## Versions it was made with
+## What it depends on
 
-| What | Version | Where from |
-|---|---|---|
-| Windows | 11 | |
-| Node.js | 20.11.1. The tests also pass with 24.24.0. | [nodejs.org](https://nodejs.org/dist/) |
-| AutoHotkey | 2.0.21 | [autohotkey.com](https://www.autohotkey.com/download/2.0/) |
-| Android platform-tools | 37.0.3 | `tools/download.ps1` |
-| Android build-tools | 37.0.0 | `tools/download.ps1` |
-| Android platform | 30 (Android 11), revision 3 | `tools/download.ps1` |
-| Java JDK | Eclipse Temurin 25.0.5 | [adoptium.net](https://adoptium.net/temurin/releases/) |
-| Phone | Samsung Galaxy A70, Android 11 | |
-
-`tools/download.ps1` holds the exact address and checksum of each Google file, and refuses any other. To use a newer one, change both there. The build-tools version is also in `tools/app.js`.
+[dependencies.md](dependencies.md) lists the programs, parts of Windows, websites and names that each button leans on, the versions that worked together, and what breaks most easily.
 
 ## When something is wrong
+
+One button stopped, and the others work? Look at [what breaks most easily](dependencies.md#what-breaks-most-easily) first.
 
 1. `node tools/check.js` shows what is ready and what is missing.
 2. `deck.log` says what the deck did. "Open the log" at the icon near the clock opens it.

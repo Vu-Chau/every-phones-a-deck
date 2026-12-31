@@ -23,6 +23,7 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.
 - **The phone's screen goes off with the PC's screen,** and comes on again with it. Before, it only dimmed.
 - **The Edge and Chrome buttons no longer go to a website that is installed as an app,** such as Facebook. They go to the browser itself.
+- **A list of what each button depends on:** [the programs, parts of Windows and websites](docs/dependencies.md) behind it, and where to look when one stops working.
 
 ## 1.2.0 (30 December 2026)
 
