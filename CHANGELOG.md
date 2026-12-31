@@ -2,9 +2,14 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
-## Next
+## 1.3.1 (31 December 2026)
 
-- **Repaired: after pulling the cable, the phone could stay on "Waiting for the PC",** although Wi-Fi was set up. A phone can stop telling the network where it is. The deck now remembers where it was, and repairs this by itself while the cable is in.
+A repair for everyone who uses the deck without the cable.
+
+- **After pulling the cable, the phone could stay on "Waiting for the PC",** although Wi-Fi was set up. A phone can stop telling the network where it is. The deck now remembers where it was, and repairs this by itself while the cable is in.
+- **Use Wi-Fi** repairs it too, when you double-click it again.
+
+Your buttons, your settings and the app on the phone stay as they are.
 
 ## 1.3.0 (31 December 2026)
 
