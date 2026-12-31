@@ -10,10 +10,29 @@ You do steps 1 to 5 once. After that, the deck starts by itself.
 
 ## What you need
 
-- **A PC with Windows 11.** Windows 10 probably works too, but nobody has tried it yet.
-- **An Android phone.** Any phone with Android 11 or newer. It was made with a Samsung Galaxy A70. An iPhone doesn't work.
+- **A PC with Windows 11.** Windows 10 probably works too, but nobody has tried it yet. The deck uses Edge, which comes with Windows, to show the app where you choose your buttons.
+- **An Android phone.** Any phone with Android 11 or newer. It was made with a Samsung Galaxy A70. An iPhone doesn't work. The phone needs Chrome, which most Android phones have, or later [our own app](#6-the-android-app-optional).
 - **A USB cable that carries data.** Many cheap cables only charge. The one that came with the phone is a good choice. You need it at least once, also when you want to use Wi-Fi later.
-- **An internet connection** for the downloads. The deck itself only needs one for the weather, and you need no account anywhere.
+- **Three free programs on the PC:** Node.js, AutoHotkey version 2 and Google's phone tool. The next steps show how to get them.
+- **USB debugging,** a hidden setting on the phone. [Step 3](#3-prepare-the-phone) shows how to turn it on.
+- **An internet connection** for the downloads. Later, the deck itself only needs one for the weather and for songs from YouTube Music. The deck needs no account.
+
+### Only for some buttons and extras
+
+You can leave all of this out, and add it whenever you like.
+
+| If you want this | You also need this |
+|---|---|
+| A button for Dota 2, Chrome, Facebook or UniKey | That program on your PC. Dota 2 comes from Steam, and Facebook has to be [installed as an app](#go-to-a-program-or-start-it). |
+| [Songs and playlists](#the-music-player) to choose from in the music player | YouTube Music, installed as an app on your PC. For your playlists and liked songs, you have to be signed in there. |
+| [The weather](#the-weather) | An internet connection, and a town that you choose |
+| [Speakers](#speakers-change-where-the-sound-comes-out) | Two or more speakers or headphones |
+| [Switch microphone](#8-two-microphones-optional) | Two microphones, and their names in a small file |
+| [Our own app](#6-the-android-app-optional) on the phone, instead of Chrome | Java, and Google's build tools (108 MB) |
+| [The deck without the cable](#7-without-the-cable-optional) | The phone and the PC on the same home network, and Android's Wireless debugging |
+| [Turning on the PC](#9-turn-on-the-pc-from-the-phone-optional) from the phone | Our own app, the PC on a network cable, and a setting called Wake on LAN in the PC |
+
+The other buttons only need what comes with Windows. [This list](dependencies.md#what-each-button-needs) says it for each button.
 
 ## 1. Install two programs on the PC
 
@@ -92,6 +111,8 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 - **Change how many buttons there are:** choose another **Size**, from 2 large ones to 24. A smaller size only hides the other buttons. They come back with a larger one.
 
 The phone changes right away. There is nothing to save.
+
+Does a button do nothing? A few of them need a program of their own. [Here is what each one needs](#only-for-some-buttons-and-extras).
 
 **You have a working deck now.** Everything below is optional.
 

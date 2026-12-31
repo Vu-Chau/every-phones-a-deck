@@ -599,7 +599,7 @@ Some things to keep to:
 - Keep the [rules that keep it safe](#rules-that-keep-it-safe).
 - It has to work on anyone's PC, so the code has no fixed drive letters or folders. Places of one PC go in `settings.local.json`.
 - A text that can be too long, such as a name from outside, gets the choices under [Long names](#long-names).
-- A new button gets a line in [dependencies.md](dependencies.md), and so does anything new that isn't ours. A test checks most of it.
+- A new button gets a line in [dependencies.md](dependencies.md), and so does anything new that isn't ours. A test checks most of it. If people have to install something or have something for it, it also goes under [What you need](setup.md#what-you-need) in the guide, and on the front page when nothing works without it.
 - Change the documents together with the code, and take a picture again when its screen changed.
 - Leave passwords, pairing codes, network names and device ids out of the project.
 

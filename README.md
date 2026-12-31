@@ -33,7 +33,16 @@ On your phone and PC it is simply called "Phone deck".
 
 ## Get started
 
-**[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)** and **[set it up, step by step](docs/setup.md)**. You don't need to know how to program. You need a PC with Windows 11, a phone with Android 11 or newer, and a USB cable that carries data.
+**[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)** and **[set it up, step by step](docs/setup.md)**. You don't need to know how to program. You need:
+
+- **A PC with Windows 11.** The deck uses Edge there, which comes with Windows, to show the app where you choose your buttons.
+- **A phone with Android 11 or newer,** and a USB cable that carries data. The phone shows the buttons in Chrome, or in our own app if you build it.
+- **USB debugging on the phone.** This is a hidden setting that lets your PC send commands to the phone. The guide shows how to turn it on.
+- **[Node.js](https://nodejs.org/en/download),** which is free and runs the deck.
+- **[AutoHotkey](https://www.autohotkey.com/) version 2,** which is free too. It presses the keys and moves the windows on your PC.
+- **Google's phone tool** (8 MB), which connects the PC to the phone. The setup downloads it from Google after you say yes.
+
+Some buttons and extras need more, such as Steam for Dota 2, YouTube Music as an app for its playlists, or a network cable to turn on the PC. The guide has [the whole list](docs/setup.md#only-for-some-buttons-and-extras).
 
 > **Only tested on our own setup:** one PC with Windows 11 and one Samsung Galaxy A70. Yours will differ, and something may not work right away. The easiest way to fit the deck to your PC and phone is to let an AI do it, such as [Claude Code](https://claude.com/claude-code), which also built it. [Here is what to ask it](docs/setup.md#let-an-ai-fit-it-to-your-pc).
 
