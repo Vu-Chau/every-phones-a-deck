@@ -304,7 +304,7 @@ Drag **Shut down later** from the list onto a button. A tap opens two ways to sa
 
 Change either one with the buttons under it, and the other one follows. Hold a button to go faster. Then tap **Shut down in …** or **Shut down at …**. The button lights up and shows the time and how long is left. Tap it again to change it, or choose **Don't shut down**.
 
-- **The PC's screen says so too.** When you set a time, a small window in the corner shows it for ten seconds. Ten seconds before the time, it comes back and counts down. **Don't shut down** in it stops everything. Some games that fill the whole screen can hide it.
+- **The PC's screen says so too.** When you set a time, a small window in the corner shows it for ten seconds. One minute before the time, it comes back and counts down. **Don't shut down** in it stops everything. Some games that fill the whole screen can hide it.
 - **It never closes a program by force.** When something isn't saved, Windows may ask on the screen and wait. The PC then stays on, so save your work before you leave.
 - **It is forgotten** when the PC restarts, is switched off, or sleeps at that time. So it can't surprise you the next morning.
 

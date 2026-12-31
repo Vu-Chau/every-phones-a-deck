@@ -5,7 +5,7 @@ import os from 'node:os';
 // Windows, because Windows then closes every program by force, also one with unsaved work.
 const MINUTE = 60_000;
 const LONGEST = 24 * 60; // minutes
-const WARNS_MS = 10_000; // so long before
+const WARNS_MS = MINUTE; // so long before
 const LATE_MS = MINUTE; // the PC slept at that time. Then it doesn't shut down as soon as someone wakes it
 const GONE_MS = 3 * MINUTE; // the deck didn't run for so long: the PC was off
 

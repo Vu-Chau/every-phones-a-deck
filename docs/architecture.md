@@ -147,13 +147,13 @@ stateDiagram-v2
   Off --> Counting: in:90 or at:23:30
   Counting --> Counting: another time
   Counting --> Off: cancel on the phone
-  Counting --> Warning: ten seconds before, pc/notice.ahk
+  Counting --> Warning: one minute before, pc/notice.ahk
   Warning --> Off: cancel, or a click at the PC
   Warning --> Down: the time is there, pc/do.ahk shut-down
   Counting --> Off: the PC slept, was off or restarted
 ```
 
-- **Every shutdown and every restart shows a notice on the PC.** `pc/notice.ahk` shows all three: the three seconds after a tap, the last ten before a later shutdown, and the time right after someone set it. It never comes to the front, so it takes no key that someone is typing. When someone clicks no, it ends with code 5, and the deck then stops the shutdown. The deck counts by itself, so a notice that someone closes in another way changes nothing.
+- **Every shutdown and every restart shows a notice on the PC.** `pc/notice.ahk` shows all three: the three seconds after a tap, the last minute before a later shutdown, and the time right after someone set it. It never comes to the front, so it takes no key that someone is typing. When someone clicks no, it ends with code 5, and the deck then stops the shutdown. The deck counts by itself, so a notice that someone closes in another way changes nothing.
 - **The deck keeps the time, and not Windows.** `shutdown /t` would do that too, but it then closes every program by force, also one with unsaved work.
 - **`timer.json` holds the time and what was chosen last.** So a new version of the deck goes on counting. It is saved again every minute. A deck that starts and finds it older than three minutes knows that the PC was off, and forgets it.
 - **The phone's clock doesn't matter.** Each look of the button brings the PC's own time, and the panel counts with that.
