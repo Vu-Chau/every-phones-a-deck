@@ -11,9 +11,20 @@ export const addressOf = (picture) => (picture.startsWith('logo-') ? `/logos/${p
 // The chosen logo or the program's own icon, or our drawing when this PC doesn't have it.
 export function iconOf({ picture, icon }) {
   if (!picture) return drawIcon(icon);
-  const image = Object.assign(new Image(), { src: addressOf(picture), alt: '', draggable: false });
+  const image = Object.assign(new Image(), { src: addressOf(picture), alt: '', draggable: false, decoding: 'sync' });
   image.onerror = () => image.replaceWith(drawIcon(icon));
   return image;
+}
+// The same for an element that shows one icon after another. A picture that stays isn't loaded again, so it doesn't
+// flicker while a level or a name beside it changes.
+export function makeIcon(element) {
+  let shown;
+  return ({ picture, icon }) => {
+    const wanted = `${picture || ''} ${icon}`;
+    if (wanted === shown) return;
+    shown = wanted;
+    element.replaceChildren(iconOf({ picture, icon }));
+  };
 }
 
 // Whether one tap starts it: a closed program for which someone chose that in the app on the PC.
@@ -34,6 +45,7 @@ export function makeTile() {
   element.append(icon, label);
   const more = Object.assign(document.createElement('span'), { className: 'more' }); // the triangle
 
+  const showIcon = makeIcon(icon);
   const [labelLine, footLine] = [label, foot].map((line) => makeLine(line, { space: element }));
   let words = {};
   let answering;
@@ -56,7 +68,7 @@ export function makeTile() {
       element.style.setProperty('--icon', (now.iconSize || 100) / 100);
       if (canGrow(now)) element.append(more);
       else more.remove();
-      icon.replaceChildren(iconOf(now));
+      showIcon(now);
       words = now;
       if (!answering) drawWords();
     },

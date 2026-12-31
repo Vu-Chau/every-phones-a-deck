@@ -117,7 +117,7 @@ Of the deck itself, only the weather needs it. No service here needs an account 
 | What | Where it comes from | In this repository |
 |---|---|---|
 | The drawn icons, also the V and E for UniKey | Our own, in `public/icons.js` | Yes, under this project's [licence](../LICENSE.md) |
-| The eight example logos | Our own, in `public/logos/` | Yes, the same |
+| The eight example logos, for any button | Our own, in `public/logos/` | Yes, the same |
 | The deck's own icon | Our own | Yes, the same |
 | The real icons of Edge, Chrome, Files, Remote Desktop, Dota 2, Facebook and YouTube Music | Taken from the programs on your own PC by `tools/program-icons.ps1` | No. They belong to their owners and stay on your PC. |
 | A picture that you chose as a logo | From your PC. The deck keeps a small copy. | No. It stays on your PC. |

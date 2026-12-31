@@ -2,6 +2,7 @@
 // The bar moves as far as the finger does, wherever the finger starts. So touching it by accident never
 // makes the PC loud all at once. A tap on it mutes the PC, or lets it sound again.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
+const { makeIcon } = await import(`/tile.js${new URL(import.meta.url).search}`);
 
 const SLIDES_AFTER = 8; // pixels. Less than that is a tap.
 const SETTLES_MS = 1500; // how long the PC may take to say the new level
@@ -20,6 +21,7 @@ export function makeSlider({ onPress }) {
   bar.setAttribute('aria-valuemax', 100);
   const [fill, icon, text] = ['fill', 'icon', 'level'].map((name) => make('span', name));
   bar.append(fill, icon, text);
+  const showIcon = makeIcon(icon);
   const buttons = [['quieter', 'Quieter'], ['louder', 'Louder']].map(([what, label]) => {
     const button = Object.assign(make('button', what), { type: 'button' });
     button.dataset.what = what;
@@ -47,7 +49,7 @@ export function makeSlider({ onPress }) {
     }
     bar.classList.toggle('silent', off);
     bar.style.setProperty('--level', (level ?? 0) / 100);
-    icon.replaceChildren(drawIcon(off ? 'sound-off' : 'sound'));
+    showIcon({ picture: now.picture, icon: off ? 'sound-off' : 'sound' }); // a chosen logo stays, and the text says Muted
     if (!answering) text.textContent = off ? 'Muted' : level === undefined ? '' : `${level}%`;
     bar.setAttribute('aria-valuenow', level ?? 0);
     bar.setAttribute('aria-valuetext', text.textContent);

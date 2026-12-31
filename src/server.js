@@ -22,13 +22,13 @@ export function createDeckServer({ port, version = 'dev', pairing, actions, layo
   function lookOf({ id, label, icon, picture, colour, player, slider, logo, long, start }) {
     const { buttons, iconSize } = layout.get();
     const chosen = buttons.find((button) => button?.id === id) || {};
-    const other = chosen.picture === DRAWN ? undefined : chosen.picture; // the logo that someone chose instead
+    const other = chosen.picture === DRAWN ? undefined : chosen.picture; // the logo that someone chose instead of the usual icon
     return {
       id,
       label,
       icon,
       iconSize: chosen.iconSize || iconSize,
-      picture: picture && chosen.picture ? other : picture,
+      picture: logo || !chosen.picture ? picture : other,
       colour: chosen.colour || colour,
       otherColour: chosen.otherColour,
       player,

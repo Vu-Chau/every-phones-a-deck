@@ -23,7 +23,7 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 - **A button for Facebook,** if you have it as an app on your PC. It starts or goes to that app.
 - **The phone's screen goes off with the PC's screen,** and comes on again with it. Before, it only dimmed.
 - **The Edge and Chrome buttons no longer go to a website that is installed as an app,** such as Facebook. They go to the browser itself.
-- **Change the logo of a program.** Choose one of eight example logos, our simple drawing, or [a picture of your own](docs/setup.md#change-a-logo). The logo on the cover in the music player can change too.
+- **Give any button another logo.** Choose one of eight example logos, or [a picture of your own](docs/setup.md#change-a-logo). The logo on the cover in the music player can change too.
 - **A list of what each button depends on:** [the programs, parts of Windows and websites](docs/dependencies.md) behind it, and where to look when one stops working.
 
 ## 1.2.0 (30 December 2026)

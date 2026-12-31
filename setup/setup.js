@@ -33,9 +33,8 @@ const nameOf = (id) => functions.get(id).label;
 const usualOf = (id) => functions.get(id);
 // How a function looks where it is now, with its own colour when it has one.
 function lookOf(id) {
-  const { colour, iconSize, logo, starts, picture: chosenOne } = layout.buttons[spotOf(id)] || {};
+  const { colour, iconSize, logo, starts, picture } = layout.buttons[spotOf(id)] || {};
   const usual = functions.get(id);
-  const picture = (usual.picture || usual.logo) && chosenOne;
   const onCover = logo !== false && ((picture !== DRAWN && picture) || (logos.has(usual.logo) && usual.logo));
   return { ...usual, ...(starts && { about: usual.about.replace('. The triangle starts it', ', or starts it') }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: usual.logo ? onCover : (picture === DRAWN ? undefined : picture || usual.picture) };
 }
@@ -306,7 +305,7 @@ function drawChosen() {
   const usual = about && functions.get(button.id);
   $('#looks').classList.toggle('unused', !about);
   for (const part of ['#player', '#song-sizes', '#offers']) $(part).hidden = !usual?.player;
-  $('#logos').hidden = !usual?.picture && !usual?.logo;
+  $('#logos').hidden = !about;
   $('#other').hidden = !usual?.other;
   $('#bar').hidden = !usual?.bar;
   $('#program').hidden = !usual?.program;
@@ -346,19 +345,18 @@ function drawChosen() {
   drawSize('#artist-size', button.artistSize);
 }
 
-// The logos to choose from: the program's own, our drawing, our examples and someone's own pictures. In the
-// music player, the logo is on the cover, and a switch takes it off.
+// The logos to choose from: the program's own when it is one, our drawing, our examples and someone's own pictures.
+// In the music player, the logo is on the cover, and a switch takes it off.
 let shownPictures;
 function drawPictures({ id, picture, logo }, { colour }) {
   const usual = functions.get(id);
-  if (!usual.picture && !usual.logo) return;
   const itsOwn = logos.has(usual.picture || usual.logo);
   const wanted = JSON.stringify([id, own]);
   if (wanted !== shownPictures) {
     shownPictures = wanted;
     const all = [
       ...(itsOwn ? [{ id: '', name: 'Its own logo', picture: usual.picture || usual.logo }] : []),
-      ...(usual.picture ? [{ id: itsOwn ? DRAWN : '', name: 'Drawn' }] : []),
+      ...(usual.logo ? [] : [{ id: itsOwn ? DRAWN : '', name: usual.picture ? 'Drawn' : 'The usual icon' }]),
       ...examples.map((one) => ({ ...one, picture: one.id })),
       ...own.map((one) => ({ id: one, name: 'Your picture', picture: one })),
     ];
@@ -379,7 +377,7 @@ function drawPictures({ id, picture, logo }, { colour }) {
 }
 function pickPicture(picture, name, spot = chosen) {
   const { id } = layout.buttons[spot];
-  change(picture ? `${nameOf(id)} has a new logo: ${name}.` : `${nameOf(id)} has its own logo again.`, ({ buttons }) => {
+  change(picture ? `${nameOf(id)}, new logo: ${name}.` : `${nameOf(id)}: the usual logo is back.`, ({ buttons }) => {
     if (picture) buttons[spot].picture = picture;
     else delete buttons[spot].picture;
     delete buttons[spot].logo; // it was switched off

@@ -317,9 +317,9 @@ The row with the icon can shrink and the rows with text can't. So a large icon g
 
 ## Logos
 
-The button of a program shows `picture` from `src/actions.js`: the program's own icon, which `tools/program-icons.ps1` took from this PC. When it isn't there, the page draws `icon` instead. The music player has `logo` for the corner of its cover.
+Most buttons show `icon` from `src/actions.js`, a drawing in `public/icons.js`. The button of a program also has `picture`: the program's own icon, which `tools/program-icons.ps1` took from this PC. When that isn't there, the page draws `icon` instead. The music player has `logo` for the corner of its cover.
 
-Someone can choose another one in the app on the PC. `layout.json` then has `picture` for that button:
+Someone can choose another one for every button in the app on the PC. `layout.json` then has `picture` for that button:
 
 | `picture` | What it is |
 |---|---|
@@ -327,7 +327,8 @@ Someone can choose another one in the app on the PC. `layout.json` then has `pic
 | `own-` and 16 letters and digits | A picture of their own, in `data/pictures/` |
 | `drawn` | Our line drawing, although the program's icon is there |
 
-- **Only buttons with a `picture` or a `logo` have this choice.** The icon of the others often says how things are, such as a muted microphone.
+- **A chosen logo stays when `icon` changes,** such as from a microphone to a crossed out one. So how things are must also show in the colour or the label. That is so for all of them but the sky over the weather.
+- **`makeIcon` in `public/tile.js` only changes the icon when it is another one.** Otherwise a picture would load again, and flicker, each time the volume beside it changes.
 - **The app makes a picture small before it sends it:** 256 pixels at most, always as PNG. So nothing but its pixels is kept, also no place or date from a camera. `src/pictures.js` checks the kind and the size again and takes nothing else. An SVG could hold a script, so only our own logos are SVG.
 - **Only the app on the PC can add one.** The phone has no way to do that.
 - **The name comes from what is in the picture,** so the same one is there only once. There can be 40.

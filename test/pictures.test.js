@@ -59,13 +59,13 @@ test('every example logo is there, and gets nothing from anywhere else', async (
   }
 });
 
-test('a chosen logo takes the place of the usual one, only where there is one', async () => {
+test('every button can have another logo, and nothing else', async () => {
   const buttons = async (picture) => {
     layout.set({ profiles: [{ id: 'p1', name: 'Main', columns: 3, rows: 1, buttons: actions.map(({ id }) => ({ id, on: true, picture })) }] });
     return (await (await get(DECK, '/api/deck')).json()).buttons.map(({ picture: shown, logo }) => shown || logo);
   };
   assert.deepEqual(await buttons(undefined), ['edge', 'youtube-music', undefined]);
-  assert.deepEqual(await buttons('logo-boat'), ['logo-boat', 'logo-boat', undefined]);
+  assert.deepEqual(await buttons('logo-boat'), ['logo-boat', 'logo-boat', 'logo-boat']);
   assert.deepEqual(await buttons('drawn'), [undefined, 'youtube-music', undefined]);
   assert.deepEqual(await buttons('../secrets/paired'), ['edge', 'youtube-music', undefined]);
 });

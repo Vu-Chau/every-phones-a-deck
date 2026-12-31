@@ -87,7 +87,7 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 - **Give a button something else to do:** drag a function from the list on the right onto it.
 - **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back. Some buttons look different when something is off, muted or paused. They have a second row of colours for that.
 - **Make the icons larger or smaller:** move the slider **All icons**, below the buttons. To change only one, click that button and move **Icon size**. It then keeps its own size, until you click **Same as all**. When a text needs the space, a large icon becomes a little smaller by itself.
-- **Change the logo of a program:** click its button, then a logo in the row below. [Here is more about it](#change-a-logo).
+- **Give a button another logo:** click it, then a logo in the row below. [Here is more about it](#change-a-logo).
 - **Remove a button:** click it, then **Empty this spot**.
 - **Change how many buttons there are:** choose another **Size**, from 2 large ones to 24. A smaller size only hides the other buttons. They come back with a larger one.
 
@@ -97,17 +97,19 @@ The phone changes right away. There is nothing to save.
 
 ### Change a logo
 
-The buttons of programs show the programs' own logos, taken from your PC. You can give each of them another one:
+The buttons of programs show the programs' own logos, taken from your PC. The others have simple icons that we drew. You can give every button another one:
 
-1. In the app on the PC, click the button of a program, such as Edge.
+1. In the app on the PC, click a button, such as Edge.
 2. In the row **Logo**, click the one you want. The phone shows it right away.
 
-There are eight example logos to try: a sword, two screens, a boat, a planet, two friends, drawers, a cassette and a cat. You can use any of them for any program. Here, five buttons have one:
+There are eight example logos to try: a sword, two screens, a boat, a planet, two friends, drawers, a cassette and a cat. You can use any of them for any button. Here, seven buttons have one:
 
-![The buttons on the phone with example logos: a sword for Dota 2, two screens for Remote Desktop, a boat for Edge, drawers for Files, and a cassette on the cover in the music player](logos.png)
+![The buttons on the phone with example logos: two friends for the microphones, a sword for Dota 2, two screens for Remote Desktop, a boat for Edge, drawers for Files, a cat for Screenshot, and a cassette on the cover in the music player](logos.png)
 
 - **To use a picture of your own,** click **Your own picture** and choose a file, such as a PNG or JPG. A square one with a see-through background looks best. The app makes a small copy of it, which stays on your PC and is only shown on your phone.
-- **To go back,** click the first logo in the row, or **Undo**. If the program's own logo is on your PC, that is the first one, and our simple drawing comes second.
+- **To go back,** click the first one in the row, or **Undo**. If a program's own logo is on your PC, that is the first one, and our simple icon comes second.
+- **Some icons change,** such as the microphone, which is crossed out when you mute it. A logo of yours stays the same. The button still gets darker, or the second colour that you chose, and its name says **Mics muted**. Only the weather button shows less then: the temperature and the rain, but no sun or clouds.
+- **In the Volume button,** the logo is on the bar to slide. Its two small buttons keep their icons.
 - **In the music player,** the logo is on the corner of the cover. The switch **Logo on the cover** takes it off.
 
 Your own picture stays in the row while a button uses it. When none does, it is gone after the deck starts again, and you can choose the file once more.

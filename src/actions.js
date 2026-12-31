@@ -137,7 +137,9 @@ const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 // - `choose` does the same for a button with several things to choose from. It gets the chosen id.
 // - `watch` keeps the button in step with the PC by calling `show` with a new look.
 // - `quick` buttons count every tap, also while the last one is still running.
-// - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`.
+// - `picture` is the program's own icon, if this PC has it. Otherwise the page draws `icon`. Someone can choose
+//   another logo for every button. So what `icon` says should also be in the label or the colour. Only the sky of
+//   the weather isn't.
 // - `colour` is the one it has until someone chooses another, from COLOURS. A button that is off is dark.
 //   With `other`, someone can choose a colour for that too, and it says when that is.
 // - `wide` is how many spots it likes to have, side by side, and `least` how many it needs. `player` makes it look like a music player,
