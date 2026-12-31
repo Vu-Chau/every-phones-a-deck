@@ -133,7 +133,7 @@ The grown button ignores touches in its first 0.4 seconds, so a double tap on th
 
 **The music player has the same switch,** for YouTube Music. Its look is then also `state: 'closed'`, with the songs next to it. With `starts`, `public/player.js` draws one large button instead of the list and sends the choice `open`. Holding it shows the list for 20 seconds. When the program has opened, the list comes back, and touches in its first 0.7 seconds don't count: a second tap must not start a song.
 
-**The power button** grows at a normal tap, because it has nothing else to do. Its choices have `opens: true` for that. For shut down and restart, `src/power.js` first shows a notice on the PC's screen for ten seconds. In that time, a tap on the button or a click in the notice stops it. `pc/do.ahk` then does one of three things:
+**The power button** grows at a normal tap, because it has nothing else to do. Its choices have `opens: true` for that. For shut down and restart, `src/power.js` first shows a notice on the PC's screen for three seconds. In that time, a tap on the button or a click in the notice stops it. `pc/do.ahk` then does one of three things:
 
 - **Shut down and restart** use Windows' own `shutdown.exe`, without `/f`. So a program with unsaved work can hold it up, and Windows asks on the screen.
 - **Sleep** only comes back when the PC wakes up again. So a second copy of the script does it 0.7 seconds later, and the phone gets its answer first.
@@ -147,13 +147,13 @@ stateDiagram-v2
   Off --> Counting: in:90 or at:23:30
   Counting --> Counting: another time
   Counting --> Off: cancel on the phone
-  Counting --> Warning: one minute before, pc/notice.ahk
+  Counting --> Warning: ten seconds before, pc/notice.ahk
   Warning --> Off: cancel, or a click at the PC
   Warning --> Down: the time is there, pc/do.ahk shut-down
   Counting --> Off: the PC slept, was off or restarted
 ```
 
-- **Every shutdown and every restart shows a notice on the PC.** `pc/notice.ahk` shows all three: the ten seconds, the last minute, and the time right after someone set it. It never comes to the front, so it takes no key that someone is typing. When someone clicks no, it ends with code 5, and the deck then stops the shutdown. The deck counts by itself, so a notice that someone closes in another way changes nothing.
+- **Every shutdown and every restart shows a notice on the PC.** `pc/notice.ahk` shows all three: the three seconds after a tap, the last ten before a later shutdown, and the time right after someone set it. It never comes to the front, so it takes no key that someone is typing. When someone clicks no, it ends with code 5, and the deck then stops the shutdown. The deck counts by itself, so a notice that someone closes in another way changes nothing.
 - **The deck keeps the time, and not Windows.** `shutdown /t` would do that too, but it then closes every program by force, also one with unsaved work.
 - **`timer.json` holds the time and what was chosen last.** So a new version of the deck goes on counting. It is saved again every minute. A deck that starts and finds it older than three minutes knows that the PC was off, and forgets it.
 - **The phone's clock doesn't matter.** Each look of the button brings the PC's own time, and the panel counts with that.
@@ -685,7 +685,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **The phone sends only a name.** It never sends a command, a path or text to type. An unknown name gets 404. For the button Profile it can add which profile, for Speakers which of the connected ones, for Power one of `shut-down`, `restart` and `sleep`, for Shut down later a number of minutes, a time or `cancel`, and for the music player one of `previous`, `play`, `next`, `liked`, `open`, `queue`, or the id of a song in one of its two lists. Anything else does nothing.
 - **Only what is on the phone right now works.** A function that you took off the phone is refused, and so is one from another profile until the phone changes to that profile.
 - **A tap on a program's button only starts it when someone chose that on the PC.** The request always needs the word `start` next to the name, and it only works for a function that has something to start. In the list of songs a tap does start YouTube Music, because that is what the list is for.
-- **Switching the PC off takes two taps.** A tap on Power only opens the choices, and a request without a choice does nothing. After that, someone at the PC still has ten seconds to stop it.
+- **Switching the PC off takes two taps.** A tap on Power only opens the choices, and a request without a choice does nothing. After that, someone still has three seconds to stop it, on the phone or at the PC.
 - **The phone can ask for two things besides a button:** one tap on itself for full screen, and its own screen to go off. The second only works while the PC's screen is off.
 - **Nothing on the network can reach it.** Both servers listen on `127.0.0.1` only. The phone comes in through `adb`, over the cable or over an encrypted Wi-Fi connection that the PC starts.
 - **The signal that turns the PC on can do nothing else.** The app sends it to the home network only, and any device there could send one too.

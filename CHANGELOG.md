@@ -2,6 +2,11 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
+## Next
+
+- **Shut down and Restart wait three seconds instead of ten.** You can still stop them in that time, on the phone or at the PC.
+- **Shut down later warns you ten seconds before,** and no longer a whole minute.
+
 ## 1.3.1 (31 December 2026)
 
 A repair for everyone who uses the deck without the cable.

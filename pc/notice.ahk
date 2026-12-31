@@ -18,7 +18,7 @@ note.MarginX := 20, note.MarginY := 16
 note.SetFont("s14 cF1E7D0 bold", "Segoe UI")
 words := note.AddText("w" width, TextNow())
 note.SetFont("s11 norm")
-note.AddText("w" width " y+4", what = "later" ? "Someone set that on the phone." : "Save your work, or stop it here.")
+note.AddText("w" width " y+4", what = "later" ? "Someone set that on the phone." : "You can still stop it here.")
 no := note.AddButton("w" (what = "later" ? width - 120 : width) " h40 y+14", what = "restart" ? "Don't restart" : "Don't shut down")
 no.OnEvent("Click", (*) => ExitApp(5))
 if (what = "later")

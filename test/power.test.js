@@ -17,16 +17,16 @@ function makeOne({ act = async (what) => `Did ${what}` } = {}) {
   return world;
 }
 
-test('shut down and restart first say so on the PC, for ten seconds', async () => {
+test('shut down and restart first say so on the PC, for three seconds', async () => {
   for (const what of ['shut-down', 'restart']) {
     const world = makeOne();
     assert.ok(world.look().choices.opens);
     assert.equal(await world.power.choose(what), '');
-    assert.deepEqual([world.done, [...world.waits][0].ms], [[`notice ${what} 10`], 10_000], 'nothing else yet');
+    assert.deepEqual([world.done, [...world.waits][0].ms], [[`notice ${what} 3`], 3000], 'nothing else yet');
     assert.deepEqual([world.look().state, world.look().detail, world.look().choices], ['set', 'Tap to stop', undefined]);
     assert.equal(await world.power.choose('restart'), 'It is already on its way');
     await world.pass();
-    assert.deepEqual(world.done, [`notice ${what} 10`, 'notice away', what]);
+    assert.deepEqual(world.done, [`notice ${what} 3`, 'notice away', what]);
     assert.equal(world.look().label, `Did ${what}`);
     await world.pass();
     assert.deepEqual([world.look().label, world.look().choices.opens], [undefined, true]);
@@ -41,7 +41,7 @@ test('someone can stop it, on the phone and at the PC', async () => {
   await world.power.choose('restart');
   world.no();
   await world.pass();
-  assert.deepEqual(world.done, ['notice shut-down 10', 'notice away', 'notice restart 10', 'notice away']);
+  assert.deepEqual(world.done, ['notice shut-down 3', 'notice away', 'notice restart 3', 'notice away']);
   assert.ok(world.look().choices.opens);
 });
 

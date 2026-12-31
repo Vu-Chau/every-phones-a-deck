@@ -36,7 +36,7 @@ test('it only understands a number of minutes or a time of day', () => {
   assert.deepEqual([90, 60, 5, 0.2].map((minutes) => spell(minutes * MINUTE)), ['1 h 30 min', '1 h', '5 min', '1 min']);
 });
 
-test('it counts down, warns one minute before, and then shuts down once', async () => {
+test('it counts down, warns ten seconds before, and then shuts down once', async () => {
   const world = makeOne();
   assert.deepEqual([world.look().state, world.look().timer.set, world.look().timer.choice], ['off', false, 'in:60']);
   assert.equal(world.timer.choose('in:90'), '');
@@ -45,11 +45,13 @@ test('it counts down, warns one minute before, and then shuts down once', async 
   assert.match(world.said, /^at (23:30|11:30\s?pm)$/i, 'the PC says so right away');
   await world.goTo(at(23, 28, 30));
   assert.deepEqual([world.look().detail, world.done], ['in 2 min', []]);
-  await world.goTo(at(23, 29, 1));
-  await world.goTo(at(23, 29, 40));
-  assert.deepEqual([world.done, world.said], [['warned 59'], '']);
+  await world.goTo(at(23, 29, 49));
+  assert.deepEqual(world.done, [], 'not yet');
+  await world.goTo(at(23, 29, 51));
+  await world.goTo(at(23, 29, 56));
+  assert.deepEqual([world.done, world.said], [['warned 9'], '']);
   await world.goTo(at(23, 30));
-  assert.deepEqual(world.done, ['warned 59', 'warning away', 'shut down']);
+  assert.deepEqual(world.done, ['warned 9', 'warning away', 'shut down']);
   assert.deepEqual([world.look().state, world.look().timer.choice], ['off', 'in:90'], 'it begins with the last choice');
   fs.rmSync(world.file);
 });
@@ -68,12 +70,14 @@ test('someone can change it or stop it, on the phone and at the PC', async () =>
   world.timer.choose('cancel');
   assert.equal(world.look().state, 'off');
   world.said = '';
-  world.timer.choose('in:1');
+  world.time = at(22, 0, 52);
+  world.timer.choose('at:22:01');
   assert.equal(world.said, '', 'the warning comes at once');
+  world.time = at(22, 0);
   world.timer.choose('in:5');
-  await world.goTo(at(22, 4, 10));
+  await world.goTo(at(22, 4, 52));
   world.no();
-  assert.deepEqual([world.look().state, world.done], ['off', ['warned 50', 'warning away']]);
+  assert.deepEqual([world.look().state, world.done], ['off', ['warned 8', 'warning away']]);
   assert.match(world.log.at(-1), /someone at the PC said no/);
   fs.rmSync(world.file);
 });

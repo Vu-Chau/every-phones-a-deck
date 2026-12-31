@@ -1,6 +1,6 @@
 // Shut down, restart or sleep. The first two begin with a notice on the PC's screen, and some seconds in
 // which someone can stop it: there, or with a tap on the phone.
-const SECONDS = 10;
+const SECONDS = 3;
 const SHOWS_MS = 5000; // how long the button then says what happens
 const GOING = { 'shut-down': 'Shutting down', restart: 'Restarting' };
 const CHOICES = {
