@@ -17,10 +17,11 @@ function clock(seconds) {
   return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
-// While nothing plays, it shows a list of songs to choose from. While something plays or is paused, holding
-// it shows the ones that come next. When someone chose that one tap opens the closed program, it is one large
-// button for that, and holding it shows the list. `onPress` gets 'previous', 'play', 'next', 'queue' to ask for those, or
-// the id of a song. It returns what the PC answers.
+// While nothing plays, it shows a list of songs to choose from, and holding it shows the playlists if the
+// program is open. While something plays or is paused, holding it shows the songs that come next. When someone
+// chose that one tap opens the closed program, it is one large button for that, and holding it shows the list
+// of songs. `onPress` gets 'previous', 'play', 'next', 'queue' or 'playlists' to ask for those, or the id of
+// what someone chose. It returns what the PC answers.
 export function makePlayer({ id, span: cells, high = 1, onPress }) {
   const element = make('div', 'player');
   const span = Math.min(cells, 3); // from three on, everything fits side by side
@@ -118,20 +119,21 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   }
 
   // The songs to choose from. A finger scrolls through them when they don't all fit.
-  let queue; // { list, at }, while the ones that come next are shown
+  let queue; // { kind, list, at }, while the ones that come next are shown, or the playlists
   let closing;
   let shownSongs = '';
   let tiles = new Map(); // id -> { tile, say }
   let held = false; // whether the songs are shown because someone held the button that opens the program
   let grewAt = -Infinity; // when that button turned into the list
   const isOpener = () => Boolean(now.songs) && startsNow(now) && !held;
+  const withoutOpener = () => (held ? now.songs?.filter((song) => song.id !== 'open') : now.songs); // the tap before did that
   function opener() {
     const open = now.songs.find((song) => song.id === 'open');
     return [{ ...open, detail: now.songs.length > 1 ? 'Hold for your songs' : '' }];
   }
   let waiting;
   function drawSongs() {
-    const list = isOpener() ? opener() : now.songs || queue?.list;
+    const list = isOpener() ? opener() : queue?.list || withoutOpener();
     element.classList.toggle('choosing', Boolean(list));
     element.classList.toggle('queue', Boolean(queue));
     const wanted = JSON.stringify([list, now.names, now.rest]);
@@ -167,17 +169,18 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   }
   // The one that plays is lit. The same song can be in the list twice, so the next one from here on.
   function markPlaying() {
-    if (!queue) return;
+    if (queue?.kind !== 'queue') return;
     const isIt = ({ label }) => label === now.label;
     const later = queue.list.findIndex((song, i) => i >= queue.at && isIt(song));
     const at = later < 0 ? queue.list.findIndex(isIt) : later;
     for (const { tile } of tiles.values()) tile.classList.toggle('plays', tile.dataset.what === queue.list[at]?.id);
     queue.at = Math.max(at, 0);
   }
-  const closeLater = () => {
+  function closeAfter(time) {
     clearTimeout(closing);
-    if (queue || held) closing = setTimeout(closeQueue, QUEUE_CLOSES_AFTER_MS);
-  };
+    if (queue || held) closing = setTimeout(closeQueue, time);
+  }
+  const closeLater = () => closeAfter(QUEUE_CLOSES_AFTER_MS);
   function closeQueue() {
     clearTimeout(closing);
     queue = undefined;
@@ -190,6 +193,20 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     drawSongs();
     closeLater();
   }
+  async function openPlaylists() {
+    const line = (label) => ({ kind: 'playlists', list: [{ id: 'play', label, icon: 'music' }] }); // 'play' does nothing here
+    const mine = line('Reading your playlists…');
+    queue = mine;
+    from.textContent = '';
+    drawSongs();
+    const answer = await onPress('playlists');
+    if (queue !== mine) return; // someone went back, or a song plays now
+    queue = answer?.list ? { kind: 'playlists', list: answer.list } : line(answer?.message || 'The PC doesn’t answer');
+    from.textContent = answer?.from || '';
+    drawSongs();
+    songs.scrollTop = 0;
+    closeAfter(answer?.list ? QUEUE_CLOSES_AFTER_MS : ANSWER_MS);
+  }
   async function openQueue() {
     titleLine.show('Reading the playlist…', { names: 'shrink' });
     const answer = await onPress('queue');
@@ -197,7 +214,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
       if (!answering) drawWords();
       return;
     }
-    queue = { list: answer.list, at: 0 };
+    queue = { kind: 'queue', list: answer.list, at: 0 };
     from.textContent = answer.from || '';
     drawSongs();
     drawWords();
@@ -209,7 +226,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     if (what === 'back') return closeQueue();
     if (what === 'play') return undefined; // between two songs
     const answer = await onPress(what);
-    if (answer && !answer.message) closeQueue();
+    if (answer && !answer.message && queue?.kind === 'queue') closeQueue(); // the playlists go when a song plays
     return undefined;
   }
   songs.addEventListener('scroll', closeLater);
@@ -247,8 +264,8 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   return {
     element,
     tap,
-    canHold: () => (hasSong() && !queue) || (isOpener() && now.songs.length > 1),
-    hold: () => (isOpener() ? holdOpener() : openQueue()),
+    canHold: () => !queue && (hasSong() || Boolean(now.playlists) || (isOpener() && now.songs.length > 1)),
+    hold: () => (isOpener() ? holdOpener() : hasSong() ? openQueue() : openPlaylists()),
     look(look) {
       now = look;
       heard = performance.now();
@@ -265,7 +282,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
       drawCover();
       drawLogo();
       if (!now.songs && !queue) stopWaiting();
-      if (queue && !hasSong()) closeQueue();
+      if (queue && !(queue.kind === 'queue' ? hasSong() : now.playlists)) closeQueue();
       if (!startsNow(now)) held = false;
       drawSongs();
       markPlaying();

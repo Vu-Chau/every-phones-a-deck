@@ -20,14 +20,18 @@ export function createMusic({ show, program, recent, start = startWatcher, clock
   let link; // { id, list }, where the song is in YouTube Music, once known
 
   const canChoose = () => !song.state && ['open', 'closed'].includes(programIs);
-  const choices = () => [
-    ...(offersLiked ? [{ id: 'liked', label: 'Liked songs', icon: 'heart' }] : []),
-    ...recent.list().map(({ id, title, artist, cover }) => ({ id, label: title, detail: artist, cover: Boolean(cover) })),
-    { id: 'open', label: `${programIs === 'closed' ? 'Open' : 'Go to'} ${program}`, icon: 'music' },
-  ];
+  function choices() {
+    const songs = [
+      ...(offersLiked ? [{ id: 'liked', label: 'Liked songs', icon: 'heart' }] : []),
+      ...recent.list().map(({ id, title, artist, cover }) => ({ id, label: title, detail: artist, cover: Boolean(cover) })),
+    ];
+    // An open program is no choice worth its space, unless there is nothing else.
+    if (programIs === 'open' && songs.length) return songs;
+    return [...songs, { id: 'open', label: `${programIs === 'closed' ? 'Open' : 'Go to'} ${program}`, icon: 'music' }];
+  }
   const remember = () => link && song.state && recent.add({ ...link, title: song.label, artist: song.artist, picture });
   function tell() {
-    if (canChoose()) return show({ songs: choices(), ...(programIs === 'closed' && { state: 'closed' }) });
+    if (canChoose()) return show({ songs: choices(), ...(programIs === 'closed' ? { state: 'closed' } : { playlists: true }) });
     const look = { ...song, cover: picture && number };
     const { position, length, rate, at } = time || {};
     // The position is worked out anew each time someone reads it, because a phone can ask for it later.

@@ -50,8 +50,10 @@ test('while nothing plays, it offers the last songs and the liked ones', () => {
   music.read('link\tCCCCCCCCCCC\t');
   music.read('now\tnone\t\t');
   music.follows('open');
-  assert.deepEqual([ids(), label('AAAAAAAAAAA'), label('open')], [['liked', 'CCCCCCCCCCC', 'AAAAAAAAAAA', 'open'], 'First', 'Go to Some player']);
-  assert.equal(looks.at(-1).state, undefined);
+  assert.deepEqual([ids(), label('AAAAAAAAAAA')], [['liked', 'CCCCCCCCCCC', 'AAAAAAAAAAA'], 'First'], 'an open player is no choice next to songs');
+  assert.deepEqual([looks.at(-1).state, looks.at(-1).playlists], [undefined, true]);
+  music.follows('closed'); // then its playlists can't be read, and it can be opened
+  assert.deepEqual([ids().at(-1), looks.at(-1).playlists], ['open', undefined]);
   assert.equal(recent.picture('AAAAAAAAAAA').type, 'image/png');
   assert.deepEqual(createRecent({ file }).list(), recent.list()); // also after a restart
 
@@ -67,6 +69,8 @@ test('it keeps the last songs, each one once, and nothing odd', () => {
   const add = (letter) => recent.add({ id: letter.repeat(11), list: 'LM', title: letter, artist: '' });
   for (const letter of 'ABCDEFGHB') add(letter);
   assert.equal(recent.list().map(({ title }) => title).join(''), 'BHGFED');
+  recent.add({ id: 'ZZZZZZZZZZZ', list: 'LM', title: 'G', artist: '' }); // the address was wrong before
+  assert.equal(recent.list().map(({ title }) => title).join(''), 'GBHFED');
   recent.add({ id: '"AAAAAAAAA"', list: 'LM', title: 'x', artist: '' });
   recent.add({ id: 'AAAAAAAAAAA', list: 'a&b', title: 'x', artist: '' });
   assert.equal(recent.list().length, 6);

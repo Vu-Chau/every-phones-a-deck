@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createMusic } from '../src/music.js';
-import { createQueue, isInQueue } from '../src/queue.js';
+import { createPlaylists, createQueue, isInQueue, isPlaylist } from '../src/queue.js';
 
 const LIST = { from: 'Evening', songs: [{ title: 'First', artist: 'Someone' }, { title: 'Second', artist: 'Someone' }, { title: 'First', artist: 'Another' }] };
 
@@ -34,8 +34,23 @@ test('the liked songs can be switched off, next to the last ones', () => {
   let look;
   const music = createMusic({ show: (now) => { look = now; }, program: 'Some player', recent: { list: () => [] } });
   music.follows('open');
-  assert.deepEqual(look.songs.map(({ id }) => id), ['liked', 'open']);
+  assert.deepEqual(look.songs.map(({ id }) => id), ['liked']);
   music.offerLiked(false);
   music.tell();
-  assert.deepEqual(look.songs.map(({ id }) => id), ['open']);
+  assert.deepEqual(look.songs.map(({ id, label }) => [id, label]), [['open', 'Go to Some player']], 'without a song there is only the player itself');
+});
+
+test('it gives the playlists, and plays the one that someone chooses', async () => {
+  const asked = [];
+  let names = ['Rainy Sunday', 'Piano', 'Rainy Sunday'];
+  const playlists = createPlaylists({ read: async () => names, play: async (...what) => { asked.push(what); return ''; } });
+  assert.equal(await playlists.choose('p0'), 'This playlist is gone', 'nobody asked for them yet');
+  const { from, list } = await playlists.list();
+  assert.deepEqual([from, list.map(({ id, label }) => `${id} ${label}`)], ['Your playlists', ['p0 Rainy Sunday', 'p1 Piano', 'p2 Rainy Sunday']]);
+  assert.equal(await playlists.choose('p2'), '');
+  assert.deepEqual(asked, [[3, 'Rainy Sunday']]);
+  for (const wrong of ['p3', 'p', 'p-1', 'p1 & more', 'playlists', 'p9999']) assert.equal(await playlists.choose(wrong), 'This playlist is gone', wrong);
+  names = [];
+  assert.equal(await playlists.list(), 'No playlists found');
+  assert.deepEqual([isPlaylist('p12'), isPlaylist('playlists'), isPlaylist('previous'), isPlaylist('play')], [true, false, false, false]);
 });

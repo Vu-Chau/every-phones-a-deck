@@ -23,3 +23,20 @@ export function createQueue({ read, play, resume }) {
   };
 }
 export const isInQueue = (id) => /^q\d{1,3}$/.test(id);
+
+// The playlists in the menu of YouTube Music, to choose one while nothing plays. It works the same way.
+export function createPlaylists({ read, play }) {
+  let names = [];
+  return {
+    async list() {
+      names = (await read()).slice(0, MOST);
+      if (!names.length) return 'No playlists found';
+      return { from: 'Your playlists', list: names.map((label, i) => ({ id: `p${i}`, label })) };
+    },
+    async choose(id) {
+      const number = Number(/^p(\d{1,3})$/.exec(id)?.[1]);
+      return names[number] ? play(number + 1, names[number]) : 'This playlist is gone';
+    },
+  };
+}
+export const isPlaylist = (id) => /^p\d{1,3}$/.test(id);

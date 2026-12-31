@@ -43,7 +43,8 @@ export function watch(what, onChange) {
   startWatching();
 }
 
-const act = (name, ...args) => run(AHK, [script(name), ...args], { windowsHide: true, timeout: 10000 });
+const actWithin = (timeout, name, ...args) => run(AHK, [script(name), ...args], { windowsHide: true, timeout });
+const act = (...what) => actWithin(10000, ...what);
 
 // Runs one of the scripts, then waits until the PC really changed.
 async function actAndWait(what, name, ...args) {
@@ -88,26 +89,35 @@ async function orSay(work, says) {
   }
 }
 
+const SONG_IS_GONE = 'This song is gone';
 export const goTo = (program, says) => orSay(act('open.ahk', program), says);
 export const start = (program, says) => orSay(act('open.ahk', program, 'start'), says);
-// Plays a song in the app of YouTube Music, or a list when there is no song.
-export const playSong = (program, { id, list }, says) => orSay(act('open.ahk', program, 'play', id || '-', list || '-'), says);
+// Plays a song in the app of YouTube Music, or a list when there is no song. It takes a while, because it also
+// looks whether the right song plays.
+export const playSong = (program, { id, list, title }, says) => orSay(actWithin(25000, 'open.ahk', program, 'play', id || '-', list || '-', title || '-'), { 4: SONG_IS_GONE, ...says });
 export const NO_SPEAKERS = 'No speakers';
 export const setVolume = (level) => orSay(act('do.ahk', 'volume', String(level)), { 3: NO_SPEAKERS });
 export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
 
-// What YouTube Music plays next, as { from, songs }, or undefined when `title` doesn't play there.
-export async function readQueue(title) {
+// What the window of YouTube Music says, as lines of words, or undefined when it doesn't have that.
+async function readApp(...what) {
   try {
-    const { stdout } = await act('queue.ahk', 'list', title);
-    const lines = stdout.replace(/\uFEFF/g, '').split('\n').map((line) => line.replace(/\r$/, '').split('\t'));
-    return { from: lines[0][1], songs: lines.filter(([what]) => what === 'song').map(([, name, artist]) => ({ title: name, artist })) };
+    const { stdout } = await act('queue.ahk', ...what);
+    return stdout.replace(/\uFEFF/g, '').split('\n').map((line) => line.replace(/\r$/, '').split('\t'));
   } catch (error) {
     if (error.code === 3) return undefined;
     throw error;
   }
 }
-export const playInQueue = (title, number, wanted) => orSay(act('queue.ahk', 'play', title, String(number), wanted), { 3: 'The list is gone', 4: 'This song is gone' });
+// What it plays next, as { from, songs }, or undefined when `title` doesn't play there.
+export async function readQueue(title) {
+  const lines = await readApp('list', title);
+  return lines && { from: lines[0][1], songs: lines.filter(([what]) => what === 'song').map(([, name, artist]) => ({ title: name, artist })) };
+}
+// The names of the playlists in its menu.
+export const readPlaylists = async () => ((await readApp('playlists')) || []).filter(([what]) => what === 'list').map(([, name]) => name);
+export const playInQueue = (title, number, wanted) => orSay(act('queue.ahk', 'play', title, String(number), wanted), { 3: 'The list is gone', 4: SONG_IS_GONE });
+export const playPlaylist = (number, name) => orSay(act('queue.ahk', 'playlist', String(number), name), { 3: 'The playlists are gone', 4: 'This playlist is gone' });
 
 const POWER = { 'shut-down': 'Shutting down', restart: 'Restarting', sleep: 'Going to sleep' };
 export async function power(what) {

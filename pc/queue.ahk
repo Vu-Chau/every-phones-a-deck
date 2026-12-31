@@ -3,106 +3,86 @@
 #SingleInstance Off
 #Include programs.ahk
 #Include page.ahk
-; The songs that YouTube Music plays one after another, as its own window lists them under "Up next".
-; <now> is the title of what plays, to find the right window.
+#Include youtube-music.ahk
+; The songs that YouTube Music plays one after another, as its own window lists them under "Up next", and the
+; playlists in its menu. <now> is the title of what plays, to find the right window.
 ;   queue.ahk list <now>                   writes "from <tab> name of the list", and "song <tab> title <tab> artist" for each
 ;   queue.ahk play <now> <number> <title>  plays the song with that number, if it still has that title
-; Exit codes: 0 = done, 2 = not understood, 3 = there is no such list, 4 = that song is no longer in it.
-what := A_Args.Length ? A_Args[1] : ""
-if !(what = "list" && A_Args.Length = 2 || what = "play" && A_Args.Length = 4 && IsInteger(A_Args[3]))
-    ExitApp 2
-queue := FindQueue(A_Args[2])
-if !queue
-    ExitApp 3
-if (what = "play")
-    ExitApp PlayFrom(queue, Integer(A_Args[3]), A_Args[4])
-lines := "from`t" Clean(queue.from) "`n"
-for song in queue.songs
-    lines .= "song`t" Clean(song.title) "`t" Clean(song.artist) "`n"
-FileAppend lines, "*", "UTF-8-RAW"
+;   queue.ahk playlists                    writes "list <tab> name" for each playlist
+;   queue.ahk playlist <number> <name>     plays the playlist with that number, if it still has that name
+; Exit codes: 0 = done, 2 = not understood, 3 = there is no such list, 4 = that one is no longer in it.
+OnError((*) => ExitApp(9))                                     ; and no window with an error
+what := A_Args.Length ? A_Args[1] : "", count := A_Args.Length
+if (what = "list" && count = 2 && queue := FindQueue(A_Args[2])) {
+    lines := "from`t" queue.from "`n"
+    for song in queue.songs
+        lines .= "song`t" song.title "`t" song.artist "`n"
+    FileAppend lines, "*", "UTF-8-RAW"
+} else if (what = "play" && count = 4 && IsInteger(A_Args[3]) && queue := FindQueue(A_Args[2]))
+    ExitApp PressNearest(queue.songs, Integer(A_Args[3]), A_Args[4]) ? 0 : 4
+else if (what = "playlists" && count = 1 && found := FindPlaylists()) {
+    lines := ""
+    for list in found.lists
+        lines .= "list`t" list.title "`n"
+    FileAppend lines, "*", "UTF-8-RAW"
+} else if (what = "playlist" && count = 3 && IsInteger(A_Args[2]) && found := FindPlaylists()) {
+    if !PressNearest(found.lists, Integer(A_Args[2]), A_Args[3])
+        ExitApp 4
+    ShowSong(found.window)
+} else
+    ExitApp what ~= "^(list|play|playlists|playlist)$" ? 3 : 2
 
 ; The app can have several windows. The right one has this title in the bar at its bottom.
 FindQueue(title) {
-    windows := WindowsOf(Programs["youtube-music"].website)
     loop 4 {
-        for window in windows {
-            page := PageOf(window)
-            if !page
+        for window in WindowsOf(Programs["youtube-music"].website) {
+            read := ReadPage(window)
+            if (!read || PlaysIn(read.parts) !== title)
                 continue
-            parts := PartsOf(page)
-            if (Clean(PlaysIn(parts)) !== title)
-                continue
-            songs := ReadSongs(parts)
-            if (!songs.Length && Press(OpenerIn(parts))) {      ; its page with the list was closed
-                Sleep 900
-                parts := PartsOf(page), songs := ReadSongs(parts)
+            if (!SongsIn(read.parts).Length && Press(OpenerIn(read.parts))) {
+                Sleep 900                                      ; its page with the list was closed
+                read := ReadPage(window)
             }
-            return songs.Length ? {songs: songs, from: FromOf(parts)} : 0
+            songs := read ? SongsIn(read.parts) : []
+            return songs.Length ? {songs: songs, from: FromIn(read.parts)} : 0
         }
         Sleep 150
     }
     return 0
 }
 
-PlaysIn(parts) {
-    for part in parts
-        if part.class ~= "^title .*ytmusic-player-bar"
-            return part.name
-    return ""
-}
-
-; What brings the list into view: the first of the tabs when another one is open, such as the words of the
-; song. Otherwise the button that opens the song's page.
-OpenerIn(parts) {
-    opener := 0
-    for part in parts {
-        if (part.kind = 50019 && InStr(part.class, "tab-header"))
-            return part.part
-        if (part.kind = 50000 && A_Index > 1 && InStr(parts[A_Index - 1].class, "toggle-player-page-button"))
-            opener := part.part
-    }
-    return opener
-}
-
-; Each song is a button with its picture, then its title and its artist as text, and then parts that belong to
-; the queue by their class. The classes are the same in every language.
-ReadSongs(parts) {
-    songs := [], song := 0
-    for part in parts {
-        if (part.kind = 50000 && InStr(part.class, "ytmusic-item-thumbnail-overlay-renderer"))
-            song := {part: part.part, title: "", artist: ""}
-        else if !song
-            continue
-        else if (part.kind = 50020 && song.title = "")
-            song.title := part.name
-        else if (part.kind = 50020 && song.artist = "" && !InStr(part.name, "•"))
-            song.artist := part.name
-        else if InStr(part.class, "ytmusic-player-queue-item") {
-            if (song.title != "")
-                songs.Push(song)
-            song := 0
+; Right after the app opened, its menu takes a moment to fill.
+FindPlaylists() {
+    latest := A_TickCount + 5000, opened := false
+    while (A_TickCount < latest) {
+        for window in WindowsOf(Programs["youtube-music"].website) {
+            read := ReadPage(window, true)
+            if !read
+                continue
+            lists := PlaylistsIn(read.parts)
+            if lists.Length
+                return {lists: lists, window: window}
+            if (!opened && latest - A_TickCount < 2500)          ; still nothing, so it is probably closed
+                opened := Press(MenuIn(read.parts))
         }
+        Sleep 250
     }
-    return songs
+    return 0
 }
 
-; "Playing from" and then the name of the list, right before the part for its header.
-FromOf(parts) {
-    for part in parts
-        if (InStr(part.class, "ytmusic-queue-header-renderer") && A_Index > 1)
-            return parts[A_Index - 1].name
-    return ""
+; Opens the page of the song that starts now, if the app doesn't do that. Only there, the window has the
+; address of each song, for the last songs on the phone.
+ShowSong(window) {
+    latest := A_TickCount + 4000
+    while (A_TickCount < latest) {
+        Sleep 400
+        read := ReadPage(window)
+        if (!read || PlaysIn(read.parts) = "")
+            continue
+        Sleep 600                                              ; for an app that does it by itself
+        read := ReadPage(window)
+        if (read && !SongsIn(read.parts).Length)
+            Press(OpenerIn(read.parts))
+        return
+    }
 }
-
-; The same song can be in the list twice, and the list can have moved. So the nearest one with that title.
-PlayFrom(queue, number, title) {
-    best := 0
-    for song in queue.songs
-        if (Clean(song.title) == title && (!best || Abs(A_Index - number) < Abs(best - number)))
-            best := A_Index
-    if !best
-        return 4
-    return Press(queue.songs[best].part) ? 0 : 4
-}
-
-Clean(text) => SubStr(Trim(RegExReplace(text, "\s+", " ")), 1, 200)

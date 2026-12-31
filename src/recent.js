@@ -22,7 +22,7 @@ export function createRecent({ file, most = 20 }) {
     add({ id, list, title, artist, picture }) {
       const song = { id, list, title, artist, ...(picture?.data.length < BIGGEST && { type: picture.type, cover: picture.data.toString('base64') }) };
       if (!wanted || !isSong(song) || JSON.stringify(song) === JSON.stringify(songs[0])) return;
-      songs = [song, ...songs.filter((one) => one.id !== id)].slice(0, most);
+      songs = [song, ...songs.filter((one) => one.id !== id && (one.title !== title || one.artist !== artist))].slice(0, most);
       try {
         fs.writeFileSync(file, JSON.stringify({ songs }));
       } catch { /* then it only knows them until it stops */ }

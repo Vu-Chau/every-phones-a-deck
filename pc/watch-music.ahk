@@ -3,6 +3,7 @@
 #SingleInstance Off
 #Include programs.ahk
 #Include page.ahk
+#Include youtube-music.ahk
 ; Only looks: writes what Windows says is playing, the same that Windows shows with its volume. It works
 ; for every player that tells Windows, such as YouTube Music in a browser or Spotify. Each line has parts
 ; with a tab in between:
@@ -19,7 +20,7 @@ SetTimer(Look, 500)
 
 Look() {
     static lastSong := "", lastName := "-", lastCover := "", coverLooks := 0, lastTime := ""
-    static linkLooks := 0, lastLink := "", linkName := ""
+    static linkLooks := 0, seenLink := "", lastLink := "", linkName := ""
     if !ProcessExist(deckPid)
         ExitApp
     status := "none", title := "", artist := "", song := 0, time := ""
@@ -41,7 +42,7 @@ Look() {
     if (line !== lastSong) {
         ; Another song, and not only a pause. Its picture often comes a little later than its name.
         if (title artist !== lastName)
-            coverLooks := 10, linkLooks := 1
+            coverLooks := 10, linkLooks := 1, seenLink := ""
         lastName := title artist
         Report(lastSong := line)
         lastTime := ""
@@ -52,19 +53,20 @@ Look() {
         Report("time`t" (time ? Round(time.at, 1) "`t" Round(time.length, 1) "`t" Round(time.rate, 2) : ""))
         lastTime := time
     }
-    ; The link comes a little later than the name too. It is only there while the app shows the song, so
-    ; after ten seconds it looks less often. A paused song is no longer in the window's title.
+    ; The link comes later than the name too, and until then the window still has the one of a song before. So it
+    ; only counts when it is the same after four more seconds. It is only there while the app shows the song's
+    ; page, so after half a minute this looks less often.
     if (linkLooks && status = "playing") {
         linkLooks := linkLooks < 240 ? linkLooks + 1 : 0       ; two minutes, then it stays unknown
-        if (linkLooks >= 4 && !Mod(linkLooks, linkLooks < 20 ? 2 : 20)) {
+        if (linkLooks && !Mod(linkLooks, linkLooks < 60 ? 8 : 20)) {
             link := ""
             try
                 link := LinkOf(title)
-            ; The same link as the song before means that the app hasn't changed it yet.
-            if (link != "" && (link !== lastLink || title artist == linkName)) {
+            if (link != "" && link == seenLink && (link !== lastLink || title artist == linkName)) {
                 linkLooks := 0, lastLink := link, linkName := title artist
                 Report("link`t" link)
             }
+            seenLink := link
         }
     }
     if !coverLooks
@@ -81,9 +83,10 @@ Look() {
 ; Where the app of YouTube Music plays this song: the song and the list, with a tab in between.
 LinkOf(title) {
     for window in WindowsOf(Programs["youtube-music"].website) {
-        if !InStr(RegExReplace(WinGetTitle(window), "\s+", " "), title)
+        read := ReadPage(window)
+        if (!read || PlaysIn(read.parts) !== title)
             continue                                           ; another player has this song
-        address := AddressOf(window)
+        address := AddressOf(read.page)
         if RegExMatch(address, "^\Q" Programs["youtube-music"].songs "\E(?:.*&)?v=([\w-]{11})(?:&|$)", &song)
             return song[1] "`t" (RegExMatch(address, "[?&]list=([\w-]{1,100})(?:&|$)", &list) ? list[1] : "")
     }

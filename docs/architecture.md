@@ -204,19 +204,31 @@ sequenceDiagram
 flowchart TD
   PLAYS["A song plays in the YouTube Music app"] --> LINK["pc/watch-music.ahk reads the address<br/>that this window shows: song and list"]
   LINK --> KEEP["src/recent.js keeps the last 20<br/>with name, artist and cover: recent.json"]
-  EMPTY{"Does anything play?"} -- "no, and the app is on this PC" --> LIST["The player shows a list:<br/>Liked songs, the last songs, Open"]
+  EMPTY{"Does anything play?"} -- "no, and the app is on this PC" --> LIST["The player shows a list:<br/>Liked songs, the last songs,<br/>and Open while it is closed"]
   KEEP --> LIST
   LIST -- "tap: POST /api/press<br/>with the id of one of them" --> OPEN["pc/open.ahk opens the app<br/>with the address of that song"]
   OPEN --> CLOSE["The new window plays by itself.<br/>The app's old windows are closed"]
-  CLOSE --> PLAYS
+  CLOSE --> RIGHT{"Does the right<br/>title play?"}
+  RIGHT -- yes --> PLAYS
+  RIGHT -- no --> PRESS["Presses the song with<br/>that title in the list"]
+  PRESS --> PLAYS
 ```
 
 - **An app plays by itself when it is opened with a song's address.** A normal start and the play key don't do that. The browser gets the address the way the entries in an app's menu in the start menu give it: `--app-id` with `--app-launch-url-for-shortcuts-menu-item`. `BrowserOf` in `pc/open.ahk` finds the browser, the profile and the app's number in the start menu. This was tried with Edge. For Chrome it is written after Chrome's shortcuts, but not tried.
 - **Such an address always opens another window.** That is why the old ones are closed, and why this list is only there while nothing plays. While something plays, there is [another one](#the-playlist-that-plays-now).
-- **The address comes from the window itself,** through UI Automation, the part of Windows that screen readers use. `AddressOf` only asks windows of the YouTube Music app, never another tab or window. The first answer is often empty, so it asks again. It is only there while the window shows the song's page and has its name in the title.
+- **The address comes from the window itself,** through UI Automation, the part of Windows that screen readers use. `AddressOf` only asks windows of the YouTube Music app, never another tab or window. The first answer is often empty, so it asks again. It is only there while the window shows the song's page. The title in the bar at the bottom of the page says which song plays there, because the window's own title doesn't always.
+- **The address can be late.** For a moment after a new song starts, the window still has the one of a song before. So the watcher only takes it when it is the same four seconds later. And `pc/open.ahk` looks at the title once a song has started, in case an address was wrong all the same.
 - **The address is taken apart and checked.** Only the ids of the song and the list are kept, in letters, digits, `-` and `_`. `pc/open.ahk` checks them again and puts them into the one address that is in `pc/programs.ahk`.
 - **Liked songs** is the list `LM`, which each account of YouTube Music has.
 - **`liked: false`** on the player's button in `layout.json` takes the liked songs off the list. **`recent: false`** switches the memory off, and `src/recent.js` then deletes the file.
+
+### All playlists
+
+While the app is open and nothing plays, holding the player asks for `playlists`. `pc/queue.ahk` finds them in the menu of the app's window, where each has its own play button, and presses that one. So this needs no address and no other window. `src/queue.js` gives the phone the names as p0, p1, p2 …, as it does with songs.
+
+- **The names are texts inside a link,** which Windows usually leaves out for programs that read a page. `PartsOf` with `whole` asks for them too.
+- **After pressing, the script opens the page of the song** if the app doesn't, because only there the window has an address for the last songs.
+- **Right after the app opened, the menu is still empty.** The script waits up to five seconds, and halfway it presses the button for the menu, which a narrow window hides.
 
 ### The playlist that plays now
 
@@ -241,7 +253,7 @@ sequenceDiagram
 
 - **The window isn't opened, closed or brought to the front.** `Press` in `pc/page.ahk` presses a button on the page without the mouse, also behind other windows. So the playlist goes on from the chosen song.
 - **The list can have moved** before someone taps. So the script takes the song with the same title that is nearest to the number.
-- **It finds the parts by their class,** such as `ytmusic-player-queue-item`, because the words on the page depend on the language. When YouTube Music changes its page, look at `ReadSongs`, `OpenerIn` and `PlaysIn` in `pc/queue.ahk` first.
+- **It finds the parts by their class,** such as `ytmusic-player-queue-item`, because the words on the page depend on the language. When YouTube Music changes its page, look at `pc/youtube-music.ahk` first.
 - **The phone gets no titles to send back.** It only sends a number, and `src/queue.js` knows which song that is.
 - **Tapping the song that plays** does nothing, or goes on with it when it is paused.
 
@@ -625,7 +637,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **Other websites are kept out.** The server refuses other host names, and requests that come from another page, also for a picture: that would tell a website which programs are on the PC. Its own page may not load anything from elsewhere.
 - **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log. The project's owner gets nothing at all.
 - **Nothing is hidden, for people or for an AI.** `test/promise.test.js` fails when the code gets an address on the internet that isn't on its list, or when a file has characters or comments that people don't see. It also fails when the project has a file that AI programs follow by themselves, such as `CLAUDE.md`: that would steer the AI of everyone who downloads it. The front page promises all this, so change both together. The test only runs in a Git checkout: in a download, people may change their own copy as they like.
-- **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. The last 20 songs from the YouTube Music app are kept in `recent.json` on the PC, unless someone switches that off. They are never written to the log, and the deck sends them nowhere. Only when someone taps one, the YouTube Music app opens it. The playlist that plays now is only read when someone holds the player, and isn't kept in a file.
+- **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. The last 20 songs from the YouTube Music app are kept in `recent.json` on the PC, unless someone switches that off. They are never written to the log, and the deck sends them nowhere. Only when someone taps one, the YouTube Music app opens it. The names of the playlists and the playlist that plays now are only read when someone holds the player, and aren't kept in a file.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
 ### What it trusts

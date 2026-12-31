@@ -127,7 +127,7 @@ The wide button shows what is playing on your PC: the song, the artist, the cove
 
 - **Tap the arrows** to go back or to the next song.
 - **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
-- **Hold it** to see the current playlist of YouTube Music, see below.
+- **Hold it** to see the current playlist of YouTube Music, or all your playlists while nothing plays, see below.
 - **When nothing is playing,** it shows songs to choose from, see below. Without the YouTube Music app it only says so, and is darker.
 
 **See the current playlist.** Hold the player for a moment while a song plays or is paused:
@@ -145,15 +145,24 @@ This works with YouTube Music as an app on your PC, because the deck reads the l
 ![The buttons on the phone. In the wide music player is a list with Liked songs and four songs with their covers, and a part of the next ones](songs.png)
 
 - **Scroll with your finger** to see more. The list begins with **Liked songs** and then has the last 20 songs that played.
-- **Tap a song** to play it. YouTube Music opens on the PC, and the song starts after a few seconds. **Liked songs** plays the ones you gave a thumbs up.
-- **At the end of the list** is **Open YouTube Music**, to choose something else there. If it is already open, it says **Go to YouTube Music**.
+- **Tap a song** to play it. YouTube Music opens on the PC, and the song starts after a few seconds. **Liked songs** plays the ones you gave a thumbs up. The other songs play in the playlist they were in.
+- **While YouTube Music is closed,** the end of the list has **Open YouTube Music**, to choose something else there.
 - **Would you rather open YouTube Music with one tap?** Click the player in the app on the PC and switch on **Open YouTube Music with one tap when it is closed**. While YouTube Music is closed, the whole player is then one button that opens it. Hold it to see the songs.
 
-This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last. Each song opens in a new window, and the deck closes the old window of YouTube Music, in which nothing plays.
+This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last. Each song opens in a new window, and the deck closes the old window of YouTube Music, in which nothing plays. Now and then another song starts for a moment. The deck notices that, and goes to the one you chose.
 
-The list is short at first and grows while you listen. A song only gets on it when it plays in that app and its window shows the song's own page, because that is where the deck finds its address. Songs from Spotify or from a browser tab don't get on it.
+The list is short at first and grows while you listen. A song only gets on it when it plays in that app for about ten seconds and its window shows the song's own page, because that is where the deck finds its address. Songs from Spotify or from a browser tab don't get on it.
 
 The deck keeps these songs on your PC only. You choose what is in the list: click the player in the app on the PC, and switch **Liked songs** or **Last songs** on or off. Switching off **Last songs** also deletes the ones it has, and keeps no new ones.
+
+**Choose a playlist.** When YouTube Music is open and nothing plays, hold the player:
+
+![The buttons on the phone. In the wide music player is a list with the names of playlists. On the left is an arrow to go back, and the words Your playlists](playlists.png)
+
+- **Tap a playlist** to play it from the start. It plays in the window that is already open.
+- **Tap the arrow on the left** to go back to the songs.
+
+These are the playlists in the menu on the left side of YouTube Music. Right after you open it, that menu needs a few seconds. The deck reads their names when you hold the player, and doesn't keep them.
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. You can also make it [larger or smaller](#5-choose-your-buttons). It needs a width of two, and then leaves out the cover. When it is two high, the cover is back, and larger.
 
@@ -168,7 +177,7 @@ The cover fills a space as big as one button. In the app on the PC, click the pl
 
 With the sliders **Song name** and **Artist** you make those larger or smaller, also in the lists. A larger name takes some height from the three buttons under it. A name that then doesn't fit any more follows your choice under [Names that are too long](#names-that-are-too-long).
 
-The player can't like a song or show all your playlists. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
+The player can't like a song. With two players open, it shows the one that Windows calls the current one, mostly the one you used last.
 
 ### Volume: a bar to slide
 

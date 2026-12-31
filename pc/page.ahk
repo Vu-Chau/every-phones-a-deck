@@ -18,18 +18,19 @@ PageOf(window) {
     return found ? ComValue(13, found) : 0
 }
 
-AddressOf(window) {
-    page := PageOf(window)
-    return page ? TextIn(page, 30045, 10) : ""                  ; its value, as it is now
-}
+AddressOf(page) => TextIn(page, 30045, 10)                      ; its value, as it is now
 
 ; Everything on the page, in order, as {kind, name, class, part}. All in one go, because asking for each of
-; hundreds of parts would take seconds.
-PartsOf(page) {
+; hundreds of parts would take seconds. `whole` adds what is usually left out, such as the texts inside a link.
+PartsOf(page, whole := false) {
     ComCall(20, Reader(), "Ptr*", &found := 0)                  ; CreateCacheRequest
     wanted := ComValue(13, found)
     for property in [30003, 30005, 30012]                       ; the kind, the name and the class
         ComCall(3, wanted, "Int", property)
+    if whole {
+        ComCall(17, Reader(), "Ptr*", &found := 0)              ; RawViewCondition
+        ComCall(9, wanted, "Ptr", ComValue(13, found))         ; TreeFilter
+    }
     ComCall(21, Reader(), "Ptr*", &found := 0)                  ; CreateTrueCondition
     ComCall(8, page, "Int", 4, "Ptr", ComValue(13, found), "Ptr", wanted, "Ptr*", &found := 0)    ; FindAllBuildCache
     if !found
@@ -42,6 +43,15 @@ PartsOf(page) {
         parts.Push({kind: TextIn(part, 30003, 12), name: TextIn(part, 30005, 12), class: TextIn(part, 30012, 12), part: part})
     }
     return parts
+}
+
+; The page of a window with everything on it, as {page, parts}. Or 0, such as while the browser builds it anew.
+ReadPage(window, whole := false) {
+    try {
+        page := PageOf(window)
+        return page ? {page: page, parts: PartsOf(page, whole)} : 0
+    } catch
+        return 0
 }
 
 ; One property of a part: 10 asks for it now, 12 takes it from what came with PartsOf.
@@ -58,9 +68,11 @@ TextIn(part, property, how) {
 Press(part) {
     if !part
         return false
-    ComCall(16, part, "Int", 10000, "Ptr*", &found := 0)        ; GetCurrentPattern: Invoke
-    if !found
-        return false
-    ComCall(3, ComObjQuery(ComValue(13, found), "{FB377FBE-8EA6-46D5-9C73-6499642D3059}"))
-    return true
+    try {
+        ComCall(16, part, "Int", 10000, "Ptr*", &found := 0)    ; GetCurrentPattern: Invoke
+        if found
+            ComCall(3, ComObjQuery(ComValue(13, found), "{FB377FBE-8EA6-46D5-9C73-6499642D3059}"))
+        return found != 0
+    } catch
+        return false                                           ; it is gone from the page
 }

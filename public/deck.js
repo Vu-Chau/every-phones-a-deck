@@ -149,7 +149,7 @@ export function start({ version, update }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, ...more }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(more.choice ? 28000 : 8000), // a song has to open a program first
       });
       answer = await response.json();
     } catch {
