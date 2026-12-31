@@ -24,9 +24,9 @@ export function createQueue({ read, play, resume }) {
 }
 export const isInQueue = (id) => /^q\d{1,3}$/.test(id);
 
-// The playlists in the menu of YouTube Music, to choose one while nothing plays. Choosing one opens it, and then
-// someone can play it from the start or from one of its songs. It works the same way.
-export function createPlaylists({ read, open, play, playFrom }) {
+// The playlists in the menu of YouTube Music. Choosing one opens it, and then someone can play it from the start,
+// which is its first song, or from another one. It works the same way.
+export function createPlaylists({ read, open, play }) {
   let names = [];
   let opened; // { number, name, songs }
   const numberIn = (id, letter) => (id.startsWith(letter) && /^.\d{1,3}$/.test(id) ? Number(id.slice(1)) : -1);
@@ -46,9 +46,9 @@ export function createPlaylists({ read, open, play, playFrom }) {
         return { from: name, list: [{ id: 'whole', label: 'Play from the start', icon: 'resume' }, ...songs.map(({ title, artist }, i) => ({ id: `s${i}`, label: title, detail: artist }))] };
       }
       if (id.startsWith('p') || !opened) return 'This playlist is gone';
-      if (id === 'whole') return play(opened.number, opened.name);
-      const song = opened.songs[numberIn(id, 's')];
-      return song ? playFrom(opened.number, opened.name, numberIn(id, 's') + 1, song.title) : 'This song is gone';
+      const number = id === 'whole' ? 0 : numberIn(id, 's');
+      const song = opened.songs[number];
+      return song ? play(opened.number, opened.name, number + 1, song.title) : 'This song is gone';
     },
   };
 }

@@ -121,9 +121,7 @@ export const readPlaylists = async () => ((await readApp('playlists')) || []).fi
 export const playInQueue = (title, number, wanted) => orSay(act('queue.ahk', 'play', title, String(number), wanted), { 3: 'The list is gone', 4: SONG_IS_GONE });
 // The songs of one of them. For that, the app opens its page.
 export const readPlaylist = async (number, name) => songsIn((await readApp('songs', String(number), name)) || []);
-const LIST_IS_GONE = { 3: 'This playlist is gone', 4: 'This playlist is gone' };
-export const playPlaylist = (number, name) => orSay(actWithin(PAGE_TAKES_MS, 'queue.ahk', 'playlist', String(number), name), LIST_IS_GONE);
-export const playInPlaylist = (number, name, song, title) => orSay(actWithin(PAGE_TAKES_MS, 'queue.ahk', 'start', String(number), name, String(song), title), { ...LIST_IS_GONE, 4: SONG_IS_GONE });
+export const playInPlaylist = (number, name, song, title) => orSay(actWithin(PAGE_TAKES_MS, 'queue.ahk', 'start', String(number), name, String(song), title), { 3: 'This playlist is gone', 4: SONG_IS_GONE });
 
 const POWER = { 'shut-down': 'Shutting down', restart: 'Restarting', sleep: 'Going to sleep' };
 export async function power(what) {

@@ -119,7 +119,9 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   }
 
   // The songs to choose from. A finger scrolls through them when they don't all fit.
-  let queue; // { kind, from, list, at, before }, while the songs that come next are shown, or the playlists
+  // While the songs that come next are shown, or the playlists: { kind, from, list, at, before, during }. `before` is
+  // what the arrow goes back to, and `during` says that the playlists were opened while a song played.
+  let queue;
   let closing;
   let shownSongs = '';
   let tiles = new Map(); // id -> { tile, say }
@@ -202,12 +204,12 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     closeLater();
     return queue;
   }
-  async function openPlaylists() {
-    const line = (label) => showPlaylists({ list: [{ id: 'play', label, icon: 'music' }] }); // 'play' does nothing here
+  async function openPlaylists(during = false) {
+    const line = (label) => showPlaylists({ during, list: [{ id: 'play', label, icon: 'music' }] }); // 'play' does nothing here
     const mine = line('Reading your playlists…');
     const answer = await onPress('playlists');
     if (queue !== mine) return; // someone went back, or a song plays now
-    if (answer?.list) return void showPlaylists(answer);
+    if (answer?.list) return void showPlaylists({ ...answer, during });
     line(answer?.message || 'The PC doesn’t answer');
     closeAfter(ANSWER_MS);
   }
@@ -228,12 +230,13 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   }
   async function choose(what) {
     const mine = queue;
+    if (what === 'back' && mine.kind === 'queue') return openPlaylists(true);
     if (what === 'back') return mine.before ? showPlaylists(mine.before) : closeQueue();
     if (what === 'play') return undefined; // between two songs
     const answer = await onPress(what);
     if (queue !== mine) return undefined; // someone went back meanwhile
-    if (answer?.list) return showPlaylists({ ...answer, before: { ...mine, scrolled: songs.scrollTop } }); // the songs of a playlist
-    if (answer && !answer.message && mine.kind === 'queue') closeQueue(); // the playlists go when a song plays
+    if (answer?.list) return showPlaylists({ ...answer, during: mine.during, before: { ...mine, scrolled: songs.scrollTop } }); // the songs of a playlist
+    if (answer && !answer.message && (mine.kind === 'queue' || mine.during)) closeQueue(); // the others go when a song plays
     return undefined;
   }
   songs.addEventListener('scroll', closeLater);
@@ -289,7 +292,8 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
       drawCover();
       drawLogo();
       if (!now.songs && !queue) stopWaiting();
-      if (queue && !(queue.kind === 'queue' ? hasSong() : now.playlists)) closeQueue();
+      const stays = queue?.kind === 'queue' || queue?.during ? hasSong() : now.playlists;
+      if (queue && !stays) closeQueue();
       if (!startsNow(now)) held = false;
       drawSongs();
       markPlaying();

@@ -132,11 +132,12 @@ The wide button shows what is playing on your PC: the song, the artist, the cove
 
 **See the current playlist.** Hold the player for a moment while a song plays or is paused:
 
-![The buttons on the phone. In the wide music player is a list of songs without covers. The one that plays is light. On the left is an arrow to go back, and the name of the playlist](playlist.png)
+![The buttons on the phone. In the wide music player is a list of songs without covers. The one that plays is light. On the left is an arrow to your playlists, and the name of this one](playlist.png)
 
 - **The song that plays is light.** Scroll with your finger to see what comes next, or what was before.
 - **Tap a song** to go to it.
-- **Tap the arrow on the left** to go back. The list also closes by itself, 20 seconds after your last touch.
+- **Tap the arrow on the left** for all your playlists, to change to another one. See **Choose a playlist** below.
+- **Or just wait.** The list closes by itself, 20 seconds after your last touch.
 
 This works with YouTube Music as an app on your PC, because the deck reads the list from that app's window. If something else is open in it, such as the words of the song, the deck opens the list there first. For Spotify and a browser tab, the button says **No list for this player**.
 
@@ -155,12 +156,12 @@ The list is short at first and grows while you listen. A song only gets on it wh
 
 The deck keeps these songs on your PC only. You choose what is in the list: click the player in the app on the PC, and switch **Liked songs** or **Last songs** on or off. Switching off **Last songs** also deletes the ones it has, and keeps no new ones.
 
-**Choose a playlist.** When YouTube Music is open and nothing plays, hold the player:
+**Choose a playlist.** When YouTube Music is open and nothing plays, hold the player. While a song plays, hold it too, and then tap the arrow on the left:
 
 ![The buttons on the phone. In the wide music player is a list with the names of playlists. On the left is an arrow to go back, and the words Your playlists](playlists.png)
 
 - **Tap a playlist** to open it. That takes about three seconds, and the window on the PC shows it too.
-- **Tap the arrow on the left** to go back to the songs.
+- **Tap the arrow on the left** to go back to the songs, or to the player while a song plays.
 
 Then you see what is in it:
 

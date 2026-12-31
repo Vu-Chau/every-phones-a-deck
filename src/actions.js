@@ -1,7 +1,7 @@
 import { MICROPHONES, RECENT_FILE, SPEAKERS_FILE, TIMER_FILE, WEATHER_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
-import { announce, goTo, NO_SPEAKERS, playInPlaylist, playInQueue, playPlaylist, playSong, power as goOff, readPlaylist, readPlaylists, readQueue, setVolume, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warn, watch } from './pc.js';
+import { announce, goTo, NO_SPEAKERS, playInPlaylist, playInQueue, playSong, power as goOff, readPlaylist, readPlaylists, readQueue, setVolume, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warn, watch } from './pc.js';
 import { createPower } from './power.js';
 import { createPlaylists, createQueue, isInPlaylists, isInQueue } from './queue.js';
 import { createRecent } from './recent.js';
@@ -74,15 +74,16 @@ function profileLook({ active, profiles }) {
 // The music player. It shows what is playing on the PC, and has three buttons of its own. While nothing
 // plays, Windows has nothing to continue. So it then offers the last songs from YouTube Music instead,
 // if that is an app on this PC. Choosing one opens the app if needed, because that is what it says. While
-// something plays or is paused, holding the player asks for the 'queue': the songs that come next. While the
-// app is open and nothing plays, holding asks for the 'playlists' in its menu instead. Someone can choose that
-// a tap opens the closed app first. The songs are then there when the player is held.
+// something plays or is paused, holding the player asks for the 'queue': the songs that come next, and the arrow
+// there for the 'playlists' in the app's menu. While the app is open and nothing plays, holding asks for the
+// playlists at once. Someone can choose that a tap opens the closed app first. The songs are then there when the
+// player is held.
 const PLAYER = 'YouTube Music';
 let showMusic = () => {};
 const recent = createRecent({ file: RECENT_FILE });
 const music = createMusic({ show: (look) => showMusic(look), program: PLAYER, recent });
 const queue = createQueue({ read: readQueue, play: playInQueue, resume: () => simple('play') });
-const playlists = createPlaylists({ read: readPlaylists, open: readPlaylist, play: playPlaylist, playFrom: playInPlaylist });
+const playlists = createPlaylists({ read: readPlaylists, open: readPlaylist, play: playInPlaylist });
 let opening = false;
 async function openMusic(work) {
   if (opening) return 'Already opening it';
@@ -97,8 +98,8 @@ async function playMusic(what) {
   if (['previous', 'play', 'next'].includes(what)) return music.canChoose() ? 'Choose a song' : simple(what);
   if (what === 'queue') return queue.list(music.now());
   if (isInQueue(what)) return queue.choose(what, music.now());
-  if (what === 'playlists') return music.canChoose() ? playlists.list() : 'A song plays already';
-  if (isInPlaylists(what)) return music.canChoose() ? openMusic(() => playlists.choose(what)) : 'A song plays already';
+  if (what === 'playlists') return playlists.list();
+  if (isInPlaylists(what)) return openMusic(() => playlists.choose(what));
   if (what === 'open') return openMusic((says) => start('youtube-music', says));
   const song = what === 'liked' ? { list: 'LM' } : recent.find(what);
   return song ? openMusic((says) => playSong('youtube-music', song, says)) : 'This song is gone';

@@ -9,8 +9,8 @@
 ;   queue.ahk list <now>                   writes "from <tab> name of the list", and "song <tab> title <tab> artist" for each
 ;   queue.ahk play <now> <number> <title>  plays the song with that number, if it still has that title
 ;   queue.ahk playlists                    writes "list <tab> name" for each playlist
-;   queue.ahk playlist <number> <name>     plays the playlist with that number, if it still has that name
-;   queue.ahk songs <number> <name>        opens its page instead, and writes "song ..." for each like "list" does
+;   queue.ahk songs <number> <name>        opens the page of the playlist with that number, if it still has that name,
+;                                          and writes "song ..." for each like "list" does
 ;   queue.ahk start <number> <name> <song's number> <title>    plays the playlist from that song on
 ; Exit codes: 0 = done, 2 = not understood, 3 = there is no such list, 4 = that one is no longer in it.
 OnError((*) => ExitApp(9))                                     ; and no window with an error
@@ -27,21 +27,21 @@ else if (what = "playlists" && count = 1 && found := FindPlaylists()) {
     for list in found.lists
         lines .= "list`t" list.title "`n"
     FileAppend lines, "*", "UTF-8-RAW"
-} else if (what = "playlist" && count = 3 && IsInteger(A_Args[2]) && found := FindPlaylists()) {
-    if !PressNearest(found.lists, Integer(A_Args[2]), A_Args[3])
-        ExitApp 4
-    ShowSong(found.window)
 } else if (what = "songs" && count = 3 && IsInteger(A_Args[2]) && found := OpenPlaylist(Integer(A_Args[2]), A_Args[3])) {
     lines := ""
     for song in found.songs
         lines .= "song`t" song.title "`t" song.artist "`n"
     FileAppend lines, "*", "UTF-8-RAW"
+    BackToSong(found)
 } else if (what = "start" && count = 5 && IsInteger(A_Args[2]) && IsInteger(A_Args[4]) && found := OpenPlaylist(Integer(A_Args[2]), A_Args[3], A_Args[5])) {
-    if !PressNearest(found.songs, Integer(A_Args[4]), A_Args[5])
+    song := NearestIn(found.songs, Integer(A_Args[4]), A_Args[5])
+    if !(song && (PlaysAlready(song, found.lists, found.now) || Press(song.part))) {
+        BackToSong(found)
         ExitApp 4
+    }
     ShowSong(found.window)
 } else
-    ExitApp what ~= "^(list|play|playlists|playlist|songs|start)$" ? 3 : 2
+    ExitApp what ~= "^(list|play|playlists|songs|start)$" ? 3 : 2
 
 ; The app can have several windows. The right one has this title in the bar at its bottom.
 FindQueue(title) {
@@ -72,7 +72,7 @@ FindPlaylists() {
                 continue
             lists := PlaylistsIn(read.parts)
             if lists.Length
-                return {lists: lists, window: window, page: OnePlaylistIn(read.parts), address: AddressOf(read.page)}
+                return {lists: lists, window: window, page: OnePlaylistIn(read.parts), address: AddressOf(read.page), now: PlaysIn(read.parts), opener: OpenerIn(read.parts)}
             if (!opened && latest - A_TickCount < 2500)          ; still nothing, so it is probably closed
                 opened := Press(MenuIn(read.parts))
         }
@@ -89,7 +89,7 @@ OpenPlaylist(number, name, title := "") {
     if !found
         return 0
     if (title != "" && found.page.name == name && NearestIn(found.page.songs, 1, title))
-        return {songs: found.page.songs, window: found.window}
+        return {songs: found.page.songs, window: found.window, lists: found.lists, now: found.now, opener: found.opener}
     before := found.page.name = "" ? "" : found.address
     wanted := NearestIn(found.lists, number, name)
     if !(wanted && Press(wanted.link))
@@ -105,10 +105,13 @@ OpenPlaylist(number, name, title := "") {
             titles .= song.title "`n"
         same := titles != "" && titles == last, last := titles
         if (same && page.name == name && (AddressOf(read.page) !== before || A_TickCount > started + 1200))
-            return {songs: page.songs, window: found.window}
+            return {songs: page.songs, window: found.window, lists: found.lists, now: PlaysIn(read.parts), opener: OpenerIn(read.parts)}
     }
     return 0
 }
+
+; While something plays, the window goes back to the page of that song, see ShowSong.
+BackToSong(found) => found.now != "" && Press(found.opener)
 
 ; Opens the page of the song that starts now, if the app doesn't do that. Only there, the window has the
 ; address of each song, for the last songs on the phone.

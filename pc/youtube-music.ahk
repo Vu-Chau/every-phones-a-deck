@@ -67,7 +67,7 @@ PlaylistsIn(parts) {
         else if (part.kind = 50000 && !InStr(part.class, "ytmusic-guide-entry-renderer"))
             list := 0                                          ; Library, before the button for a new playlist
         else if (part.kind = 50000) {
-            list.part := part.part
+            list.part := part.part, list.does := Clean(part.name)
             if (list.title != "")
                 lists.Push(list)
             list := 0
@@ -90,7 +90,7 @@ OnePlaylistIn(parts) {
         else if InStr(part.class, "ytmusic-shelf-renderer")
             break
         else if (part.kind = 50000 && InStr(part.class, "ytmusic-item-thumbnail-overlay-renderer"))
-            songs.Push(song := {part: part.part, title: "", artist: ""}), reads := ""
+            songs.Push(song := {part: part.part, does: part.name, title: "", artist: ""}), reads := ""
         else if !song
             continue
         else if InStr(part.class, "ytmusic-responsive-list-item-renderer")
@@ -105,6 +105,17 @@ OnePlaylistIn(parts) {
             named.Push(song)
     }
     return {name: name, songs: named}
+}
+
+; Whether this song of a playlist plays right now, so that its button would pause it. Then the button begins with
+; another word than those of the playlists in the menu, in any language. <now> is the title of what plays.
+PlaysAlready(song, lists, now) {
+    if (song.title !== now)
+        return false
+    does := Clean(SubStr(song.does, 1, InStr(song.does, song.title, true) - 1)), same := 0
+    for list in lists
+        same += list.does == does
+    return same < 2                                            ; one of them can be the one that plays
 }
 
 ; The button that opens this menu when the window is too narrow for it.

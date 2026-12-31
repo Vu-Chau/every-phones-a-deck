@@ -44,7 +44,7 @@ test('it opens a playlist, and plays it from the start or from a song', async ()
   const asked = [];
   const did = (what) => async (...how) => { asked.push([what, ...how]); return ''; };
   let names = ['Rainy Sunday', 'Piano', 'Rainy Sunday', 'Empty'];
-  const playlists = createPlaylists({ read: async () => names, open: async (number, name) => { asked.push(['open', number, name]); return name === 'Empty' ? [] : LIST.songs; }, play: did('play'), playFrom: did('from') });
+  const playlists = createPlaylists({ read: async () => names, open: async (number, name) => { asked.push(['open', number, name]); return name === 'Empty' ? [] : LIST.songs; }, play: did('play') });
   for (const early of ['p0', 's0', 'whole']) assert.equal(await playlists.choose(early), 'This playlist is gone', 'nobody asked for them yet');
   const all = await playlists.list();
   assert.deepEqual([all.from, all.list.map(({ id, label }) => `${id} ${label}`)], ['Your playlists', ['p0 Rainy Sunday', 'p1 Piano', 'p2 Rainy Sunday', 'p3 Empty']]);
@@ -53,7 +53,7 @@ test('it opens a playlist, and plays it from the start or from a song', async ()
   assert.equal(await playlists.choose('s2'), '');
   assert.equal(await playlists.choose('whole'), '');
   assert.equal(await playlists.choose('p3'), 'No songs found');
-  assert.deepEqual(asked, [['open', 3, 'Rainy Sunday'], ['from', 3, 'Rainy Sunday', 3, 'First'], ['play', 3, 'Rainy Sunday'], ['open', 4, 'Empty']]);
+  assert.deepEqual(asked, [['open', 3, 'Rainy Sunday'], ['play', 3, 'Rainy Sunday', 3, 'First'], ['play', 3, 'Rainy Sunday', 1, 'First'], ['open', 4, 'Empty']]);
   for (const wrong of ['s3', 's', 's-1', 's1 & more', 's9999']) assert.equal(await playlists.choose(wrong), 'This song is gone', wrong);
   for (const wrong of ['p4', 'p', 'p-1', 'playlists', 'p9999']) assert.equal(await playlists.choose(wrong), 'This playlist is gone', wrong);
   names = [];
