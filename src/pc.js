@@ -99,10 +99,11 @@ export const NO_SPEAKERS = 'No speakers';
 export const setVolume = (level) => orSay(act('do.ahk', 'volume', String(level)), { 3: NO_SPEAKERS });
 export const simple = (name, whenNotThere, whenNotAllowed) => orSay(act('do.ahk', name), { 3: whenNotThere, 4: whenNotAllowed });
 
+const PAGE_TAKES_MS = 20000; // the script itself gives up after about 11 seconds
 // What the window of YouTube Music says, as lines of words, or undefined when it doesn't have that.
 async function readApp(...what) {
   try {
-    const { stdout } = await act('queue.ahk', ...what);
+    const { stdout } = await actWithin(PAGE_TAKES_MS, 'queue.ahk', ...what);
     return stdout.replace(/\uFEFF/g, '').split('\n').map((line) => line.replace(/\r$/, '').split('\t'));
   } catch (error) {
     if (error.code === 3) return undefined;
@@ -110,14 +111,19 @@ async function readApp(...what) {
   }
 }
 // What it plays next, as { from, songs }, or undefined when `title` doesn't play there.
+const songsIn = (lines) => lines.filter(([what]) => what === 'song').map(([, title, artist]) => ({ title, artist }));
 export async function readQueue(title) {
   const lines = await readApp('list', title);
-  return lines && { from: lines[0][1], songs: lines.filter(([what]) => what === 'song').map(([, name, artist]) => ({ title: name, artist })) };
+  return lines && { from: lines[0][1], songs: songsIn(lines) };
 }
 // The names of the playlists in its menu.
 export const readPlaylists = async () => ((await readApp('playlists')) || []).filter(([what]) => what === 'list').map(([, name]) => name);
 export const playInQueue = (title, number, wanted) => orSay(act('queue.ahk', 'play', title, String(number), wanted), { 3: 'The list is gone', 4: SONG_IS_GONE });
-export const playPlaylist = (number, name) => orSay(act('queue.ahk', 'playlist', String(number), name), { 3: 'The playlists are gone', 4: 'This playlist is gone' });
+// The songs of one of them. For that, the app opens its page.
+export const readPlaylist = async (number, name) => songsIn((await readApp('songs', String(number), name)) || []);
+const LIST_IS_GONE = { 3: 'This playlist is gone', 4: 'This playlist is gone' };
+export const playPlaylist = (number, name) => orSay(actWithin(PAGE_TAKES_MS, 'queue.ahk', 'playlist', String(number), name), LIST_IS_GONE);
+export const playInPlaylist = (number, name, song, title) => orSay(actWithin(PAGE_TAKES_MS, 'queue.ahk', 'start', String(number), name, String(song), title), { ...LIST_IS_GONE, 4: SONG_IS_GONE });
 
 const POWER = { 'shut-down': 'Shutting down', restart: 'Restarting', sleep: 'Going to sleep' };
 export async function power(what) {

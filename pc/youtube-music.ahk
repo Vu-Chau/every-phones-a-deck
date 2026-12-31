@@ -53,13 +53,13 @@ FromIn(parts) {
     return ""
 }
 
-; The playlists in the menu on the left, each with a button that plays it. Home and Library are entries of the
+; The playlists in the menu on the left, each with a link to its page and a button that plays it. Home and Library are entries of the
 ; same kind, but have no such button. Needs all parts, because the name is a text inside a link.
 PlaylistsIn(parts) {
     lists := [], list := 0, reads := false
     for part in parts {
         if (part.kind = 50005 && InStr(part.class, "ytmusic-guide-entry-renderer"))
-            list := {part: 0, title: ""}, reads := false
+            list := {link: part.part, part: 0, title: ""}, reads := false
         else if !list
             continue
         else if (part.kind = 50020 && reads)
@@ -77,6 +77,36 @@ PlaylistsIn(parts) {
     return lists
 }
 
+; The page of a playlist: its name, and its songs with their play buttons. Each has a title, an artist and
+; sometimes an album. A song that YouTube Music can't play has no button. Below them are suggestions, which don't
+; belong to it. Needs all parts too.
+OnePlaylistIn(parts) {
+    name := "", songs := [], song := 0, reads := ""
+    for part in parts {
+        if (part.kind = 50020 && name = "" && InStr(part.class, "ytmusic-responsive-header-renderer"))
+            name := Clean(part.name)
+        else if (name = "")
+            continue
+        else if InStr(part.class, "ytmusic-shelf-renderer")
+            break
+        else if (part.kind = 50000 && InStr(part.class, "ytmusic-item-thumbnail-overlay-renderer"))
+            songs.Push(song := {part: part.part, title: "", artist: ""}), reads := ""
+        else if !song
+            continue
+        else if InStr(part.class, "ytmusic-responsive-list-item-renderer")
+            reads := part.class ~= "^title " ? "title" : InStr(part.class, "complex-string") && song.artist = "" ? "artist" : ""
+        else if (part.kind = 50020 && reads != "")
+            song.%reads% .= part.name
+    }
+    named := []
+    for song in songs {
+        song.title := Clean(song.title), song.artist := Clean(RegExReplace(song.artist, "\s*•\s*$"))
+        if (song.title != "")
+            named.Push(song)
+    }
+    return {name: name, songs: named}
+}
+
 ; The button that opens this menu when the window is too narrow for it.
 MenuIn(parts) {
     for part in parts
@@ -85,14 +115,15 @@ MenuIn(parts) {
     return 0
 }
 
-; Presses the one with this title. It can be there twice, and the list can have moved since someone read it, so
-; it takes the nearest one.
-PressNearest(list, number, title) {
+; The one with this title, or 0. It can be there twice, and the list can have moved since someone read it, so it
+; takes the nearest one.
+NearestIn(list, number, title) {
     best := 0
     for one in list
         if (one.title == title && (!best || Abs(A_Index - number) < Abs(best - number)))
             best := A_Index
-    return best && Press(list[best].part)
+    return best ? list[best] : 0
 }
+PressNearest(list, number, title) => (one := NearestIn(list, number, title)) && Press(one.part)
 
 Clean(text) => SubStr(Trim(RegExReplace(text, "\s+", " ")), 1, 200)

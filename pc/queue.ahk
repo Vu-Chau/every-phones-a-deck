@@ -10,6 +10,8 @@
 ;   queue.ahk play <now> <number> <title>  plays the song with that number, if it still has that title
 ;   queue.ahk playlists                    writes "list <tab> name" for each playlist
 ;   queue.ahk playlist <number> <name>     plays the playlist with that number, if it still has that name
+;   queue.ahk songs <number> <name>        opens its page instead, and writes "song ..." for each like "list" does
+;   queue.ahk start <number> <name> <song's number> <title>    plays the playlist from that song on
 ; Exit codes: 0 = done, 2 = not understood, 3 = there is no such list, 4 = that one is no longer in it.
 OnError((*) => ExitApp(9))                                     ; and no window with an error
 what := A_Args.Length ? A_Args[1] : "", count := A_Args.Length
@@ -29,8 +31,17 @@ else if (what = "playlists" && count = 1 && found := FindPlaylists()) {
     if !PressNearest(found.lists, Integer(A_Args[2]), A_Args[3])
         ExitApp 4
     ShowSong(found.window)
+} else if (what = "songs" && count = 3 && IsInteger(A_Args[2]) && found := OpenPlaylist(Integer(A_Args[2]), A_Args[3])) {
+    lines := ""
+    for song in found.songs
+        lines .= "song`t" song.title "`t" song.artist "`n"
+    FileAppend lines, "*", "UTF-8-RAW"
+} else if (what = "start" && count = 5 && IsInteger(A_Args[2]) && IsInteger(A_Args[4]) && found := OpenPlaylist(Integer(A_Args[2]), A_Args[3], A_Args[5])) {
+    if !PressNearest(found.songs, Integer(A_Args[4]), A_Args[5])
+        ExitApp 4
+    ShowSong(found.window)
 } else
-    ExitApp what ~= "^(list|play|playlists|playlist)$" ? 3 : 2
+    ExitApp what ~= "^(list|play|playlists|playlist|songs|start)$" ? 3 : 2
 
 ; The app can have several windows. The right one has this title in the bar at its bottom.
 FindQueue(title) {
@@ -61,11 +72,40 @@ FindPlaylists() {
                 continue
             lists := PlaylistsIn(read.parts)
             if lists.Length
-                return {lists: lists, window: window}
+                return {lists: lists, window: window, page: OnePlaylistIn(read.parts), address: AddressOf(read.page)}
             if (!opened && latest - A_TickCount < 2500)          ; still nothing, so it is probably closed
                 opened := Press(MenuIn(read.parts))
         }
         Sleep 250
+    }
+    return 0
+}
+
+; Opens the page of a playlist and waits for its songs. For a moment, the page can still have the songs of the
+; one before. So it needs the right name, another address, and the same songs twice in a row. When someone
+; chooses a song, that page is mostly still open.
+OpenPlaylist(number, name, title := "") {
+    found := FindPlaylists()
+    if !found
+        return 0
+    if (title != "" && found.page.name == name && NearestIn(found.page.songs, 1, title))
+        return {songs: found.page.songs, window: found.window}
+    before := found.page.name = "" ? "" : found.address
+    wanted := NearestIn(found.lists, number, name)
+    if !(wanted && Press(wanted.link))
+        return 0
+    started := A_TickCount, last := ""
+    while (A_TickCount < started + 6000) {
+        Sleep 250
+        read := ReadPage(found.window, true)
+        if !read
+            continue
+        page := OnePlaylistIn(read.parts), titles := ""
+        for song in page.songs
+            titles .= song.title "`n"
+        same := titles != "" && titles == last, last := titles
+        if (same && page.name == name && (AddressOf(read.page) !== before || A_TickCount > started + 1200))
+            return {songs: page.songs, window: found.window}
     }
     return 0
 }

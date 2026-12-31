@@ -130,6 +130,10 @@ body {
 .player.queue > .songs { grid-area: 1 / 2 / -1 / -1; }
 .player.queue .song .picture { display: none; }
 .player.queue .song .names { grid-column: 1 / -1; }
+/* Play from the start, above the songs of a playlist. */
+.player.queue .song.first .picture { display: grid; width: auto; padding-left: .6rem; }
+.player.queue .song.first .picture svg { width: 1.6rem; height: 1.6rem; }
+.player.queue .song.first .names { grid-column: 2; }
 .player.queue .song.plays { background: var(--paper); color: var(--ink); }
 
 /* Names stop running while the screen is dark. */

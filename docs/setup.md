@@ -159,10 +159,17 @@ The deck keeps these songs on your PC only. You choose what is in the list: clic
 
 ![The buttons on the phone. In the wide music player is a list with the names of playlists. On the left is an arrow to go back, and the words Your playlists](playlists.png)
 
-- **Tap a playlist** to play it from the start. It plays in the window that is already open.
+- **Tap a playlist** to open it. That takes about three seconds, and the window on the PC shows it too.
 - **Tap the arrow on the left** to go back to the songs.
 
-These are the playlists in the menu on the left side of YouTube Music. Right after you open it, that menu needs a few seconds. The deck reads their names when you hold the player, and doesn't keep them.
+Then you see what is in it:
+
+![The buttons on the phone. In the wide music player is a list that begins with Play from the start, and then has songs with their artists. On the left is an arrow to go back, and the name of the playlist](playlist-songs.png)
+
+- **Tap Play from the start,** or the song to begin with. The rest of the playlist follows.
+- **Tap the arrow** to choose another playlist.
+
+These are the playlists in the menu on the left side of YouTube Music. Right after you open it, that menu needs a few seconds. The deck reads the names and songs when you ask for them, and doesn't keep them. Of a long playlist, it shows the songs that YouTube Music loads at first.
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. You can also make it [larger or smaller](#5-choose-your-buttons). It needs a width of two, and then leaves out the cover. When it is two high, the cover is back, and larger.
 

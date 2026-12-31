@@ -119,7 +119,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
   }
 
   // The songs to choose from. A finger scrolls through them when they don't all fit.
-  let queue; // { kind, list, at }, while the ones that come next are shown, or the playlists
+  let queue; // { kind, from, list, at, before }, while the songs that come next are shown, or the playlists
   let closing;
   let shownSongs = '';
   let tiles = new Map(); // id -> { tile, say }
@@ -147,6 +147,7 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     tiles = new Map(list.map((song) => {
       const tile = Object.assign(make('button', 'song'), { type: 'button' });
       tile.dataset.what = song.id;
+      tile.classList.toggle('first', song.id === 'whole'); // no song, so it looks different
       const picture = make('span', 'picture');
       picture.append(iconOf({ picture: song.id === 'open' && now.logo, icon: song.icon || 'music' }));
       if (song.cover) {
@@ -193,19 +194,22 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     drawSongs();
     closeLater();
   }
-  async function openPlaylists() {
-    const line = (label) => ({ kind: 'playlists', list: [{ id: 'play', label, icon: 'music' }] }); // 'play' does nothing here
-    const mine = line('Reading your playlists…');
-    queue = mine;
-    from.textContent = '';
+  function showPlaylists(next) {
+    queue = { kind: 'playlists', ...next };
+    from.textContent = queue.from || '';
     drawSongs();
+    songs.scrollTop = queue.scrolled || 0;
+    closeLater();
+    return queue;
+  }
+  async function openPlaylists() {
+    const line = (label) => showPlaylists({ list: [{ id: 'play', label, icon: 'music' }] }); // 'play' does nothing here
+    const mine = line('Reading your playlists…');
     const answer = await onPress('playlists');
     if (queue !== mine) return; // someone went back, or a song plays now
-    queue = answer?.list ? { kind: 'playlists', list: answer.list } : line(answer?.message || 'The PC doesn’t answer');
-    from.textContent = answer?.from || '';
-    drawSongs();
-    songs.scrollTop = 0;
-    closeAfter(answer?.list ? QUEUE_CLOSES_AFTER_MS : ANSWER_MS);
+    if (answer?.list) return void showPlaylists(answer);
+    line(answer?.message || 'The PC doesn’t answer');
+    closeAfter(ANSWER_MS);
   }
   async function openQueue() {
     titleLine.show('Reading the playlist…', { names: 'shrink' });
@@ -223,10 +227,13 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     closeLater();
   }
   async function choose(what) {
-    if (what === 'back') return closeQueue();
+    const mine = queue;
+    if (what === 'back') return mine.before ? showPlaylists(mine.before) : closeQueue();
     if (what === 'play') return undefined; // between two songs
     const answer = await onPress(what);
-    if (answer && !answer.message && queue?.kind === 'queue') closeQueue(); // the playlists go when a song plays
+    if (queue !== mine) return undefined; // someone went back meanwhile
+    if (answer?.list) return showPlaylists({ ...answer, before: { ...mine, scrolled: songs.scrollTop } }); // the songs of a playlist
+    if (answer && !answer.message && mine.kind === 'queue') closeQueue(); // the playlists go when a song plays
     return undefined;
   }
   songs.addEventListener('scroll', closeLater);

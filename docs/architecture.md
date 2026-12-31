@@ -224,7 +224,33 @@ flowchart TD
 
 ### All playlists
 
-While the app is open and nothing plays, holding the player asks for `playlists`. `pc/queue.ahk` finds them in the menu of the app's window, where each has its own play button, and presses that one. So this needs no address and no other window. `src/queue.js` gives the phone the names as p0, p1, p2 …, as it does with songs.
+While the app is open and nothing plays, holding the player asks for `playlists`. `pc/queue.ahk` finds them in the menu of the app's window, where each has a link to its page and its own play button. So this needs no address and no other window. `src/queue.js` gives the phone the names as p0, p1, p2 …, as it does with songs.
+
+```mermaid
+sequenceDiagram
+  participant Phone
+  participant Deck as src/queue.js
+  participant App as pc/queue.ahk and the app's window
+  Phone->>Deck: playlists
+  Deck->>App: playlists
+  App-->>Phone: the names, as p0, p1 …
+  Phone->>Deck: p3
+  Deck->>App: songs 4 "its name"
+  Note over App: opens the page of the playlist
+  App-->>Phone: "Play from the start", and the songs as s0, s1 …
+  alt Play from the start
+    Phone->>Deck: whole
+    Deck->>App: playlist 4 "its name"
+  else a song
+    Phone->>Deck: s7
+    Deck->>App: start 4 "its name" 8 "the song's title"
+  end
+  Note over App: presses the play button
+```
+
+- **The page changes in steps.** For a moment, it still has the songs of the playlist before. So the script waits for the right name, another address and the same songs twice in a row.
+- **The suggestions below a playlist don't belong to it.** They begin at another kind of heading, and the script stops there.
+- **A tap only counts while nothing plays,** so a list that is still open can't stop a song that started meanwhile.
 
 - **The names are texts inside a link,** which Windows usually leaves out for programs that read a page. `PartsOf` with `whole` asks for them too.
 - **After pressing, the script opens the page of the song** if the app doesn't, because only there the window has an address for the last songs.

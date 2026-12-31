@@ -1,9 +1,9 @@
 import { MICROPHONES, RECENT_FILE, SPEAKERS_FILE, TIMER_FILE, WEATHER_FILE } from './config.js';
 import { shown } from './layout.js';
 import { createMusic } from './music.js';
-import { announce, goTo, NO_SPEAKERS, playInQueue, playPlaylist, playSong, power as goOff, readPlaylists, readQueue, setVolume, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warn, watch } from './pc.js';
+import { announce, goTo, NO_SPEAKERS, playInPlaylist, playInQueue, playPlaylist, playSong, power as goOff, readPlaylist, readPlaylists, readQueue, setVolume, simple, start, switchMicrophone, toggleMicrophones, toggleScreen, useSpeakers, warn, watch } from './pc.js';
 import { createPower } from './power.js';
-import { createPlaylists, createQueue, isInQueue, isPlaylist } from './queue.js';
+import { createPlaylists, createQueue, isInPlaylists, isInQueue } from './queue.js';
 import { createRecent } from './recent.js';
 import { createSpeakers } from './speakers.js';
 import { createTimer } from './timer.js';
@@ -82,7 +82,7 @@ let showMusic = () => {};
 const recent = createRecent({ file: RECENT_FILE });
 const music = createMusic({ show: (look) => showMusic(look), program: PLAYER, recent });
 const queue = createQueue({ read: readQueue, play: playInQueue, resume: () => simple('play') });
-const playlists = createPlaylists({ read: readPlaylists, play: playPlaylist });
+const playlists = createPlaylists({ read: readPlaylists, open: readPlaylist, play: playPlaylist, playFrom: playInPlaylist });
 let opening = false;
 async function openMusic(work) {
   if (opening) return 'Already opening it';
@@ -98,7 +98,7 @@ async function playMusic(what) {
   if (what === 'queue') return queue.list(music.now());
   if (isInQueue(what)) return queue.choose(what, music.now());
   if (what === 'playlists') return music.canChoose() ? playlists.list() : 'A song plays already';
-  if (isPlaylist(what)) return openMusic(() => playlists.choose(what));
+  if (isInPlaylists(what)) return music.canChoose() ? openMusic(() => playlists.choose(what)) : 'A song plays already';
   if (what === 'open') return openMusic((says) => start('youtube-music', says));
   const song = what === 'liked' ? { list: 'LM' } : recent.find(what);
   return song ? openMusic((says) => playSong('youtube-music', song, says)) : 'This song is gone';
