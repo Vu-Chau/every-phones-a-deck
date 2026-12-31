@@ -347,7 +347,7 @@ While the PC is off, the phone says "Waiting for the PC". With the Android app f
 
 ![The phone says Waiting for the PC, over the greyed out buttons, and has a large yellow button Turn on the PC](turn-on.png)
 
-Tap it, wait a minute or two, and sign in to Windows. Then your buttons come back. If the phone's screen is black, tap it first.
+Tap it, and sign in to Windows when the PC is on. Your buttons come back a few minutes later, because Windows takes its time to start programs such as the deck. If the phone's screen is black, tap it first.
 
 **What you need**
 
@@ -362,7 +362,7 @@ Tap it, wait a minute or two, and sign in to Windows. Then your buttons come bac
 2. **In Windows.** Click the Start button with the right mouse button and choose **Device Manager**. Under **Network adapters**, double-click the one for your cable. Under **Power Management**, tick **Allow this device to wake the computer**. Under **Advanced**, switch on **Wake on Magic Packet**, and **Shutdown Wake-On-Lan** if it is there.
 3. **Fast startup.** In the old Control Panel, open **Power Options**, then **Choose what the power buttons do**, and take the tick from **Turn on fast startup**, if there is one.
 
-Some PCs only wake from sleep, and never after a shutdown. Windows itself promises no more than that.
+On our own PC, with an MSI board and a network cable, it works after a full shutdown. Some PCs only wake from sleep, and Windows itself promises no more than that.
 
 The signal goes to your own network only, not to the internet. It can turn a PC on and nothing else. Every device on your Wi-Fi could send one, with or without the deck.
 

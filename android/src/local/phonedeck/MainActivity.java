@@ -116,7 +116,7 @@ public final class MainActivity extends Activity {
     private void drawWaiting() {
         boolean starting = SystemClock.elapsedRealtime() - asked < PATIENCE_MS;
         if (noWifi) says.setText("The phone isn't on your Wi-Fi\n\nIt needs your Wi-Fi at home to turn on the PC.");
-        else if (starting) says.setText("Turning on the PC\n\nThis can take a minute or two. Sign in to Windows, and your buttons come back.");
+        else if (starting) says.setText("Turning on the PC\n\nSign in to Windows when it is on. Your buttons can take a few minutes to come back.");
         else says.setText("Waiting for the PC\n\nThe deck comes by itself when the PC is on and the phone is on the cable or on your Wi-Fi.");
         turnOn.setVisibility(pc.isKnown() && !starting ? View.VISIBLE : View.GONE);
     }
