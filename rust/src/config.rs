@@ -21,7 +21,10 @@ pub struct Config {
     pub microphones: Vec<Microphone>,
     /// Google's tool to talk to the phone.
     pub adb: PathBuf,
+    /// Google's tools to build the app for the phone.
     pub android: PathBuf,
+    /// What builds the deck itself.
+    pub cargo: PathBuf,
 }
 
 fn variable(name: &str) -> Option<String> {
@@ -55,6 +58,7 @@ impl Config {
             port: variable("DECK_PORT").and_then(|port| port.parse().ok()).unwrap_or(8484),
             home: variable("DECK_HOME").map(PathBuf::from).or(place("deck")).unwrap_or(root.join("installed")),
             adb: place("adb").unwrap_or(root.join("downloads").join("platform-tools").join("adb.exe")),
+            cargo: place("cargo").unwrap_or("cargo".into()),
             android: place("android").unwrap_or(root.join("downloads").join("android-sdk")),
             microphones: microphones.filter_map(|one| Some(Microphone { name: one["name"].as_str()?.into(), part: one["match"].as_str()?.into() })).collect(),
             root,

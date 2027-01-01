@@ -1,7 +1,7 @@
 // The microphones and speakers that Windows knows, and the PC's volume.
 use crate::util::{spawn, Locked};
 use std::sync::{Arc, Mutex, OnceLock};
-use windows::core::{implement, interface, IUnknown, IUnknown_Vtbl, Result, GUID, HRESULT, HSTRING, PCWSTR};
+use windows::core::{implement, interface, IUnknown, Result, GUID, HRESULT, HSTRING, PCWSTR};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Foundation::PROPERTYKEY;
 use windows::Win32::Media::Audio::Endpoints::{IAudioEndpointVolume, IAudioEndpointVolumeCallback, IAudioEndpointVolumeCallback_Impl};

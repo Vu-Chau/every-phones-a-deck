@@ -8,16 +8,20 @@ use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
 
-const TOOL_PORT: u16 = 5037;
 const RETRY: Duration = Duration::from_secs(5);
 const PAGE_RETURNS: Duration = Duration::from_secs(8); // an open page tries again every few seconds
+
+/// The tool itself can be told to use another port, in the same way.
+fn tool_port() -> u16 {
+    std::env::var("ANDROID_ADB_SERVER_PORT").ok().and_then(|port| port.parse().ok()).unwrap_or(5037)
+}
 
 // ---- Talking to the tool. Each question has four digits with its length before it. The answer begins with OKAY or FAIL.
 
 struct Tool(TcpStream);
 impl Tool {
     fn new(patience: Duration) -> Result<Tool, String> {
-        let stream = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, TOOL_PORT)), Duration::from_secs(2)).map_err(|_| "the phone tool doesn't run")?;
+        let stream = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, tool_port())), Duration::from_secs(2)).map_err(|_| "the phone tool doesn't run")?;
         let _ = stream.set_read_timeout(Some(patience));
         let _ = stream.set_write_timeout(Some(patience));
         Ok(Tool(stream))
@@ -56,8 +60,8 @@ pub fn ask_tool(question: &str) -> Result<String, String> {
     tool.ask(question)?;
     Ok(tool.text().unwrap_or_default())
 }
-/// Runs one of the commands below on the phone, and returns what it writes.
-fn shell(serial: &str, command: &str, patience: u64) -> Result<String, String> {
+/// Runs a command on the phone, and returns what it writes. The deck only ever sends the ones below.
+pub fn shell(serial: &str, command: &str, patience: u64) -> Result<String, String> {
     let mut tool = Tool::new(Duration::from_secs(patience))?;
     tool.ask(&format!("host:transport:{serial}"))?;
     tool.ask(&format!("shell:{command}"))?;
@@ -72,7 +76,7 @@ fn let_through(serial: &str, port: u16) -> Result<(), String> {
     tool.ask(&format!("reverse:forward:tcp:{port};tcp:{port}"))?;
     tool.accepts()
 }
-fn start_tool() -> Result<(), String> {
+pub fn start_tool() -> Result<(), String> {
     let adb = &config().adb;
     // It keeps running in the folder it was started from, and locks it. So that is its own folder, not the one of this
     // version of the deck, which gets deleted some day.
