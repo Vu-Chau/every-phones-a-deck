@@ -17,6 +17,7 @@ The programs have no paid certificate, so Windows or an antivirus program may as
 
 Also new:
 
+- **The deck is there much sooner after you sign in.** Windows started it last, after all your other programs, and on our PC that took four minutes or more. Now it has a place of its own and no longer waits for them. **Set up** changes that for you.
 - **The PC's screen can stay off.** Normally Windows turns it on for every key and every small move of the mouse. Click **PC screen** in the app on the PC and switch on **Only the phone or Esc turns it on again**. Until then, the mouse and the keyboard do nothing. [How it works](docs/setup.md#pc-screen-keep-it-off).
 
 ## 1.3.2 (31 December 2026)

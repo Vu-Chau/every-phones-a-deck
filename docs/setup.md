@@ -68,7 +68,7 @@ Don't connect the phone yet. That comes in the next step.
 1. In the project's folder on the PC, double-click **Set up**. A window with text opens. It checks everything and tells you what to do.
 2. It asks whether it may download **Google's phone tool** (8 MB), and shows a link to Google's licence. Type `y` and press Enter to accept.
 3. It puts the deck in its place. If Windows asks about access to the network, you can click Cancel: nothing on the network has to reach your PC, also not when you use Wi-Fi later.
-4. It asks whether the deck should **start whenever you sign in to Windows**. Type `y` or `n` and press Enter.
+4. It asks whether the deck should **start whenever you sign in to Windows**. Type `y` or `n` and press Enter. To change that later, double-click **Set up** again and give the other answer. The deck isn't in the list of Windows under Settings, Apps, Startup, because Windows gets to that list much later.
 5. It asks for the phone. **Connect the phone with the cable now.**
 6. The phone asks **"Allow USB debugging?"**. Tick **Always allow from this computer**, then tap **Allow**.
 
@@ -409,7 +409,7 @@ While the PC is off, the phone says "Waiting for the PC". With the Android app f
 
 ![The phone says Waiting for the PC, over the greyed out buttons, and has a large yellow button Turn on the PC](turn-on.png)
 
-Tap it, and sign in to Windows when the PC is on. Your buttons come back a few minutes later, because Windows takes its time to start programs such as the deck. If the phone's screen is black, tap it first.
+Tap it, and sign in to Windows when the PC is on. Your buttons come back soon after that. If the phone's screen is black, tap it first. Does it take minutes? Then your deck still starts the old way: double-click **Set up** again and answer `y`.
 
 **What you need**
 

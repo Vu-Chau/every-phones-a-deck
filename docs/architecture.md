@@ -638,6 +638,8 @@ The newest three versions stay on the PC, and a release deletes older ones. If a
 
 A setup from nothing goes the same way: `Set up.cmd` starts `tools/setup.ps1`, which downloads the phone tool (`tools/download.ps1`), makes the first release, starts the startup app (`tools/startup.ps1`) and waits for the phone.
 
+**With Windows, a task starts it, not the Startup folder.** Windows goes through the programs in its startup list one after another, and comes to that folder last. On our PC with many programs, that was four to five and a half minutes after the sign-in. The task "Phone deck" in the Task Scheduler doesn't wait for them. It runs with normal priority, because tasks usually get less of the processor, and so would every program that a button opens. That early there may be no taskbar yet, so the startup app tries again until its icon is there.
+
 ## Changing it
 
 You need [Rust](https://www.rust-lang.org/tools/install), and Git if you want to keep versions. The pages need neither: whoever only changes `public/` or `setup/` in a ready copy just double-clicks **Set up** again.
@@ -863,4 +865,4 @@ One button stopped, and the others work? Look at [what breaks most easily](depen
 Two things that are easy to forget:
 
 - **`127.0.0.1` in scripts, not `localhost`.** Windows first tries another address for `localhost`, and some programs then wait too long.
-- **Shortcuts made from inside a packaged app** can end up in a private copy of the Startup folder, where they do nothing. Run `tools/startup.ps1` from a normal window.
+- **Shortcuts made or deleted from inside a packaged app** can end up in a private copy of the Start menu, where they do nothing. Run `tools/startup.ps1` from a normal window.

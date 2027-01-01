@@ -44,7 +44,8 @@ pub fn run() {
     let current = std::fs::read_to_string(config.home.join("current.txt")).ok().map(|text| text.trim().to_string());
     need("A release", current, "double-click \"Set up.cmd\"");
     let startup = PathBuf::from(std::env::var("APPDATA").unwrap_or_default()).join("Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Phone deck.lnk");
-    may("Starts with Windows", there(startup), "run tools\\startup.ps1");
+    let task = output("schtasks.exe", &["/query", "/tn", "\\Phone deck", "/xml"], here).ok().filter(|says| !says.contains("<Enabled>false</Enabled>")).map(|_| "right at the sign-in".to_string());
+    may("Starts with Windows", task.or_else(|| there(startup)), "double-click \"Set up.cmd\" and answer y");
     need("The deck is running", Some(version_on(config.port)).filter(|version| !version.is_empty()), &format!("open {}", config.home.join(STARTER).display()));
     may("Names of the microphones", (!config.microphones.is_empty()).then(String::new), "only for the Switch microphone button");
 

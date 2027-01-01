@@ -17,7 +17,7 @@ Two small libraries from other people are inside the program: Microsoft's own on
 | **Google's phone tool** (`adb`) | Brings the page to the phone, over the cable or the Wi-Fi | `rust/src/phone.rs`, `rust/src/wifi.rs` |
 | **An Android phone** with our app, or with Chrome | Shows the buttons. Our app needs Android 11 or newer. | `android/`, `public/` |
 | **Edge** | Shows the app on the PC where you choose the buttons | `rust/src/starter.rs`, `setup/` |
-| **The Startup folder** of Windows | Starts the deck after you sign in | `tools/startup.ps1` |
+| **The Task Scheduler** of Windows | Starts the deck when you sign in. Where nobody may make a task, the Startup folder does it. | `tools/startup.ps1` |
 
 ## What each button needs
 

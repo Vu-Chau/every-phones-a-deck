@@ -9,6 +9,7 @@ use crate::local::version_on;
 use crate::programs::run as open;
 use crate::ui::{program, register, wide};
 use crate::util::{log, log_to, now, sha256, Locked};
+use std::cell::Cell;
 use std::os::windows::io::AsRawHandle;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -232,6 +233,8 @@ struct Icon {
     window: HWND,
     picture: HICON,
     version: String,
+    /// Right after someone signs in, there may be no taskbar yet, or it is too busy to take the icon.
+    shown: Cell<bool>,
 }
 fn copy<const MOST: usize>(text: &str) -> [u16; MOST] {
     let mut all = [0; MOST];
@@ -247,17 +250,21 @@ impl Icon {
             let size = GetSystemMetrics(SM_CXSMICON);
             LoadImageW(None, &file, IMAGE_ICON, size, size, LR_LOADFROMFILE).map(|picture| HICON(picture.0)).or_else(|_| LoadIconW(None, IDI_APPLICATION)).unwrap_or_default()
         };
-        let icon = Icon { window, picture, version: String::new() };
-        icon.say(NIM_ADD, |_| {});
+        let icon = Icon { window, picture, version: String::new(), shown: Cell::new(false) };
+        icon.show();
         icon
+    }
+    /// A busy taskbar can say no although it took the icon. Then it can be changed, and is there.
+    fn show(&self) {
+        self.shown.set(self.say(NIM_ADD, |_| {}) || self.say(NIM_MODIFY, |_| {}));
     }
     fn name(&self) -> String {
         format!("Phone deck {}", self.version).trim_end().into()
     }
-    fn say(&self, what: NOTIFY_ICON_MESSAGE, change: impl FnOnce(&mut NOTIFYICONDATAW)) {
+    fn say(&self, what: NOTIFY_ICON_MESSAGE, change: impl FnOnce(&mut NOTIFYICONDATAW)) -> bool {
         let mut data = NOTIFYICONDATAW { cbSize: size_of::<NOTIFYICONDATAW>() as u32, hWnd: self.window, uID: 1, uFlags: NIF_MESSAGE | NIF_ICON | NIF_TIP, uCallbackMessage: CLICKED, hIcon: self.picture, szTip: copy(&self.name()), ..Default::default() };
         change(&mut data);
-        let _ = unsafe { Shell_NotifyIconW(what, &data) };
+        unsafe { Shell_NotifyIconW(what, &data) }.as_bool()
     }
     fn runs(&mut self, version: &str) {
         self.version = version.into();
@@ -355,7 +362,7 @@ pub fn run() -> ! {
                 Wish::Restart => keeper.restart(),
                 Wish::Pause => keeper.pause(),
                 Wish::Log => { open("notepad.exe", &format!("\"{}\"", home.join("data").join("deck.log").display()), None); }
-                Wish::Icon => keeper.around.icon.iter().for_each(|icon| icon.say(NIM_ADD, |_| {})),
+                Wish::Icon => keeper.around.icon.iter().for_each(Icon::show),
                 Wish::Close | Wish::Menu => {
                     keeper.around.stop();
                     drop(keeper.around.icon.take());
@@ -371,7 +378,11 @@ pub fn run() -> ! {
             let _ = Command::new(&own).current_dir(&home).spawn();
             std::process::exit(0);
         }
-        let wait = keeper.check(now()).clamp(0, LATE) as u32;
+        let mut wait = keeper.check(now()).clamp(0, LATE) as u32;
+        if let Some(icon) = keeper.around.icon.as_ref().filter(|icon| !icon.shown.get()) {
+            icon.show();
+            wait = wait.min(1000);
+        }
         let handles: Vec<HANDLE> = [Some(changes), keeper.around.child.as_ref().map(|child| HANDLE(child.as_raw_handle()))].into_iter().flatten().collect();
         unsafe {
             if MsgWaitForMultipleObjects(Some(&handles), false, wait, QS_ALLINPUT) == WAIT_OBJECT_0 {

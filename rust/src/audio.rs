@@ -209,19 +209,22 @@ pub fn follow(names: Vec<String>, tell: impl Fn(&Sound) + Send + 'static) {
         let (send, changes) = std::sync::mpsc::channel();
         let send = Mutex::new(send);
         let call: Call = Arc::new(move |change| { let _ = send.hold().send(change); });
-        let _told = devices().ok().map(|all| {
-            let told: IMMNotificationClient = OnDevices(call.clone()).into();
-            let _ = unsafe { all.RegisterEndpointNotificationCallback(&told) };
-            (all, told)
-        });
+        let register = || -> Result<_> {
+            let (all, told): (_, IMMNotificationClient) = (devices()?, OnDevices(call.clone()).into());
+            unsafe { all.RegisterEndpointNotificationCallback(&told) }?;
+            Ok((all, told))
+        };
+        let mut told = None;
         let (mut sound, mut said) = (Sound::default(), Sound::default());
         let (mut mics, mut out): (Vec<Followed>, Option<Followed>) = (vec![], None);
         let (mut anew, mut again) = (true, 0);
         loop {
             if anew {
-                // While one is plugged in or out, Windows can't say for a moment. Then it looks once more.
+                // While one is plugged in or out, or right after the sign-in, Windows can't say for a moment. Then it
+                // looks once more.
+                told = told.or_else(|| register().ok());
                 let all = active(MICROPHONES).and_then(|all| all.iter().map(|one| Followed::new(one, &call)).collect());
-                let ok = all.is_ok();
+                let ok = all.is_ok() && told.is_some();
                 mics = all.unwrap_or_default();
                 out = speakers().and_then(|one| Followed::new(&one, &call)).ok();
                 sound.default = usual_microphone(&names).to_string();
