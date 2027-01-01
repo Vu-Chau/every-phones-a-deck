@@ -725,6 +725,7 @@ This is for milestones, not for every change. The number is `version` in `rust/C
    cargo build --release --bins --manifest-path rust/Cargo.toml --target-dir build/rust
    git -c core.autocrlf=false archive --format=zip --output=build/phone-deck.zip --add-file=build/rust/release/phone-deck.exe --add-file=build/rust/release/phone-deck-starter.exe --add-file=build/rust/release/deck-tool.exe HEAD
    ```
+   The programs hold the name of the folder where Rust keeps the libraries. If your own name is in it, as in `C:\Users\…\.cargo`, set `CARGO_HOME` to another folder before you build.
 3. Extract it into an empty folder and try **Set up** there, with `DECK_HOME`, `DECK_PORT` and `DECK_SHORTCUTS` as under [Other places](#other-places): without the last one, it would change the shortcuts of your own deck. Then do the same in a folder with the last version, over its files, because that is how people update.
 4. Publish it, with the text for this version from `CHANGELOG.md` in `build/notes.md`:
    ```

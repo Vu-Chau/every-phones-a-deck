@@ -62,7 +62,7 @@ fn build(root: &Path) -> PathBuf {
     }
     let (source, target) = (source.to_string_lossy().into_owned(), root.join("build").join("rust").to_string_lossy().into_owned());
     let cargo = |words: &[&str]| output(&config().cargo, &[words, &["--manifest-path", &source, "--target-dir", &target]].concat(), root);
-    println!("Testing and building it. This takes a minute or two.");
+    println!("Testing and building it. The first time takes about five minutes, later it is faster.");
     if let Err(problem) = cargo(&["test", "--lib"]) {
         stop(&format!("The tests fail, so there is no release.\n{problem}"));
     }

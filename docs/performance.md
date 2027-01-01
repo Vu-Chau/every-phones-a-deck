@@ -84,7 +84,7 @@ By hand:
 |---|---|---|---|---|
 | 10 | Reading the songs that come next | 461 ms; the list of all playlists 1410 ms | 331 ms; 1221 ms | Once each, while the same music was loaded. Most of it is waiting for YouTube Music's page, so take these as about the same. |
 | 11 | From another song to the player | not measured | not measured | |
-| 12 | Size on the disk | 2 MB, and before that Node.js (85 MB) and AutoHotkey (9 MB) | 2 MB, and nothing before that | The folders in the Explorer |
+| 12 | Size on the disk | 2 MB, and before that Node.js (85 MB) and AutoHotkey (9 MB) | 4 MB, and nothing before that | The unpacked download. Much of the new one is the source, which isn't needed to run it. |
 | 13 | The phone | 64 MB of memory; 16 ms in the middle and 36 ms for the slow ones to draw, and about half of the pictures were later than Android wants | not measured again | On the Galaxy A70. The page and the app are the same in both. |
 
 **Why it is faster:** the old version started a small script for each tap. Other scripts looked at Windows every 0.3 to 0.7 seconds, so a button showed a change only after the next look. The new one is already running when a tap comes, and Windows calls it when something changes. That way of working isn't a secret of Rust. By our own estimate, the old version could have come down to about 45 ms in row 5 without Rust, by looking right after each tap. Nobody built that. What Rust adds is mainly that one small program does everything.
