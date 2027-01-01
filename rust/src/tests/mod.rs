@@ -1,5 +1,7 @@
 // Tests that need more than one part, or look at the whole project.
+mod looks;
 mod server;
+mod whole;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering::SeqCst};

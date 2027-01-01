@@ -3,7 +3,7 @@
 #   tools\download.ps1 app-tools    only for building the Android app
 param([Parameter(Mandatory)][ValidateSet('phone-tool', 'app-tools')][string]$What)
 $ErrorActionPreference = 'Stop'
-$places = node "$PSScriptRoot\places.js" | ConvertFrom-Json
+$places = & "$PSScriptRoot\deck.ps1" places | ConvertFrom-Json
 $packages = @{
   'phone-tool' = @(
     @{ File = 'platform-tools_r37.0.3-win.zip'; Bytes = 8188601; Hash = '89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d'; To = Split-Path $places.adb }

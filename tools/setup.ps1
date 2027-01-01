@@ -33,56 +33,48 @@ function Wait-ForPhone([string]$Adb) {
 }
 
 try {
-  Say "`n1. Node.js" 'White'
-  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Stop-Here "Node.js is missing. Install the LTS version from https://nodejs.org, then double-click this file again." }
-  if ([int](node -p 'process.versions.node.split(\".\")[0]') -lt 20) { Stop-Here "This Node.js is too old. Install the LTS version from https://nodejs.org, then double-click this file again." }
-  Say "Ready ($(node --version))." 'Green'
-  $places = node tools/places.js | ConvertFrom-Json
+  $deck = "$PSScriptRoot\deck.ps1"
+  $places = & $deck places | ConvertFrom-Json
   if (-not $places) { Stop-Here 'The project can not start. The lines above say why.' }
 
   if ($Wifi) {
-    Say "`n2. The phone" 'White'
+    Say "`n1. The phone" 'White'
     if (-not $places.adbReady -or -not (Test-Path "$($places.deck)\current.txt")) { Stop-Here 'Double-click "Set up.cmd" first.' }
     if (-not (Wait-ForPhone $places.adb)) { Stop-Here 'No phone yet. Double-click this file again when it is connected.' }
-    Say "`n3. Wi-Fi" 'White'
-    node tools/wifi.js
+    Say "`n2. Wi-Fi" 'White'
+    & $deck wifi
     if ($LASTEXITCODE) { Stop-Here 'It does not work over Wi-Fi yet. The lines above say why.' }
     Say "`nDone." 'Green'
     exit
   }
 
   if ($App) {
-    Say "`n2. Google's Android build tools" 'White'
+    Say "`n1. Google's Android build tools" 'White'
     & "$PSScriptRoot\download.ps1" app-tools
-    Say "`n3. The phone" 'White'
+    Say "`n2. The phone" 'White'
     if (-not $places.adbReady) { Stop-Here 'Double-click "Set up.cmd" first.' }
     if (-not (Wait-ForPhone $places.adb)) { Stop-Here 'No phone yet. Double-click this file again when it is connected.' }
-    Say "`n4. The app" 'White'
-    node tools/app.js
+    Say "`n3. The app" 'White'
+    & $deck app
     if ($LASTEXITCODE) { Stop-Here 'The app is not on the phone. The lines above say why.' }
     Say "`nDone." 'Green'
     exit
   }
 
-  Say "`n2. AutoHotkey" 'White'
-  if (-not $places.ahkReady) { Stop-Here "AutoHotkey is missing. Install version 2 from https://www.autohotkey.com, then double-click this file again." }
-  Say 'Ready.' 'Green'
-
-  Say "`n3. Google's phone tool" 'White'
+  Say "`n1. Google's phone tool" 'White'
   & "$PSScriptRoot\download.ps1" phone-tool
 
-  Say "`n4. The deck" 'White'
+  Say "`n2. The deck" 'White'
   if (Test-OpenToOthers $PWD.Path) {
     Say 'Every account on this PC can change this folder, and with it what the deck does.' 'Yellow'
     Say "If someone else has an account here, close this window, move the folder to $env:USERPROFILE and double-click this file there." 'Yellow'
   }
-  Say 'Testing it on this PC. This takes a moment.'
-  node tools/release.js --from-setup
+  & $deck release --from-setup
   if ($LASTEXITCODE -and -not (Test-Path "$($places.deck)\current.txt")) { Stop-Here 'The deck is not ready. The lines above say why.' }
   $always = (Read-Host 'Start the deck by itself whenever you sign in to Windows? (y/n)') -match '^y'
   & "$PSScriptRoot\startup.ps1" -NotWithWindows:(-not $always)
 
-  Say "`n5. The phone" 'White'
+  Say "`n3. The phone" 'White'
   if (-not (Wait-ForPhone $places.adb)) { Stop-Here 'No phone yet. That is fine: connect it later, and the deck opens on it by itself.' }
   Say "`nDone. The buttons appear on the phone within about ten seconds." 'Green'
   Say 'To choose what each button does, click the icon with four coloured squares near the clock.' 'Green'

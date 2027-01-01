@@ -246,6 +246,17 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 
     #[test]
+    fn every_weather_has_an_icon_on_the_page() {
+        let icons = std::fs::read_to_string(crate::tests::project().join("public").join("icons.js")).unwrap();
+        for kind in [Kind::Clear, Kind::Partly, Kind::Cloud, Kind::Fog, Kind::Rain, Kind::Snow, Kind::Storm] {
+            for day in [true, false] {
+                let icon = Weather { degrees: 1, kind, day, wet: false, chance: None, say: String::new() }.look().2;
+                assert!(icons.contains(&format!("\n  {icon}: ")) || icons.contains(&format!("\n  '{icon}': ")), "{icon}");
+            }
+        }
+    }
+
+    #[test]
     fn only_a_right_place_gets_in() {
         let place = check_place(&json!({ "name": " Here, Tasmania, Australia ", "latitude": -42.87936, "longitude": 147.3, "country": "AU", "from": "elsewhere", "more": 1 })).unwrap();
         assert_eq!(place.to_json(), json!({ "name": "Here, Tasmania, Australia", "latitude": -42.88, "longitude": 147.3, "country": "AU" }));

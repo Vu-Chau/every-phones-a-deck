@@ -5,7 +5,7 @@
 # Settings > Apps > Startup can also switch the first one off.
 param([switch]$Remove, [switch]$NotWithWindows)
 $ErrorActionPreference = 'Stop'
-$places = node "$PSScriptRoot\places.js" | ConvertFrom-Json
+$places = & "$PSScriptRoot\deck.ps1" places | ConvertFrom-Json
 $folder = $places.deck
 $startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Phone deck.lnk'
 $app = Join-Path ([Environment]::GetFolderPath('Programs')) 'Phone deck buttons.lnk'
@@ -14,7 +14,7 @@ if ($Remove) {
   "The phone deck no longer starts with Windows, and its app is out of the Start menu."
   return
 }
-if (-not (Test-Path "$folder\current.txt")) { throw 'Make a release first: node tools/release.js' }
+if (-not (Test-Path "$folder\current.txt")) { throw 'Make a release first: tools\deck.cmd release' }
 
 function Save-Shortcut([string]$Link, [string]$Program, [string]$Arguments, [string]$Description) {
   $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($Link)
@@ -30,7 +30,7 @@ if ($NotWithWindows) {
   if (Test-Path $startup) { Remove-Item $startup }
   $deck = "$folder\Start the deck.lnk"
 }
-Save-Shortcut $deck $places.ahk "`"$folder\phone-deck.ahk`"" 'Phone deck'
+Save-Shortcut $deck "$folder\Phone deck.exe" '' 'Phone deck'
 Save-Shortcut $app "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" "--app=http://localhost:$($places.port + 2)/" 'Choose what the buttons on the phone do'
 if ($NotWithWindows) { "To start the deck, open 'Start the deck' in $folder." } else { 'The phone deck starts with Windows.' }
 "'Phone deck buttons' is in the Start menu."
