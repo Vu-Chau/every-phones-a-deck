@@ -28,6 +28,7 @@ fn actions() -> &'static [Action] {
             Action { id: "program", label: "Program", starts: true, picture: Some("edge"), ..usual },
             Action { id: "volume", label: "Volume", chooses: true, ..usual },
             Action { id: "player", label: "Player", colour: "youtube", logo: Some("youtube-music"), long: Some("Names"), ..usual },
+            Action { id: "folder-1", label: "Folder", long: Some("Names"), ..usual },
         ]
     })
 }
@@ -457,6 +458,24 @@ fn an_open_page_hears_what_changes_and_one_connection_carries_many_taps() {
         assert!(String::from_utf8_lossy(&part[..got]).starts_with("HTTP/1.1 200 OK"));
     }
     assert_eq!(place.hand.did(), "real, real, real");
+}
+
+#[test]
+fn a_folder_brings_its_buttons_and_only_those_that_are_on_can_be_pressed() {
+    let place = Place::new();
+    let cookie = place.pair();
+    let set = |on: bool| {
+        let folder = json!({ "id": "folder-1", "on": on, "name": "Games", "inside": [{ "id": "real", "on": true, "colour": "moss" }, { "id": "slow", "on": false }] });
+        assert!(place.layout.set(&json!({ "profiles": [{ "id": "p1", "name": "Mine", "columns": 2, "rows": 1, "buttons": [folder, { "id": "quick", "on": true }] }] })));
+    };
+    set(true);
+    let folder = place.button(&cookie, "folder-1");
+    assert_eq!((folder["label"].clone(), folder["inside"].as_array().unwrap().len(), folder["names"].clone()), (json!("Games"), 1, json!("shrink")));
+    assert_eq!((folder["inside"][0]["id"].clone(), folder["inside"][0]["colour"].clone(), folder["inside"][0]["span"].clone()), (json!("real"), json!("moss"), json!(1)));
+    assert!(place.button(&cookie, "quick").get("inside").is_none());
+    assert_eq!(["real", "slow", "folder-1"].map(|id| place.press(&cookie, id).status), [200, 404, 404]);
+    set(false);
+    assert_eq!((place.press(&cookie, "real").status, place.hand.did().as_str()), (404, "real"));
 }
 
 // ---- The app on the PC

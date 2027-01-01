@@ -178,7 +178,11 @@ stateDiagram-v2
 - **`timer.json` holds the time and what was chosen last.** So a new version of the deck goes on counting. It is saved again every minute. A deck that starts and finds it older than three minutes knows that the PC was off, and forgets it.
 - **The phone's clock doesn't matter.** Each look of the button brings the PC's own time, and the panel counts with that.
 
-**Websites as apps.** Facebook and YouTube Music are websites that someone installed as an app, from Edge, Chrome or the Store. Their windows belong to the browser, so the program's name says nothing. But Windows has an id for each such app. `programs.rs` asks each browser window for its id, and the start menu for the name that belongs to it. That is also why the buttons Edge and Chrome leave these windows alone. To start one, it looks for that name in the whole start menu. That takes a while, so it remembers what it found for five minutes. When two browser profiles have the same app, Windows' own list of what was started last decides.
+**Websites in a window of their own.** Facebook, YouTube, YouTube Music, Twitch, ABC News and Gemini are websites. Someone can have installed them as an app, from Edge, Chrome or the Store. Their windows belong to the browser, so the program's name says nothing. But Windows has an id for each such app. `programs.rs` asks each browser window for its id, and the start menu for the name that belongs to it. That is also why the buttons Edge and Chrome leave these windows alone. To start one, it looks for that name in the whole start menu. That takes a while, so it remembers what it found for five minutes. When two browser profiles have the same app, Windows' own list of what was started last decides.
+
+**Most of them don't have to be installed.** When the start menu has no such app, `programs.rs` starts the browser that Windows uses for links, with `--app=` and the address, or Edge when that browser can't do it. It opens in the browser profile that was used last, so people stay signed in. The browser gives such a window an id with the address in it, such as `MSEdge.www.youtube.com_/`, and `is_window_for` looks for that. A tab in a normal window has no id of its own, so it can't be found. YouTube Music still has to be installed, because its lists need more than a window.
+
+**Claude** has windows that look like those of a browser, but its own program's name. `App` in `programs.rs` is for such programs: it finds the window by the file, and starts it by its name in the start menu, wherever it is.
 
 ### A screen that stays off
 
@@ -337,6 +341,21 @@ A saved layout has a button on one spot only, its top left one. The other spots 
 - **At the right and the bottom edge,** a button grows to the left and up.
 
 `test/spans.test.js` makes 2000 made-up changes in a row and checks after each that no button is lost, covered or too small. It is the only test that needs [Node.js](https://nodejs.org), and only whoever changes that file needs it.
+
+## Folders
+
+A folder is a button with other buttons in it. `ACTIONS` has four, `folder-1` to `folder-4`, and they do nothing by themselves. In `layout.json`, such a button has `name` and `inside`, a list of buttons with the same choices as any other, but without `wide` and `high`:
+
+```json
+{ "id": "folder-1", "on": true, "name": "Watch and read", "inside": [{ "id": "youtube", "on": true }, { "id": "twitch", "on": true }] }
+```
+
+- **Opening it is the page's work.** `server.rs` sends the looks of the buttons in it with the look of the folder, as `inside`. `public/folder.js` opens them over the deck, and `public/tile.js` draws the small pictures. The deck on the PC never learns that a folder is open, and refuses a press on the folder itself.
+- **A button in a folder is pressed like any other.** So `Profile` in `layout.rs` looks into the folders too, when it checks that a button is on the phone.
+- **Each function is on the phone only once,** in a folder or beside it. `layout.rs` refuses anything else, also a folder in a folder, and more than `MOST_INSIDE` buttons.
+- **After a tap the folder closes,** but not for a function with `quick` in `actions.rs`, such as Louder. When the button has something to say, such as that a program isn't open, it waits 2.5 seconds first.
+- **The second tap of a double tap does nothing.** It would hit whatever is under the finger in the folder that just opened.
+- **An older version of the deck doesn't know folders.** If someone goes back to one, each folder is an empty spot there. The file keeps them until they change a button.
 
 ## Colours
 
@@ -669,7 +688,7 @@ Some things to keep to:
 |---|---|
 | Add a function | A line in `ACTIONS` in `actions.rs`, and what it does in `run` there. It then shows up in the app to change the buttons. |
 | Add a program | A line in `PROGRAMS` in `programs.rs`: how to recognise its window, and what starts it. Then a line with `program(…)` and the same name in `actions.rs`. |
-| Add a website that is installed as an app | The same, with `Website` and its name in the start menu instead of `Program`. |
+| Add a website | The same, with `Website`, its name in the start menu and its address instead of `Program`. A new address also goes into [dependencies.md](dependencies.md#the-internet), and into the list in `rust/src/tests/whole.rs`. |
 | Add a game from Steam | The same. What starts it is `steam://rungameid/` and the number of the game, which is in the address of its page in the Steam shop. |
 | How long to hold a button | `HOLD_MS` in `public/grow.js` |
 | Add a drawn icon | `public/icons.js` |
@@ -684,6 +703,8 @@ Some things to keep to:
 | Other sizes to choose from | `SIZES` in `layout.rs` |
 | How small and large the icons can be | `ICON_SIZES` in `layout.rs` |
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `layout.rs`, and the same two numbers in `setup/` |
+| How many buttons fit in a folder, and how many folders there are | `MOST_INSIDE` in `layout.rs`, and the lines with `folder(…)` in `actions.rs` |
+| How large an open folder is, and how long it stays | `LARGEST` and `CLOSES_AFTER_MS` in `public/folder.js` |
 | A button with a list to choose from | `choose` in `actions.rs`, and `choices` in its look. The buttons Profile and Speakers are the examples. |
 | How wide a button usually is, and the least it needs | `wide` and `least` in `actions.rs`. The rules for large ones are in `public/spans.js`. |
 | Another text that can be too long | `makeLine` in `public/line.js`, `--shrink` in its font size, and `long` in `actions.rs` for the choices |

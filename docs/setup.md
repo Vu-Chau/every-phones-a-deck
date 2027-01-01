@@ -23,7 +23,7 @@ You can leave all of this out, and add it whenever you like.
 
 | If you want this | You also need this |
 |---|---|
-| A button for Dota 2, Chrome, Facebook or UniKey | That program on your PC. Dota 2 comes from Steam, and Facebook has to be [installed as an app](#go-to-a-program-or-start-it). |
+| A button for Dota 2, Chrome, Claude or UniKey | That program on your PC. Dota 2 comes from Steam. |
 | [Songs and playlists](#the-music-player) to choose from in the music player | YouTube Music, installed as an app on your PC. For your playlists and liked songs, you have to be signed in there. |
 | [The weather](#the-weather) | An internet connection, and a town that you choose |
 | [Speakers](#speakers-change-where-the-sound-comes-out) | Two or more speakers or headphones |
@@ -94,6 +94,7 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 - **Give a button another colour:** click it, then click a colour below. **Default colour** brings the old one back. Some buttons look different when something is off, muted or paused. They have a second row of colours for that.
 - **Make the icons larger or smaller:** move the slider **All icons**, below the buttons. To change only one, click that button and move **Icon size**. It then keeps its own size, until you click **Same as all**. When a text needs the space, a large icon becomes a little smaller by itself.
 - **Give a button another logo:** click it, then a logo in the row below. [Here is more about it](#change-a-logo).
+- **Put several buttons in one:** [use a folder](#folders-several-buttons-in-one).
 - **Remove a button:** click it, then **Empty this spot**.
 - **Change how many buttons there are:** choose another **Size**, from 2 large ones to 24. A smaller size only hides the other buttons. They come back with a larger one.
 
@@ -124,6 +125,30 @@ Your own picture stays in the row while a button uses it. When none does, it is 
 
 **Do you share your deck?** On your own phone, you can use what you like. The logos of companies belong to them, though, and most of them [want to be asked](dependencies.md#what-the-companies-say-about-their-logos) before you publish them. Our example logos are free to share under [this project's licence](../LICENSE.md).
 
+### Folders: several buttons in one
+
+A folder is a button that holds other buttons, as on a phone. You could put everything to watch and read in one, and it only takes one spot. Small pictures on it show what is inside. Tap it, and it opens:
+
+![The buttons on the phone. A folder with the name Watch and read is open and shows YouTube, Twitch, ABC News, Gemini and Claude](folder.png)
+
+- **Tap a button in it.** It does what it always does, and the folder closes. It stays open for buttons that you may want to tap again, such as the volume or the next song.
+- **To close it without choosing,** tap beside it, or wait fifteen seconds.
+
+You make and fill it in the app on the PC:
+
+1. Drag **Folder** from the list on the right onto a button.
+2. Type a name next to **Folder name** and press Enter. Without one it is called Folder.
+3. Drag functions from the list, or buttons from the phone, onto the folder. Or keep the folder chosen and click functions in the list.
+
+![The app on the PC with a folder chosen. Below the buttons is its name, "5 of 12 buttons", and the five buttons in it](app-folder.png)
+
+- **To change a button in a folder,** such as its colour or its logo, click it below the folder's name. Its size there is always the usual one.
+- **To sort them,** drag one onto another.
+- **To take one out,** drag it onto the phone or back to the list on the right. Or click it, then **Take it out of the folder**.
+- **Empty this spot** takes off the folder with everything in it. **Undo** brings all of it back.
+
+You can have four folders in each profile, with up to twelve buttons in each. A folder can't hold another folder, and a button is either in a folder or on the phone beside it, not both.
+
 ### Profiles: another set of buttons
 
 A profile is a set of buttons with a name. You could have one for gaming and one for work, up to eight.
@@ -149,7 +174,13 @@ A tap on a program's button brings its window to the front. Usually it doesn't s
 
 ![A button that has grown, with Cancel and Start](start.png)
 
-**Facebook** needs Facebook as an app on your PC. You can get it from the Microsoft Store, or open facebook.com in Edge and choose **Install this site as an app** in the menu with the three dots, under **More tools** or **Apps**. The button then finds it by itself. To give it Facebook's own icon, double-click **Set up** again.
+**Facebook, YouTube, Twitch, ABC News and Gemini are websites.** You don't have to install anything for them. Start opens the site in a window of its own, in the browser that Windows uses for links. So you are signed in there as always. The next tap goes back to that window, and the buttons **Edge** and **Chrome** leave it alone.
+
+- **A tab in your normal browser window doesn't count.** The button only knows the site's own window, so the first time it says that the site isn't open.
+- **The buttons show our simple icons.** To see the site's own icon, install it as an app: open the site in Edge and choose **Install this site as an app** in the menu with the three dots, under **More tools** or **Apps**. Then double-click **Set up** again. The button uses that app from then on. Or [choose a picture](#change-a-logo) for it.
+- **If Windows uses another browser for links,** such as Firefox, the sites open in Edge, because Firefox has no such windows. You sign in there once.
+
+**Claude** is the program for Windows, which has to be on your PC.
 
 ### The music player
 
@@ -180,7 +211,7 @@ This works with YouTube Music as an app on your PC, because the deck reads the l
 - **While YouTube Music is closed,** the end of the list has **Open YouTube Music**, to choose something else there.
 - **Would you rather open YouTube Music with one tap?** Click the player in the app on the PC and switch on **Open YouTube Music with one tap when it is closed**. While YouTube Music is closed, the whole player is then one button that opens it. Hold it to see the songs.
 
-This needs YouTube Music as an app on your PC, installed like Facebook above. With the same app from two browser profiles, it opens the one you used last. Each song opens in a new window, and the deck closes the old window of YouTube Music, in which nothing plays. Now and then another song starts for a moment. The deck notices that, and goes to the one you chose.
+This needs YouTube Music as an app on your PC: open music.youtube.com in Edge and choose **Install this site as an app** in the menu with the three dots, under **More tools** or **Apps**. With the same app from two browser profiles, it opens the one you used last. Each song opens in a new window, and the deck closes the old window of YouTube Music, in which nothing plays. Now and then another song starts for a moment. The deck notices that, and goes to the one you chose.
 
 The list is short at first and grows while you listen. A song only gets on it when it plays in that app for about ten seconds and its window shows the song's own page, because that is where the deck finds its address. Songs from Spotify or from a browser tab don't get on it.
 
@@ -486,7 +517,8 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | The battery hardly charges, or goes down | A USB port on a PC gives less power than a charger. Use the deck [without the cable](#7-without-the-cable-optional) and a normal charger, or try another port, a USB hub with its own power supply, or a less bright screen. |
 | One button says "Didn't work on the PC" | Click the icon near the clock with the right mouse button and choose **Open the log**. The last lines say what went wrong. |
 | A program's button says "isn't open" | A tap only goes to a program that is open. To start it, tap the small triangle or hold the button, or [switch on](#go-to-a-program-or-start-it) that one tap starts it. |
-| "Facebook isn't on this PC" | The button needs Facebook as an app. [How to get it](#go-to-a-program-or-start-it) |
+| "Claude isn't on this PC" | The button needs Claude's program for Windows. To open Claude in the browser doesn't count. |
+| A website's button says "isn't open", but it is | It is open in a tab. The button only knows [the site's own window](#go-to-a-program-or-start-it): tap the small triangle and choose **Start**. |
 | "Steam isn't on this PC" | The Dota 2 button starts the game through Steam. Install Steam, or give that button something else to do. |
 | The antivirus program complains about the deck | Some are careful with small programs that few people have and that can press keys. Allow it only if you got it with the link in [step 1](#1-download-it). Or [build it yourself](architecture.md#changing-it) from the code that you can read here. |
 

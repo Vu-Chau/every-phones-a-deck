@@ -70,7 +70,7 @@ fn the_code_knows_no_other_addresses_than_these() {
         "schemas.android.com", "schemas.microsoft.com", "www.w3.org", // names in a file format, never opened
         "android.app", "android.net", "java.net", "java.io", // parts of Android and Java, not addresses
         "music.youtube.com", // the app on this PC opens a song there, when someone chooses one
-        "www.facebook.com", // how the setup recognises that app on this PC, to take its icon
+        "www.facebook.com", "www.youtube.com", "www.twitch.tv", "www.abc.net.au", "gemini.google.com", // the browser opens these, when someone taps their button
         "example.com", "elsewhere.example", // nobody's, for the tests
         "github.com", "crates.io-index", "crates.io", // where Rust gets the parts from other people, when someone builds the deck
     ];

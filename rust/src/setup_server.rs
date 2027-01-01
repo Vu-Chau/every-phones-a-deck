@@ -1,7 +1,7 @@
 // The app on the PC that decides which button does what. It has a port of its own, which is never passed on to
 // the phone, so the phone can't open it or change anything.
 use crate::actions::{COLOURS, FITS, NAMES, REST};
-use crate::layout::{Layout, ICON_SIZES, SIZES};
+use crate::layout::{is_folder, Layout, ICON_SIZES, MOST_INSIDE, SIZES};
 use crate::pictures::{own_picture, Pictures, LOGOS};
 use crate::server::{pictures_of, Action, Deck};
 use crate::util::log;
@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-const MAX_BODY: usize = 32768;
+const MAX_BODY: usize = 131_072;
 const MAX_PICTURE: usize = 400_000; // as text, which is a third longer than the picture
 
 pub struct Setup {
@@ -89,7 +89,7 @@ impl Setup {
             crate::fields! {
                 "id": one.id, "label": one.label, "about": one.about, "icon": one.icon, "picture": one.picture, "colour": one.colour,
                 "wide": one.wide, "least": one.least, "player": one.player.then_some(true), "logo": one.logo, "town": one.town.then_some(true),
-                "other": one.other, "long": one.long, "bar": one.bar.then_some(true), "canStay": one.can_stay.then_some(true), "program": one.starts,
+                "other": one.other, "long": one.long, "bar": one.bar.then_some(true), "canStay": one.can_stay.then_some(true), "program": one.starts, "folder": is_folder(one.id).then_some(true),
             }.into()
         }).collect();
         let (active, profiles) = self.layout.all();
@@ -97,6 +97,7 @@ impl Setup {
             "version": self.version.as_str(),
             "sizes": json!(SIZES),
             "iconSizes": json!({ "least": ICON_SIZES.0, "most": ICON_SIZES.1, "usual": ICON_SIZES.2 }),
+            "mostInside": MOST_INSIDE,
             "colours": named(&COLOURS),
             "fits": named(&FITS),
             "names": named(&NAMES),

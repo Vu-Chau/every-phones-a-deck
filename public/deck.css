@@ -155,6 +155,12 @@ body:has(#dark:not([hidden], .lifted, .dim)) .line.run > span { animation-play-s
 
 /* A button that has grown, with something to choose in it. The rest steps back. */
 .grown { position: absolute; inset: 0; background: rgb(15 23 28 / .7); }
+
+/* An open folder: its name, and its buttons edge to edge like on the deck. */
+.open-folder { position: absolute; display: grid; grid-template-rows: 2.5rem minmax(0, 1fr); padding: 0 .3rem .3rem; box-shadow: 0 0 0 4px var(--night); }
+.open-folder h2 { overflow: hidden; padding: 0 .6rem; font-size: 1.35rem; line-height: 2.5rem; text-overflow: ellipsis; white-space: nowrap; }
+.inside { --gap: 3px; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); grid-auto-flow: dense; gap: var(--gap); min-height: 0; padding: var(--gap); background: var(--night); }
+
 .panel { position: absolute; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: .75rem; padding: 1rem; box-shadow: 0 0 0 4px var(--night); }
 .panel .icon { display: grid; place-items: center; min-height: 0; }
 .panel .icon svg, .panel .icon img { width: 4rem; height: 4rem; }

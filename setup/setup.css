@@ -35,21 +35,31 @@ main { display: grid; grid-auto-rows: max-content; align-content: start; gap: 1.
   background: var(--night);
 }
 #deck { position: relative; }
-#deck .button { position: relative; cursor: grab; }
+.tiles .button { position: relative; cursor: grab; }
 /* The corner to pull, for a button of another size. While someone pulls, the ghost shows what it will be. */
 .handle { position: absolute; right: 0; bottom: 0; z-index: 2; width: 2rem; height: 2rem; opacity: 0; cursor: nwse-resize; touch-action: none; }
 .handle::after { content: ""; position: absolute; inset: .7rem .55rem .55rem .7rem; border: solid currentColor; border-width: 0 .2rem .2rem 0; }
-#deck :is(.button:hover, .button:focus-visible, .button[aria-pressed="true"]) .handle { opacity: 1; }
+.tiles :is(.button:hover, .button:focus-visible, .button[aria-pressed="true"]) .handle { opacity: 1; }
 .ghost { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgb(15 23 28 / .72); box-shadow: inset 0 0 0 .3rem var(--amber); color: var(--paper); font-weight: 700; pointer-events: none; }
-#deck .button:active { box-shadow: none; }
-#deck .empty { background: none; box-shadow: inset 0 0 0 2px var(--slate); color: #9fb0ba; }
-#deck .empty .label { font-weight: 400; }
-#deck .off { background: none; box-shadow: inset 0 0 0 2px var(--slate); color: #9fb0ba; }
-#deck .off .icon { filter: grayscale(1); opacity: .5; }
-#deck .button[aria-pressed="true"] { outline: .3rem solid #fff; outline-offset: -.3rem; }
-#deck .button[data-colour="paper"][aria-pressed="true"]:not(.off), #deck .button[data-colour="amber"][aria-pressed="true"]:not(.off) { outline-color: var(--ink); }
-#deck .button.target { outline: .3rem dashed currentColor; outline-offset: -.6rem; }
+.tiles .button:active { box-shadow: none; }
+.tiles .empty { background: none; box-shadow: inset 0 0 0 2px var(--slate); color: #9fb0ba; }
+.tiles .empty .label { font-weight: 400; }
+.tiles .off { background: none; box-shadow: inset 0 0 0 2px var(--slate); color: #9fb0ba; }
+.tiles .off .icon { filter: grayscale(1); opacity: .5; }
+.tiles .button[aria-pressed="true"] { outline: .3rem solid #fff; outline-offset: -.3rem; }
+.tiles .button[data-colour="paper"][aria-pressed="true"]:not(.off), .tiles .button[data-colour="amber"][aria-pressed="true"]:not(.off) { outline-color: var(--ink); }
+.tiles .button.target { outline: .3rem dashed currentColor; outline-offset: -.6rem; }
 .dragged { opacity: .4; }
+
+/* The buttons in a folder, below the phone. */
+#folder { display: grid; gap: .5rem; padding: .75rem; background: var(--night); }
+#folder > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+#folder-name { width: 15rem; margin-left: .5rem; }
+#how-full { color: #b9c4ca; }
+#folder.target { box-shadow: inset 0 0 0 .2rem var(--steel); }
+#inside { display: flex; flex-wrap: wrap; gap: 3px; }
+#inside .button { width: 7.5rem; height: 5.5rem; }
+#inside .button[data-inner] .label { font-size: .85rem; }
 
 #chosen { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; }
 #chosen .words { flex: 1; min-width: 0; }
@@ -94,7 +104,7 @@ footer div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 footer label { display: grid; grid-template-columns: 3.25rem auto; align-items: center; }
 footer #name, footer #size { width: 15rem; }
 #undo { margin-left: auto; }
-footer input:not([type="range"]), #town { padding: .5rem .7rem; border: 2px solid var(--steel); background: var(--night); color: inherit; font: inherit; user-select: text; }
+footer input:not([type="range"]), #town, #folder-name { padding: .5rem .7rem; border: 2px solid var(--steel); background: var(--night); color: inherit; font: inherit; user-select: text; }
 
 main button:not(.button), select {
   padding: .5rem .9rem;

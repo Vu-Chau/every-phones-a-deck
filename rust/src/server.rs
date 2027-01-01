@@ -1,5 +1,5 @@
 // The page on the phone, and what it may ask for.
-use crate::layout::{tiles_of, Layout};
+use crate::layout::{inside, is_folder, tiles_of, Layout};
 use crate::pairing::Pairing;
 use crate::pictures::{own_picture, DRAWN};
 use crate::util::{is_hex, log, spawn, Fields, Locked, ToValue};
@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const FILES: [&str; 17] = ["index.html", "deck.css", "tiles.css", "shell.js", "deck.js", "tile.js", "player.js", "line.js", "grow.js", "timer.js", "slider.js", "waiting.js", "icons.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+const FILES: [&str; 18] = ["index.html", "deck.css", "tiles.css", "shell.js", "deck.js", "tile.js", "folder.js", "player.js", "line.js", "grow.js", "timer.js", "slider.js", "waiting.js", "icons.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 const MAX_BODY: usize = 1024;
 const WAKE: &str = "HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000";
 
@@ -124,7 +124,7 @@ impl Deck {
         let other = picture.filter(|picture| *picture != DRAWN); // the logo that someone chose instead of the usual icon
         let mut look = crate::fields! {
             "id": action.id,
-            "label": action.label,
+            "label": own("name").unwrap_or(action.label.into()),
             "icon": action.icon,
             "iconSize": own("iconSize").or(layout.icon_size.to_value()),
             "picture": if action.logo.is_some() || picture.is_none() { action.picture } else { other },
@@ -132,6 +132,7 @@ impl Deck {
             "otherColour": own("otherColour"),
             "player": action.player.then_some(true),
             "slider": action.slider.then_some(true),
+            "quick": action.quick.then_some(true),
             "fit": own("fit"),
             "songSize": own("songSize"),
             "artistSize": own("artistSize"),
@@ -215,6 +216,12 @@ impl Deck {
         let layout = self.layout.get();
         let looks = self.looks.hold();
         let usual = |id: &str| self.action(id).and_then(|action| action.wide).unwrap_or(1);
+        let look_inside = |one: &Fields| {
+            let id = one["id"].as_str().filter(|_| one["on"] == true)?;
+            let mut look = self.look_of(self.action(id)?, &looks);
+            look.insert("span".into(), usual(id).into());
+            Some(Value::from(look))
+        };
         let buttons: Vec<Value> = tiles_of(&layout, usual)
             .into_iter()
             .map(|tile| {
@@ -224,6 +231,9 @@ impl Deck {
                 look.insert("span".into(), wide.into());
                 if high > 1 {
                     look.insert("high".into(), high.into());
+                }
+                if let Some(folder) = layout.button(&id).filter(|_| is_folder(&id)) {
+                    look.insert("inside".into(), inside(folder).filter_map(look_inside).collect::<Vec<_>>().into());
                 }
                 look.into()
             })
@@ -236,7 +246,7 @@ impl Deck {
     fn press(&self, request: &mut Request, work: &dyn Work) -> Answer {
         let Some(Value::Object(asked)) = request.json(MAX_BODY) else { return Answer::says(400, "Unreadable request") };
         let id = asked.get("id").and_then(Value::as_str).unwrap_or_default();
-        let Some(action) = self.action(id).filter(|_| self.layout.get().shows(id)) else { return Answer::says(404, "This button is not on the phone") };
+        let Some(action) = self.action(id).filter(|_| !is_folder(id) && self.layout.get().shows(id)) else { return Answer::says(404, "This button is not on the phone") };
         let start = match asked.get("start") {
             None => false,
             Some(Value::Bool(true)) if action.starts => true,

@@ -71,7 +71,7 @@ impl Pictures {
     }
     /// Forgets the ones that no button has any more. Until the next start they stay, so Undo works.
     pub fn tidy(&self, profiles: &[Profile]) {
-        let used: HashSet<&str> = profiles.iter().flat_map(|one| &one.buttons).flatten().filter_map(|button| button.get("picture")?.as_str()).collect();
+        let used: HashSet<&str> = profiles.iter().flat_map(Profile::each).filter_map(|button| button.get("picture")?.as_str()).collect();
         for id in self.list() {
             if !used.contains(id.as_str()) {
                 let _ = std::fs::remove_file(self.at(&id));

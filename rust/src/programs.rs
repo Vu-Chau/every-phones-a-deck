@@ -21,18 +21,27 @@ enum How {
     /// The class of the window, the file of the program, and what to run. A file with a folder has to be exactly
     /// that one, as other programs bring their own.
     Program(&'static str, &'static str, &'static str),
-    /// The name in the start menu of a website that is installed as an app, with Edge, Chrome or the Store.
-    Website(&'static str),
+    /// A website in a window of its own: its name in the start menu when it is installed as an app, with Edge, Chrome or
+    /// the Store. When it isn't, the browser opens its address in such a window. Without an address, it has to be installed.
+    Website(&'static str, &'static str),
+    /// The name in the start menu, and the file of the program, for one that can be anywhere on the PC. Its window looks
+    /// like one of a browser.
+    App(&'static str, &'static str),
 }
 use How::*;
-const PROGRAMS: [(&str, How); 7] = [
+const PROGRAMS: [(&str, How); 12] = [
     ("edge", Program("Chrome_WidgetWin_1", "msedge.exe", "msedge.exe")),
     ("chrome", Program("Chrome_WidgetWin_1", r"*\Google\Chrome\Application\chrome.exe", r"*\Google\Chrome\Application\chrome.exe")),
     ("files", Program("CabinetWClass", "explorer.exe", "explorer.exe")),
     ("remote", Program("", "mstsc.exe", "mstsc.exe")),
     ("dota", Program("", "dota2.exe", "steam://rungameid/570")),
-    ("youtube-music", Website("YouTube Music")),
-    ("facebook", Website("Facebook")),
+    ("youtube-music", Website("YouTube Music", "")),
+    ("facebook", Website("Facebook", "https://www.facebook.com/")),
+    ("youtube", Website("YouTube", "https://www.youtube.com/")),
+    ("twitch", Website("Twitch", "https://www.twitch.tv/")),
+    ("abc-news", Website("ABC News", "https://www.abc.net.au/news")),
+    ("gemini", Website("Gemini", "https://gemini.google.com/app")),
+    ("claude", App("Claude", "claude.exe")),
 ];
 pub const SONGS: &str = "https://music.youtube.com/watch?"; // where YouTube Music plays a song
 pub const YOUTUBE_MUSIC: &str = "YouTube Music";
@@ -105,7 +114,8 @@ pub fn may_matter(window: HWND) -> bool {
     let file = file_of(window).to_lowercase();
     PROGRAMS.iter().any(|(_, how)| match how {
         Program(wanted, exe, _) => (wanted.is_empty() || *wanted == class) && file.ends_with(exe.rsplit('\\').next().unwrap_or(exe)),
-        Website(_) => class == BROWSER,
+        Website(..) => class == BROWSER,
+        App(_, exe) => class == BROWSER && file.ends_with(&format!(r"\{exe}")),
     })
 }
 
@@ -125,9 +135,11 @@ pub fn open_programs() -> HashMap<&'static str, Window> {
                     (wanted.is_empty() || *wanted == class)
                         && if exe.contains('\\') { lower == whole(exe).to_lowercase() } else { name == *exe }
                         && !is_web_app(&app)
+                        && !PROGRAMS.iter().any(|(_, how)| matches!(how, Website(_, address) if is_window_for(&app, address)))
                         && !title_of(handle(window)).contains(OUR_APP)
                 }
-                Website(wanted) => class == BROWSER && name_of(&app) == *wanted,
+                Website(wanted, address) => class == BROWSER && (is_called(&name_of(&app), wanted) || is_window_for(&app, address)),
+                App(_, exe) => class == BROWSER && name == *exe,
             };
             if right {
                 found.entry(*id).or_insert(window);
@@ -141,7 +153,7 @@ pub fn window_of(id: &str) -> Option<Window> {
 }
 /// All windows of a website that is installed as an app.
 pub fn windows_of(website: &str) -> Vec<Window> {
-    windows().into_iter().filter(|&one| class_of(handle(one)) == BROWSER && name_of(&app_of(handle(one))) == website).collect()
+    windows().into_iter().filter(|&one| class_of(handle(one)) == BROWSER && is_called(&name_of(&app_of(handle(one))), website)).collect()
 }
 /// "open" or "closed" for each program, or "missing" for an app that isn't on this PC.
 pub fn states() -> Vec<(&'static str, &'static str, Option<Window>)> {
@@ -150,12 +162,32 @@ pub fn states() -> Vec<(&'static str, &'static str, Option<Window>)> {
         .iter()
         .map(|(id, how)| match (open.get(id), how) {
             (Some(window), _) => (*id, "open", Some(*window)),
-            (None, Website(name)) if apps_named(name).is_empty() => (*id, "missing", None),
+            (None, Website(name, "") | App(name, _)) if apps_named(name).is_empty() => (*id, "missing", None),
             _ => (*id, "closed", None),
         })
         .collect()
 }
 
+/// Whether a name in the start menu is this website. Chrome adds a number to the second one, and a website without a name
+/// for its app gets the title of its page, such as "ABC News - Just in".
+fn is_called(name: &str, wanted: &str) -> bool {
+    name == wanted || [" - ", " – ", " | ", " ("].iter().any(|between| name.split(between).any(|part| part == wanted))
+}
+/// Whether a window of a browser shows only this website. Its id then has the address in it, such as
+/// "MSEdge.www.youtube.com_/".
+fn is_window_for(app: &str, address: &str) -> bool {
+    let host = address.trim_start_matches("https://").split('/').next().unwrap_or_default();
+    !host.is_empty() && app.contains(&format!(".{host}_"))
+}
+/// The browser that someone uses for links, so that they are signed in as always. Another kind than these can't open a
+/// website in a window of its own, so then it is Edge, which every Windows has.
+fn browser() -> String {
+    let usual = registry_text(Root::User, r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice", "ProgId");
+    let command = registry_text(Root::Classes, &format!(r"{usual}\shell\open\command"), "");
+    let file = command.trim_start_matches('"').split('"').next().unwrap_or_default();
+    let can = ["msedge.exe", "chrome.exe", "brave.exe", "vivaldi.exe"].iter().any(|exe| file.to_lowercase().ends_with(&format!(r"\{exe}")));
+    if can { file.into() } else { "msedge.exe".into() }
+}
 fn is_web_app(id: &str) -> bool {
     id.contains('!') || id.contains("_crx_")
 }
@@ -210,7 +242,7 @@ fn name_of(id: &str) -> String {
 /// The ids of all apps in the start menu with this name. Going through them takes about a second, so what it finds
 /// is kept for five minutes.
 pub fn apps_named(name: &str) -> Vec<String> {
-    static FOUND: Mutex<Option<(Instant, Vec<(String, String)>)>> = Mutex::new(None);
+    static FOUND: Mutex<Option<(Instant, Vec<(&str, String)>)>> = Mutex::new(None);
     let mut found = FOUND.hold();
     if !found.as_ref().is_some_and(|(at, _)| at.elapsed() < Duration::from_secs(300)) {
         let mut list = vec![];
@@ -224,15 +256,20 @@ pub fn apps_named(name: &str) -> Vec<String> {
                 }
                 let Some(one) = &next[0] else { break };
                 let title = words(one, SIGDN_NORMALDISPLAY);
-                if PROGRAMS.iter().any(|(_, how)| matches!(how, Website(name) if *name == title)) {
-                    list.push((title, words(one, SIGDN_PARENTRELATIVEPARSING)));
+                let named = PROGRAMS.iter().find_map(|(_, how)| match how {
+                    Website(name, _) if is_called(&title, name) => Some(*name),
+                    App(name, _) if title == *name => Some(*name),
+                    _ => None,
+                });
+                if let Some(name) = named {
+                    list.push((name, words(one, SIGDN_PARENTRELATIVEPARSING)));
                 }
             }
             Ok::<_, windows::core::Error>(())
         })();
         *found = Some((Instant::now(), list));
     }
-    found.as_ref().map(|(_, list)| list.iter().filter(|(one, _)| one == name).map(|(_, id)| id.clone()).collect()).unwrap_or_default()
+    found.as_ref().map(|(_, list)| list.iter().filter(|(one, _)| *one == name).map(|(_, id)| id.clone()).collect()).unwrap_or_default()
 }
 
 pub enum Root {
@@ -352,15 +389,14 @@ pub fn go_to(id: &str, start: bool) -> std::result::Result<Went, String> {
         if !start {
             return Ok(Went::NotOpen);
         }
-        let what = match how {
-            Website(name) => match apps_named(name) {
-                apps if apps.is_empty() => return Ok(Went::NotHere),
-                apps => format!(r"shell:AppsFolder\{}", last_used(&apps)),
-            },
-            Program(_, _, what) => whole(what),
+        let (what, with) = match how {
+            Website(name, _) | App(name, _) if !apps_named(name).is_empty() => (format!(r"shell:AppsFolder\{}", last_used(&apps_named(name))), String::new()),
+            Website(_, "") | App(..) => return Ok(Went::NotHere),
+            Website(_, address) => (browser(), format!("--app={address}")),
+            Program(_, _, what) => (whole(what), String::new()),
         };
         let game = what.starts_with("steam:"); // Steam starts it, and starts itself first if needed
-        if (game && registry_text(Root::Classes, r"steam\shell\open\command", "").is_empty()) || !run(&what, "", None) {
+        if (game && registry_text(Root::Classes, r"steam\shell\open\command", "").is_empty()) || !run(&what, &with, None) {
             return Ok(Went::NotHere);
         }
         if game {
@@ -374,5 +410,24 @@ pub fn go_to(id: &str, start: bool) -> std::result::Result<Went, String> {
     match window {
         Some(window) if activate(window) => Ok(Went::Done),
         _ => Err("it stayed in the background".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_website_is_known_by_its_name() {
+        for name in ["ABC News", "ABC News - Just in", "Just in | ABC News", "ABC News (1)", "ABC News – Home"] {
+            assert!(is_called(name, "ABC News"), "{name}");
+        }
+        assert!(is_window_for("MSEdge.www.youtube.com_/", "https://www.youtube.com/") && is_window_for("Chrome.www.abc.net.au_/news.Profile2", "https://www.abc.net.au/news"));
+        for (app, address) in [("MSEdge", "https://www.youtube.com/"), ("MSEdge.www.youtube.com_/", ""), ("MSEdge.www.youtube.com_/", "https://www.twitch.tv/"), ("", "")] {
+            assert!(!is_window_for(app, address), "{app}");
+        }
+        for (name, wanted) in [("YouTube Music", "YouTube"), ("YouTube TV", "YouTube"), ("YouTube", "YouTube Music"), ("", "YouTube"), ("My ABC News", "ABC News")] {
+            assert!(!is_called(name, wanted), "{name}");
+        }
     }
 }

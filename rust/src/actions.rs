@@ -52,7 +52,12 @@ const fn program(id: &'static str, label: &'static str, icon: &'static str) -> A
 }
 const PLAYER: &str = crate::programs::YOUTUBE_MUSIC;
 
-pub static ACTIONS: [Action; 29] = [
+/// It holds other buttons, which the app on the PC puts in. The page opens it by itself, so it never triggers anything.
+const fn folder(id: &'static str) -> Action {
+    Action { long: Some("Long folder name"), ..button(id, "Folder", "Opens to show the buttons you put in it", "container", "steel") }
+}
+
+pub static ACTIONS: [Action; 38] = [
     Action { other: Some("When muted"), ..button("mute", "Microphones", "Mutes or unmutes all microphones", "mic", "amber") },
     button("switch-mic", "Switch microphone", "Changes to your other microphone", "mic", "ochre"),
     Action { other: Some("When off"), can_stay: true, ..button("screen", "PC screen", "Turns the PC's screen off or on", "screen", "steel") },
@@ -65,6 +70,11 @@ pub static ACTIONS: [Action; 29] = [
     program("edge", "Edge", "globe"),
     program("chrome", "Chrome", "globe"),
     program("facebook", "Facebook", "globe"),
+    program("youtube", "YouTube", "video"),
+    program("twitch", "Twitch", "live"),
+    program("abc-news", "ABC News", "news"),
+    program("claude", "Claude", "chat"),
+    program("gemini", "Gemini", "chat-dots"),
     Action { about: "Goes to your folders", ..program("files", "Files", "folder") },
     Action { other: Some("When paused"), long: Some("Long names"), wide: Some(3), least: Some(2), player: true, logo: Some("youtube-music"), quick: true, starts: true, chooses: true, ..button("music", "Music player", "What is playing, on two spots or more", "music", "youtube") },
     Action { quick: true, ..button("previous", "Previous", "Goes back a song or video", "previous", "petrol") },
@@ -82,6 +92,10 @@ pub static ACTIONS: [Action; 29] = [
     button("minimize", "Minimize", "Hides the window in front", "minimize", "moss"),
     button("desktop", "Show desktop", "Hides all windows, or shows them", "desktop", "moss"),
     button("screenshot", "Screenshot", "You pick a part of the screen", "screenshot", "moss"),
+    folder("folder-1"),
+    folder("folder-2"),
+    folder("folder-3"),
+    folder("folder-4"),
 ];
 
 /// The colours to choose from for a button. How they look is in public/tiles.css.

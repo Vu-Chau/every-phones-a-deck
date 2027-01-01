@@ -4,15 +4,21 @@ const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
 const READ_MS = 90; // for each letter of a long answer
+const MOST_SMALL = 9; // pictures on a folder
 
 // Where a logo is: one of our examples, or a picture on this PC.
 export const addressOf = (picture) => (picture.startsWith('logo-') ? `/logos/${picture.slice('logo-'.length)}.svg` : `/pictures/${picture}.png`);
 
-// The chosen logo or the program's own icon, or our drawing when this PC doesn't have it.
+// The chosen logo or the program's own icon, or our drawing when this PC doesn't have it. What is missing isn't asked
+// for again, so that an opening folder shows our drawing right away.
+const missing = new Set();
 export function iconOf({ picture, icon }) {
-  if (!picture) return drawIcon(icon);
+  if (!picture || missing.has(picture)) return drawIcon(icon);
   const image = Object.assign(new Image(), { src: addressOf(picture), alt: '', draggable: false, decoding: 'sync' });
-  image.onerror = () => image.replaceWith(drawIcon(icon));
+  image.onerror = () => {
+    missing.add(picture);
+    image.replaceWith(drawIcon(icon));
+  };
   return image;
 }
 // The same for an element that shows one icon after another. A picture that stays isn't loaded again, so it doesn't
@@ -32,7 +38,8 @@ export const startsNow = ({ state, starts }) => state === 'closed' && Boolean(st
 // Whether there is something to choose in it: Start for a closed program, one of several things, or a time.
 export const canGrow = ({ state, choices, timer, starts }) => (state === 'closed' && !starts) || choices?.list.length > 1 || Boolean(timer);
 
-export function makeTile() {
+// `drawsIcon` is for a button that has more than an icon there, see folder.js.
+export function makeTile(drawsIcon = makeIcon) {
   const element = document.createElement('button');
   element.type = 'button';
   element.className = 'button';
@@ -45,7 +52,7 @@ export function makeTile() {
   element.append(icon, label);
   const more = Object.assign(document.createElement('span'), { className: 'more' }); // the triangle
 
-  const showIcon = makeIcon(icon);
+  const showIcon = drawsIcon(icon);
   const [labelLine, footLine] = [label, foot].map((line) => makeLine(line, { space: element }));
   let words = {};
   let answering;
@@ -81,4 +88,40 @@ export function makeTile() {
       answering = setTimeout(() => { answering = undefined; drawWords(); }, Math.max(ANSWER_MS, message.length * READ_MS));
     },
   };
+}
+
+// A folder, with small pictures of the buttons in it, as on a phone. Its look has `inside`: how each of them looks.
+// `inner` changes one of those.
+export function makeFolder() {
+  let small = new Map(); // id -> { element, shown }
+  function draw(one) {
+    const { element, shown } = small.get(one.id) || {};
+    if (!element) return;
+    const picture = one.logo || one.picture;
+    const colour = (one.state === 'off' && one.otherColour) || one.colour;
+    const now = [picture, one.icon, colour, one.state].join(' ');
+    if (now === shown) return;
+    small.get(one.id).shown = now;
+    element.dataset.colour = colour;
+    element.dataset.state = one.otherColour ? '' : one.state || '';
+    element.replaceChildren(iconOf({ picture, icon: one.icon }));
+  }
+  const tile = makeTile((icon) => {
+    const usual = makeIcon(icon);
+    return (now) => {
+      small = new Map();
+      if (now.picture || !now.inside?.length) return usual(now);
+      const plate = Object.assign(document.createElement('span'), { className: 'small' });
+      const list = now.inside.slice(0, MOST_SMALL);
+      plate.classList.toggle('nine', list.length > 4);
+      for (const one of list) {
+        small.set(one.id, { element: document.createElement('span') });
+        draw(one);
+      }
+      plate.append(...[...small.values()].map(({ element }) => element));
+      return icon.replaceChildren(plate);
+    };
+  });
+  tile.element.classList.add('folder');
+  return { ...tile, inner: draw };
 }

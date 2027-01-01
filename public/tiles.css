@@ -58,6 +58,13 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .line.run > span { display: inline-block; animation: run var(--time) linear infinite; }
 .line.run > span::after { content: attr(data-text) / ""; padding: 0 3rem; } /* its copy, which a screen reader leaves out */
 @keyframes run { 0%, 20% { transform: none; } 100% { transform: translateX(var(--way)); } }
+/* A folder: small pictures of the buttons in it, each in its colour, and dark while it is off. */
+.button.folder .icon { --size: calc(min(50cqh, 44cqw) * var(--icon, 1)); }
+.folder .small { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 3px; height: 100%; padding: 3px; background: var(--night); }
+.folder .small.nine { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+.folder .small > span { display: grid; place-items: center; min-width: 0; min-height: 0; }
+.folder .small :is(svg, img) { width: 72%; height: 72%; }
+.folder .small.nine :is(svg, img) { width: 80%; height: 80%; }
 /* A closed program: a small triangle in the corner. The place to tap is a little larger
    than what you see. */
 .button { position: relative; isolation: isolate; } /* nothing in a button comes above what covers it */

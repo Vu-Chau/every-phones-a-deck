@@ -21,7 +21,15 @@
       <button type="button" id="add">New profile</button>
     </nav>
 
-    <div id="deck" role="group" aria-label="The buttons on the phone"></div>
+    <div id="deck" class="tiles" role="group" aria-label="The buttons on the phone"></div>
+
+    <section id="folder" aria-label="The buttons in the folder" hidden>
+      <div>
+        <label>Folder name <input type="text" id="folder-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Folder"></label>
+        <span id="how-full"></span>
+      </div>
+      <div id="inside" class="tiles" role="group" aria-label="Its buttons"></div>
+    </section>
 
     <section id="chosen" aria-label="The chosen button">
       <span class="picture" aria-hidden="true"></span>

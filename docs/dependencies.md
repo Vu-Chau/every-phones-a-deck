@@ -36,7 +36,8 @@ Two small libraries from other people are inside the program: Microsoft's own on
 | **Remote Desktop** | Comes with Windows | The program's name `mstsc.exe` | the same |
 | **Edge** | Comes with Windows | The program's name `msedge.exe` | the same |
 | **Chrome** | Chrome, installed for all users in the Program Files folder | The program's place and name | the same |
-| **Facebook** | Facebook as an app, from the Store or from a browser | The app's name in the start menu, exactly "Facebook" | the same |
+| **Facebook**, **YouTube**, **Twitch**, **ABC News**, **Gemini** | Edge, Chrome, Brave or Vivaldi | The website's [address](#the-internet), the browser's start option `--app`, and the id that the browser gives such a window, **not official**. When the site is installed as an app: its name in the start menu, exactly as on the button. | the same |
+| **Claude** | Claude's program for Windows | Its name in the start menu, exactly "Claude", and the program's name `claude.exe` | the same |
 | **Files** | Comes with Windows | The program's name `explorer.exe`, and the kind of its windows | the same |
 | **Music player** | Any player that Windows knows about. For the lists: YouTube Music as an app, see [below](#youtube-music). | Windows' list of what plays, and the media keys | `rust/src/watch_music.rs`, `rust/src/music.rs` |
 | **Previous**, **Play or pause**, **Next** | A player that listens to the media keys | The media keys | `rust/src/doing.rs` |
@@ -44,6 +45,7 @@ Two small libraries from other people are inside the program: Microsoft's own on
 | **Speakers** | Two or more speakers | The same call as for the microphones, **not official** | `rust/src/speakers.rs`, `rust/src/audio.rs` |
 | **Weather** | Internet, and a town that you chose | A weather service, see [below](#the-internet) | `rust/src/bom.rs`, `rust/src/open_meteo.rs` |
 | **Profile** | More than one profile | Nothing | |
+| **Folder** | | Nothing. The buttons in it need what they always need. | `public/folder.js`, `rust/src/layout.rs` |
 | **Last window**, **Minimize** | | The order of the open windows | `rust/src/doing.rs` |
 | **All windows** | | Task View, a part of Windows | `rust/src/doing.rs` |
 | **Show desktop** | | A message of the taskbar that is **not official**. If it does nothing, Windows key + D. | `rust/src/doing.rs` |
@@ -92,7 +94,7 @@ These are the names of the parts on the page. They are the same in every languag
 
 ## The internet
 
-Of the deck itself, only the weather needs it. No service here needs an account or a key. `rust/src/internet.rs` does the asking, with what Windows has for it.
+Of the deck itself, only the weather needs it. The buttons of websites open them in your browser. No service here needs an account or a key. `rust/src/internet.rs` does the asking, with what Windows has for it.
 
 | Address | What for | When |
 |---|---|---|
@@ -102,6 +104,7 @@ Of the deck itself, only the weather needs it. No service here needs an account 
 | `dl.google.com` | Google's tools | Once, while setting up, after you agree |
 | `crates.io` | The [libraries](#libraries), when someone builds the program themselves. Rust gets them from there. | Once, and never in a ready copy |
 | `music.youtube.com` | A song. YouTube Music's own app opens it, not the deck. | When you choose one of the last songs |
+| `www.facebook.com`, `www.youtube.com`, `www.twitch.tv`, `www.abc.net.au`, `gemini.google.com` | The website of that button. Your browser opens it, not the deck. | When you start it from the phone |
 
 ## Setting up and building
 
@@ -135,7 +138,7 @@ These are inside `phone-deck.exe`, `Phone deck.exe` and `deck-tool.exe`. `rust/C
 | The drawn icons, also the V and E for UniKey | Our own, in `public/icons.js` | Yes, under this project's [licence](../LICENSE.md) |
 | The eight example logos, for any button | Our own, in `public/logos/` | Yes, the same |
 | The deck's own icon | Our own | Yes, the same |
-| The real icons of Edge, Chrome, Files, Remote Desktop, Dota 2, Facebook and YouTube Music | Taken from the programs on your own PC by `tools/program-icons.ps1` | No. They belong to their owners and stay on your PC. |
+| The real icons of Edge, Chrome, Files, Remote Desktop, Dota 2, Claude and YouTube Music, and of Facebook, YouTube, Twitch, ABC News and Gemini when they are installed as apps | Taken from the programs on your own PC by `tools/program-icons.ps1` | No. They belong to their owners and stay on your PC. |
 | A picture that you chose as a logo | From your PC. The deck keeps a small copy. | No. It stays on your PC. |
 | The covers of songs | From the player on your PC | No, for the same reason |
 
@@ -152,6 +155,8 @@ Read on 31 December 2026. None of these pages makes an exception for a free or o
 | YouTube: YouTube Music | Only after approval through YouTube's form | [Brand request](https://support.google.com/youtube/contact/brand_request?hl=en) |
 | Meta: Facebook | Only for the uses in its guide, or with permission. The guide names neither a button like ours nor passing the file on. | [Facebook logo](https://www.meta.com/brand/resources/facebook/logo/) |
 | Valve: Dota 2 | Only with Valve's written consent. Fan art is free for noncommercial use, but Valve doesn't say that a copied icon counts as that. | [Subscriber agreement](https://store.steampowered.com/subscriber_agreement/), [trademarks](https://store.steampowered.com/legal) |
+
+We haven't read what Twitch, the ABC and Anthropic say, and what Google says about Gemini. It changes nothing here, because their icons stay out as well.
 
 The names of the programs in plain text are another matter: Microsoft and Google allow them, as long as nothing suggests that they belong to this project or support it.
 
@@ -185,6 +190,7 @@ The likeliest first:
 |---|---|---|
 | YouTube Music's page | "No list for this player", "No playlists found" or "No songs found", or the last songs stop growing. Back, pause and next still work. | The names [above](#youtube-music), in `rust/src/youtube.rs` |
 | The browser's start option | A last song opens the app, but doesn't play | `play_song` in `rust/src/youtube.rs` |
+| The id that a browser gives to a website's own window | The button of a website says that it isn't open, and opens it once more | `is_window_for` in `rust/src/programs.rs` |
 | UniKey, after an update | The button switches, but doesn't show the language | `VERSIONS` in `rust/src/unikey.rs` |
 | The Bureau's files | The weather stops, but only in Australia. Until it is fixed, choose Open-Meteo in the app on the PC. | `rust/src/bom.rs` |
 | Windows, after a large update | Speakers or Switch microphone "didn't work on the PC" | `use_device` in `rust/src/audio.rs` |
