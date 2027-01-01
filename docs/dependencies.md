@@ -26,7 +26,7 @@ The deck uses no packages from other people. Besides the programs below, there i
 |---|---|---|---|
 | **Microphones** | A microphone | Windows' own sound service. The note at the mouse is ours. | `pc/audio.ahk`, `pc/note.ahk` |
 | **Switch microphone** | Two microphones, with their names in `settings.local.json` | A call of Windows that is **not official** | `pc/switch-microphone.ahk` |
-| **PC screen** | | The message of Windows that turns the screen off and on. Windows itself reports how it is now. | `pc/do.ahk` |
+| **PC screen** | | The message of Windows that turns the screen off and on. Windows itself reports how it is now. To keep it off: two hooks of Windows, for the mouse and for the keyboard. | `pc/screen.ahk`, `pc/keep-off.ahk` |
 | **UniKey** | UniKey, not running as administrator | Its hidden window and its messages, **not official**. To show the language, also a place in its memory that is only known for one version. | `pc/unikey.ahk` |
 | **Power** | For sleep: a PC that can sleep | `shutdown.exe`, and Windows' own call for sleep | `pc/do.ahk`, `pc/notice.ahk` |
 | **Shut down later** | The deck has to run until then | `shutdown.exe` | `pc/do.ahk`, `pc/notice.ahk` |

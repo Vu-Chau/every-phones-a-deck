@@ -160,6 +160,26 @@ stateDiagram-v2
 
 **Websites as apps.** Facebook and YouTube Music are websites that someone installed as an app, from Edge, Chrome or the Store. Their windows belong to the browser, so the program's name says nothing. But Windows has an id for each such app. `pc/programs.ahk` asks each browser window for its id, and the start menu for the name that belongs to it. That is also why the buttons Edge and Chrome leave these windows alone. To start one, it looks for that name in the whole start menu. That takes about a second, so `watch-pc.ahk` does it at most every five minutes, and only for an app that is closed. When two browser profiles have the same app, Windows' own list of what was started last decides.
 
+### A screen that stays off
+
+Windows turns the screen on for every key and every move of the mouse, and has no setting against that. With `stays: true` for the button **PC screen** in `layout.json`, `src/screen.js` starts `pc/keep-off.ahk` instead of only turning the screen off:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Dark: a tap on PC screen starts pc/keep-off.ahk
+  Dark --> Dark: mouse and keys go nowhere
+  Dark --> Lit: Windows turns the screen on anyway
+  Lit --> Dark: off again right away
+  Dark --> [*]: Esc, or PC screen on the phone
+  Lit --> [*]: the PC is locked, or it stays on for three seconds
+```
+
+- **Two hooks take all input from the mouse and the keyboard,** except what programs send, such as the deck's own media keys. The script compares a key with Esc and keeps nothing.
+- **Nobody is ever left without a mouse and a keyboard.** The script stops when the deck is gone, when the screen doesn't go dark within three seconds, when the PC sleeps or wakes, and when the screen comes on while the PC is locked. There, no other program sees the keys, so Esc couldn't work.
+- **Esc is there twice:** in the hook, and as a hotkey of Windows. Windows hides the keys from the hook while a program that runs as administrator is in front.
+- **A moment of light isn't reported.** While the script runs, `src/screen.js` says "off" to the button and the phone. Otherwise the phone would light up each time too.
+- **Why not switch off the monitors themselves?** They can be told to over their own cable (DDC/CI). On the PC this was made on, two of three monitors said yes and came back on within seconds.
+
 ## The music player
 
 Windows keeps a list of everything that plays, for its own controls next to the volume. The player reads that list, so it needs no account and doesn't care which program plays.
@@ -479,7 +499,7 @@ sequenceDiagram
   participant Page as Page on the phone
   participant Phone
 
-  Windows->>Js: the PC's screen is off (pc/watch-pc.ahk)
+  Windows->>Js: the PC's screen is off (pc/watch-pc.ahk, src/screen.js)
   Js->>Page: event "screen", off
   Note over Page: 15 seconds without a touch
   Page->>Js: POST /api/sleep, refused while the PC's screen is on
@@ -626,6 +646,7 @@ Some things to keep to:
 | Another colour to choose from | A line in `COLOURS` in `src/actions.js`, one in `public/tiles.css`, and one for `.player` in `public/deck.css` |
 | How long until the buttons dim, or the phone goes black when the PC is off | `REST_AFTER_MS` in `public/deck.js` |
 | How long until the phone's screen goes off, after the PC's | `SLEEP_AFTER_MS` in `public/deck.js` |
+| What turns the PC's screen on again when it should stay off | `pc/keep-off.ahk` |
 | How dark dimmed buttons are | `#dark.dim` in `public/deck.css` |
 | Other sizes to choose from | `SIZES` in `src/layout.js` |
 | How small and large the icons can be | `ICON_SIZES` in `src/layout.js` |
@@ -695,6 +716,7 @@ These are the reason a stranger can't use your PC through the deck. `npm test` c
 - **The deck sends out one thing only:** what someone types to find their town, and then the place of that town, to Open-Meteo for the weather. The Bureau of Meteorology is only asked for the files of a state. None of it goes into the log. The project's owner gets nothing at all.
 - **Nothing is hidden, for people or for an AI.** `test/promise.test.js` fails when the code gets an address on the internet that isn't on its list, or when a file has characters or comments that people don't see. It also fails when the project has a file that AI programs follow by themselves, such as `CLAUDE.md`: that would steer the AI of everyone who downloads it. The front page promises all this, so change both together. The test only runs in a Git checkout: in a download, people may change their own copy as they like.
 - **What you listen to stays with you.** Only a paired phone gets the song and its cover, and only while the player is on the phone. The last 20 songs from the YouTube Music app are kept in `recent.json` on the PC, unless someone switches that off. They are never written to the log, and the deck sends them nowhere. Only when someone taps one, the YouTube Music app opens it. The names of the playlists and the playlist that plays now are only read when someone holds the player, and aren't kept in a file.
+- **Nothing writes down keys.** `pc/keep-off.ahk` is the only script that sees them, and only while the screen stays off. It compares them with Esc and keeps nothing. `test/screen.test.js` checks that it has no way to write or send.
 - **The scripts have a fixed list too.** `pc/do.ahk` and `pc/open.ahk` stop with code 2 at a name they don't know. The programs are in `pc/programs.ahk`.
 
 ### What it trusts
@@ -803,6 +825,7 @@ One button stopped, and the others work? Look at [what breaks most easily](depen
 | `The phone is on the Wi-Fi but doesn't accept this PC` | Android forgot this PC, which can happen after a week without it. Connect the cable once. |
 | `The phone is asking whether to allow this PC` | Someone has to tap Allow on the phone |
 | `Failed: …: do.ahk changed nothing` | The script ran, but Windows didn't change within 5 seconds |
+| `Failed: PC screen: the screen didn't go off` | The same for the screen. The mouse and the keyboard work as usual then. |
 
 Two things that are easy to forget:
 

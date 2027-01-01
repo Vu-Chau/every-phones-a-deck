@@ -309,6 +309,7 @@ function drawChosen() {
   $('#other').hidden = !usual?.other;
   $('#bar').hidden = !usual?.bar;
   $('#program').hidden = !usual?.program;
+  $('#stay').hidden = !usual?.canStay;
   $('#weather').hidden = !usual?.town;
   $('#long').hidden = !usual?.long;
   $('#which').textContent = usual?.long || '';
@@ -339,6 +340,7 @@ function drawChosen() {
   $('#logo').checked = button.logo !== false;
   $('#starts').checked = Boolean(button.starts);
   $('#starts').nextElementSibling.textContent = `${usual.player ? 'Open YouTube Music' : 'Start it'} with one tap when it is closed`;
+  $('#stays').checked = Boolean(button.stays);
   $('#liked').checked = button.liked !== false;
   $('#recent').checked = button.recent !== false;
   drawSize('#song-size', button.songSize);
@@ -608,6 +610,10 @@ function sayStarts(id, oneTap) {
 $('#starts').addEventListener('change', ({ target }) => change(sayStarts(layout.buttons[chosen].id, target.checked), ({ buttons }) => {
   if (target.checked) buttons[chosen].starts = true;
   else delete buttons[chosen].starts;
+}));
+$('#stays').addEventListener('change', ({ target }) => change(target.checked ? 'While the screen is off, the mouse and the keyboard do nothing. Esc or the phone turns it on.' : 'The mouse and the keyboard turn the screen on again.', ({ buttons }) => {
+  if (target.checked) buttons[chosen].stays = true;
+  else delete buttons[chosen].stays;
 }));
 $('#liked').addEventListener('change', ({ target }) => change(`Liked songs are ${target.checked ? 'in' : 'no longer in'} the list.`, ({ buttons }) => {
   if (target.checked) delete buttons[chosen].liked;

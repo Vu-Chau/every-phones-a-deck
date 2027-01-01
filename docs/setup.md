@@ -293,7 +293,7 @@ Drag **Power** from the list onto a button. A tap doesn't switch anything off. I
 After **Shut down** or **Restart**, a small window in the corner of the PC's screen counts down three seconds. To stop it, click the button in that window, or tap **Power** on the phone again. **Sleep** starts right away, because nothing gets lost.
 
 - **Save your work first.** A program with something unsaved can hold up a shutdown or a restart, and Windows then asks on the PC's screen what to do. But not every program does that.
-- **The phone can't switch the PC on or wake it,** because the deck runs on the PC. Use the PC's power button, its keyboard or its mouse. The buttons then come back by themselves, after a shutdown or a restart once you have signed in.
+- **This button can't switch the PC on or wake it,** because the deck runs on the PC. Use the PC's power button, its keyboard or its mouse, or [set up our app to do it](#9-turn-on-the-pc-from-the-phone-optional). The buttons then come back by themselves, after a shutdown or a restart once you have signed in.
 
 ### Shut down later
 
@@ -307,6 +307,21 @@ Change either one with the buttons under it, and the other one follows. Hold a b
 - **The PC's screen says so too.** When you set a time, a small window in the corner shows it for ten seconds. One minute before the time, it comes back and counts down. **Don't shut down** in it stops everything. Some games that fill the whole screen can hide it.
 - **It never closes a program by force.** When something isn't saved, Windows may ask on the screen and wait. The PC then stays on, so save your work before you leave.
 - **It is forgotten** when the PC restarts, is switched off, or sleeps at that time. So it can't surprise you the next morning.
+
+### PC screen: keep it off
+
+The button **PC screen** turns the PC's screen off, and on again. Normally Windows also turns it on for every key and every small move of the mouse. To stop that:
+
+1. Click **PC screen** in the app on the PC.
+2. Switch on **Only the phone or Esc turns it on again**.
+
+After a tap on **PC screen**, the screen then stays off until you tap it again or press **Esc** on the keyboard. It works like this:
+
+- **The mouse and the keyboard do nothing while the screen is off.** So you can't type or click something by accident. Only Esc works. The deck looks at a key only to see whether it is Esc, and writes nothing down.
+- **If the phone is lost or its battery is empty,** press Esc. If the deck stops, the mouse and the keyboard work as usual again.
+- **On the lock screen it doesn't work.** Windows doesn't let other programs see the keys there, so the mouse and the keyboard turn the screen on.
+- **It is only for this button.** When Windows turns the screen off by itself, because nobody used the PC for a while, the mouse and the keyboard turn it on as always.
+- **A screen can light up for a moment** when something else on the PC turns it on. It goes off again right away.
 
 ### UniKey: Vietnamese or English
 

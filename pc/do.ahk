@@ -2,13 +2,14 @@
 #NoTrayIcon
 #SingleInstance Off
 #Include audio.ahk
+#Include screen.ahk
 #Include unikey.ahk
 #Include volume.ahk
 ; Small actions. Exit codes: 0 = done, 2 = not on the list, 3 = there is nothing to do it with,
 ; 4 = Windows doesn't allow it.
 switch A_Args.Length ? A_Args[1] : "" {
     case "mics": ToggleMicrophones()
-    case "screen-off": SendMessage(0x0112, 0xF170, 2, , "Program Manager")   ; SC_MONITORPOWER
+    case "screen-off": ScreenOff()
     case "screen-on": WakeScreen()
     case "previous": Send "{Media_Prev}"
     case "play": Send "{Media_Play_Pause}"
@@ -47,7 +48,7 @@ SleepSoon() {
 SleepNow() {
     Sleep 700
     if AlwaysConnected()
-        SendMessage(0x0112, 0xF170, 2, , "Program Manager")     ; such a PC sleeps when its screen goes off
+        ScreenOff()                 ; such a PC sleeps when its screen goes off
     else
         DllCall("PowrProf\SetSuspendState", "char", 0, "char", 0, "char", 0)
 }
@@ -114,10 +115,4 @@ ToggleMicrophones() {
         SetMuted(microphone, mute)
     if microphones.Length
         Run '"' A_AhkPath '" "' A_ScriptDir '\note.ahk" ' (mute ? "muted" : "on")
-}
-
-WakeScreen() {
-    SendMessage(0x0112, 0xF170, -1, , "Program Manager")
-    MouseMove 1, 0, 0, "R"      ; some screens only wake when something moves
-    MouseMove -1, 0, 0, "R"
 }

@@ -2,6 +2,7 @@ import { execFile, spawn } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { AHK, MICROPHONES, ROOT } from './config.js';
+import { createScreen } from './screen.js';
 
 const run = promisify(execFile);
 const script = (name) => path.join(ROOT, 'pc', name);
@@ -17,6 +18,8 @@ function changed(what, state) {
   for (const waiter of [...waiters]) waiter(what);
 }
 
+const heard = (what, state) => (what === 'screen' ? screen.reports(state) : changed(what, state));
+
 // One small watcher on the PC reports them all, as lines like "mics muted" or "screen off": a name, a
 // space, and how it is now.
 function startWatching() {
@@ -30,10 +33,10 @@ function startWatching() {
     rest = lines.pop();
     for (const line of lines) {
       const [, what, state] = /^(\S+) (.*?)\r?$/.exec(line) || [];
-      if (what) changed(what, state);
+      if (what) heard(what, state);
     }
   });
-  const lost = () => { for (const what of now.keys()) changed(what, undefined); };
+  const lost = () => { for (const what of now.keys()) heard(what, undefined); };
   child.on('error', lost);
   child.on('exit', lost);
 }
@@ -72,8 +75,17 @@ export async function toggleMicrophones() {
   return '';
 }
 
-export async function toggleScreen() {
-  await actAndWait('screen', 'do.ahk', now.get('screen') === 'off' ? 'screen-on' : 'screen-off');
+// Keeps the PC's screen off. Returns a function that stops that, and calls `onEnd` when it has ended.
+function keepScreenOff(onEnd) {
+  const child = spawn(AHK, [script('keep-off.ahk'), String(process.pid)], { windowsHide: true, stdio: 'ignore' });
+  child.on('error', onEnd);
+  child.on('exit', onEnd);
+  return () => child.kill();
+}
+const screen = createScreen({ changed: (state) => changed('screen', state), act: (what) => act('do.ahk', what), keepOff: keepScreenOff });
+// `stays` is for a screen that only the deck and Esc may turn on again.
+export async function toggleScreen(stays) {
+  await screen.toggle(stays);
   return '';
 }
 

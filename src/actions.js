@@ -146,12 +146,13 @@ const speakers = createSpeakers({ file: SPEAKERS_FILE, use: useSpeakers });
 //   `cover` gives the picture for that, and `logo` is a program's own icon in its corner. `slider` makes it a bar
 //   to slide, with two buttons.
 // - `town` lets someone choose a town for it in the app.
+// - `canStay` lets someone choose that the mouse and the keyboard don't turn the screen on, see screen.js.
 // - `long` is for a button whose text can be too long, and says which text. It lets someone choose from
 //   NAMES and REST.
 export const ACTIONS = [
   { id: 'mute', label: 'Microphones', about: 'Mutes or unmutes all microphones', icon: 'mic', colour: 'amber', other: 'When muted', run: toggleMicrophones, watch: (show) => watch('mics', (now) => show(MUTE[now] || {})) },
   { id: 'switch-mic', label: 'Switch microphone', about: 'Changes to your other microphone', icon: 'mic', colour: 'ochre', run: switchMicrophone, watch: (show) => watch('default', (now) => show(now === undefined ? {} : microphoneLook(Number(now)))) },
-  { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', other: 'When off', run: toggleScreen, watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
+  { id: 'screen', label: 'PC screen', about: "Turns the PC's screen off or on", icon: 'screen', colour: 'steel', other: 'When off', canStay: true, run: ({ layout }) => toggleScreen(Boolean(layout.get().buttons.find((button) => button?.id === 'screen')?.stays)), watch: (show) => watch('screen', (now) => show(SCREEN[now] || {})) },
   { id: 'unikey', label: 'UniKey', about: 'Types Vietnamese or English', icon: 'key-v', colour: 'steel', other: 'On English', run: () => simple('unikey', "UniKey isn't open", 'UniKey runs as administrator'), start: () => simple('start-unikey', "UniKey isn't on this PC"), watch: (show) => watch('unikey', (now) => show(UNIKEY[now] || {})) },
   { id: 'power', label: 'Power', about: 'Shut down, restart or sleep', icon: 'power', colour: 'steel', run: power.tap, choose: power.choose, watch: (show, tools) => power.start({ show, ...tools }) },
   { id: 'timer', label: 'Shut down later', about: 'In an hour, or at a time you choose', icon: 'timer', colour: 'amber', other: 'When not set', run: async () => 'Choose a time', choose: timer.choose, watch: (show, tools) => timer.start({ show, ...tools }) },

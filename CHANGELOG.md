@@ -2,6 +2,10 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
+## Next
+
+- **The PC's screen can stay off.** Normally Windows turns it on for every key and every small move of the mouse. Click **PC screen** in the app on the PC and switch on **Only the phone or Esc turns it on again**. Until then, the mouse and the keyboard do nothing. [How it works](docs/setup.md#pc-screen-keep-it-off).
+
 ## 1.3.2 (31 December 2026)
 
 - **Shut down and Restart wait three seconds instead of ten.** You can still stop them in that time: tap **Power** on the phone, or click the button in the small window on the PC. Three seconds are too short to save something, so save your work before you tap.

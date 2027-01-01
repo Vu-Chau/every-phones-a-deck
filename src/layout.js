@@ -18,6 +18,7 @@ const NAME_LENGTH = 20;
 // - `fit` for the cover in the music player, and `logo: false` to leave out the logo on it
 // - `songSize` and `artistSize` for the names in the music player
 // - `starts: true` for a program that one tap starts when it is closed
+// - `stays: true` for a screen that the mouse and the keyboard don't turn on
 // - `liked: false` and `recent: false` for a player that doesn't offer the liked or the last songs
 // - `names` and `rest` for names that are too long
 const isWord = (value) => typeof value === 'string' && /^[a-z]{1,20}$/.test(value);
@@ -33,7 +34,7 @@ function clean(button) {
     ...Object.fromEntries(words.map((key) => [key, button[key]])),
     ...Object.fromEntries(['iconSize', 'songSize', 'artistSize'].filter((key) => isIconSize(button[key])).map((key) => [key, button[key]])),
     ...(isPicture(button.picture) && { picture: button.picture }),
-    ...(button.starts === true && { starts: true }),
+    ...Object.fromEntries(['starts', 'stays'].filter((key) => button[key] === true).map((key) => [key, true])),
     ...Object.fromEntries(['logo', 'liked', 'recent'].filter((key) => button[key] === false).map((key) => [key, false])),
   };
 }

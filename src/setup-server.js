@@ -17,7 +17,7 @@ export function createSetupServer({ port, version = 'dev', actions, colours = []
     ...pictureFiles(actions, picturesDir, publicDir),
   ]);
   const pictures = createPictures(picturesDir);
-  const functions = actions.map(({ id, label, about, icon, picture, colour, wide, least, player, logo, town, other, long, bar, start }) => ({ id, label, about, icon, picture, colour, wide, least, player, logo, town, other, long, bar, program: Boolean(start) }));
+  const functions = actions.map(({ id, label, about, icon, picture, colour, wide, least, player, logo, town, other, long, bar, canStay, start }) => ({ id, label, about, icon, picture, colour, wide, least, player, logo, town, other, long, bar, canStay, program: Boolean(start) }));
 
   return http.createServer(async (req, res) => {
     const url = letIn(req, res, port);
