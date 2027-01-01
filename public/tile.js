@@ -10,8 +10,9 @@ const COLUMNS = [1, 1, 2, 3, 2, 3, 3, 4, 4, 5, 5, 4, 4]; // in a folder with 0 t
 export const addressOf = (picture) => (picture.startsWith('logo-') ? `/logos/${picture.slice('logo-'.length)}.svg` : `/pictures/${picture}.png`);
 
 // The chosen logo or the program's own icon, or our drawing when this PC doesn't have it. What is missing isn't asked
-// for again, so that an opening folder shows our drawing right away.
+// for again, so that an opening folder shows our drawing right away. Only a new connection looks again.
 const missing = new Set();
+export const lookAgain = () => missing.clear();
 export function iconOf({ picture, icon }) {
   if (!picture || missing.has(picture)) return drawIcon(icon);
   const image = Object.assign(new Image(), { src: addressOf(picture), alt: '', draggable: false, decoding: 'sync' });

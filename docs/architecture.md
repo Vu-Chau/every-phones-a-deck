@@ -375,7 +375,7 @@ The row with the icon can shrink and the rows with text can't. So a large icon g
 
 ## Logos
 
-Most buttons show `icon` from `actions.rs`, a drawing in `public/icons.js`. The button of a program also has `picture`: the program's own icon, which `tools/program-icons.ps1` took from this PC. When that isn't there, the page draws `icon` instead. The music player has `logo` for the corner of its cover.
+Most buttons show `icon` from `actions.rs`, a drawing in `public/icons.js`. The button of a program also has `picture`: the program's own icon, which `tools/program-icons.ps1` took from this PC. When that isn't there, the page draws `icon` instead, and looks for the picture again when it connects the next time. The music player has `logo` for the corner of its cover.
 
 Someone can choose another one for every button in the app on the PC. `layout.json` then has `picture` for that button:
 

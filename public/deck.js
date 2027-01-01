@@ -1,5 +1,5 @@
 const { search } = new URL(import.meta.url);
-const { canGrow, makeFolder, makeTile, startsNow } = await import(`/tile.js${search}`);
+const { canGrow, lookAgain, makeFolder, makeTile, startsNow } = await import(`/tile.js${search}`);
 const { grow, listenToTile } = await import(`/grow.js${search}`);
 const { openFolder } = await import(`/folder.js${search}`);
 const { makePlayer } = await import(`/player.js${search}`);
@@ -304,7 +304,10 @@ export function start({ version, update }) {
     let lost = false;
     events.onopen = () => {
       heard();
-      if (lost) draw().catch(() => {}); // the PC may have changed in the meantime
+      if (lost) {
+        lookAgain();
+        draw().catch(() => {}); // the PC may have changed in the meantime
+      }
       lost = false;
     };
     events.addEventListener('alive', heard);
@@ -322,6 +325,7 @@ export function start({ version, update }) {
   }
 
   async function load() {
+    lookAgain();
     try {
       if (!await draw()) return;
       listen();
