@@ -6,14 +6,14 @@ You do steps 1 to 5 once. After that, the deck starts by itself.
 
 > **This has only been tested on our own setup:** one PC with Windows 11 and one Samsung Galaxy A70. On yours, some things may look different or not work right away. An AI can fit it to your PC and phone, and do most of these steps with you: see [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc).
 
-**Contents:** [What you need](#what-you-need) · [1. Install two programs](#1-install-two-programs-on-the-pc) · [2. Get this project](#2-get-this-project) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Without the cable](#7-without-the-cable-optional) · [8. Two microphones](#8-two-microphones-optional) · [9. Turn on the PC](#9-turn-on-the-pc-from-the-phone-optional) · [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
+**Contents:** [What you need](#what-you-need) · [1. Download it](#1-download-it) · [2. Unpack it](#2-unpack-it) · [3. Prepare the phone](#3-prepare-the-phone) · [4. Set it up](#4-set-it-up) · [5. Choose your buttons](#5-choose-your-buttons) · [6. The Android app](#6-the-android-app-optional) · [7. Without the cable](#7-without-the-cable-optional) · [8. Two microphones](#8-two-microphones-optional) · [9. Turn on the PC](#9-turn-on-the-pc-from-the-phone-optional) · [Let an AI fit it to your PC](#let-an-ai-fit-it-to-your-pc) · [When something doesn't work](#when-something-doesnt-work) · [Later](#later)
 
 ## What you need
 
 - **A PC with Windows 11.** Windows 10 probably works too, but nobody has tried it yet. The deck uses Edge, which comes with Windows, to show the app where you choose your buttons.
 - **An Android phone.** Any phone with Android 11 or newer. It was made with a Samsung Galaxy A70. An iPhone doesn't work. The phone needs Chrome, which most Android phones have, or later [our own app](#6-the-android-app-optional).
 - **A USB cable that carries data.** Many cheap cables only charge. The one that came with the phone is a good choice. You need it at least once, also when you want to use Wi-Fi later.
-- **Three free programs on the PC:** Node.js, AutoHotkey version 2 and Google's phone tool. The next steps show how to get them.
+- **Google's phone tool,** which is free. The setup gets it for you, after you say yes. Older versions of the deck also needed Node.js and AutoHotkey; this one doesn't.
 - **USB debugging,** a hidden setting on the phone. [Step 3](#3-prepare-the-phone) shows how to turn it on.
 - **An internet connection** for the downloads. Later, the deck itself only needs one for the weather and for songs from YouTube Music. The deck needs no account.
 
@@ -34,27 +34,14 @@ You can leave all of this out, and add it whenever you like.
 
 The other buttons only need what comes with Windows. [This list](dependencies.md#what-each-button-needs) says it for each button.
 
-## 1. Install two programs on the PC
+## 1. Download it
 
-Both are free.
+**[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)**. You get a file called `phone-deck.zip`, with everything in it.
 
-**Node.js** runs the deck.
+## 2. Unpack it
 
-1. Open [nodejs.org](https://nodejs.org/en/download).
-2. Download the **Windows Installer (.msi)** of the version marked **LTS**.
-3. Open the file you downloaded and click Next until it is done. If it offers "Tools for Native Modules", leave that box empty.
-
-**AutoHotkey** presses the keys and moves the windows on your PC.
-
-1. Open [autohotkey.com](https://www.autohotkey.com/).
-2. Click Download and choose **version 2**. Version 1 doesn't work.
-3. Open the file you downloaded and click Install.
-
-## 2. Get this project
-
-1. **[Download the newest version](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip)**. You get a file called `phone-deck.zip`.
-2. Open your Downloads folder. Click the ZIP file with the **right** mouse button and choose **Properties**. At the bottom, tick **Unblock** if you see it, then click OK. Windows is careful with files from the internet, and this tells it that you trust this one.
-3. Click the ZIP file with the right mouse button again and choose **Extract All**. Windows suggests a place such as `C:\Users\Anna\Downloads\phone-deck`. Take out the word `Downloads\`, so that it says `C:\Users\Anna\phone-deck`, and click Extract. Other people who have an account on this PC can't change what is in there.
+1. Open your Downloads folder. Click the ZIP file with the **right** mouse button and choose **Properties**. At the bottom, tick **Unblock** if you see it, then click OK. Windows is careful with files from the internet, and this tells it that you trust this one.
+2. Click the ZIP file with the right mouse button again and choose **Extract All**. Windows suggests a place such as `C:\Users\Anna\Downloads\phone-deck`. Take out the word `Downloads\`, so that it says `C:\Users\Anna\phone-deck`, and click Extract. Other people who have an account on this PC can't change what is in there.
 
 **You should see** a folder with files such as `Set up` and `README`.
 
@@ -80,7 +67,7 @@ Don't connect the phone yet. That comes in the next step.
 
 1. In the project's folder on the PC, double-click **Set up**. A window with text opens. It checks everything and tells you what to do.
 2. It asks whether it may download **Google's phone tool** (8 MB), and shows a link to Google's licence. Type `y` and press Enter to accept.
-3. It tests the deck, which takes a moment. If Windows asks about access to the network, you can click Cancel: nothing on the network has to reach your PC, also not when you use Wi-Fi later.
+3. It puts the deck in its place. If Windows asks about access to the network, you can click Cancel: nothing on the network has to reach your PC, also not when you use Wi-Fi later.
 4. It asks whether the deck should **start whenever you sign in to Windows**. Type `y` or `n` and press Enter.
 5. It asks for the phone. **Connect the phone with the cable now.**
 6. The phone asks **"Allow USB debugging?"**. Tick **Always allow from this computer**, then tap **Allow**.
@@ -393,7 +380,7 @@ From now on, both ways work. With the cable in, the deck uses the cable.
 
 **After a restart of the phone, or when the Wi-Fi was gone,** Android turns this off. The Android app from step 6 turns it on again by itself, so the deck comes back after a moment. After a restart, the phone may first ask once more whether to allow it: tap **Allow**. For that, **Use Wi-Fi** gives the app a special permission. The permission would let it change other settings of the phone too, but it changes only this one. Without the app, connect the cable and double-click **Use Wi-Fi** again.
 
-**To go back to the cable only,** connect the cable, open the black window [described below](#when-something-doesnt-work), type `node tools/wifi.js off` and press Enter.
+**To go back to the cable only,** connect the cable, open the black window [described below](#when-something-doesnt-work), type `tools\deck.cmd wifi off` and press Enter.
 
 ## 8. Two microphones (optional)
 
@@ -445,14 +432,14 @@ The signal goes to your own network only, not to the internet. It can turn a PC 
 
 Your PC has other programs, microphones and speakers than ours, and your phone may have other menus. You don't have to work that out yourself. An AI that can open a folder on your PC, read the files and run commands can do it with you. We use [Claude Code](https://claude.com/claude-code), but it can be another one. Most of them need an account, and some cost money.
 
-1. Do [step 2](#2-get-this-project), so that you have the project's folder.
+1. Do [steps 1 and 2](#1-download-it), so that you have the project's folder.
 2. Open that folder in the AI's program.
 3. Copy this text, fill in the last two lines, and send it:
 
 ```text
 Help me set up this project and fit it to my PC and my phone.
 
-First read README.md and everything in docs, and run: node tools/check.js
+First read README.md and everything in docs, and run: tools\deck.cmd check
 It was only tested on one PC with Windows 11 and one Samsung Galaxy A70, so look for what is different here.
 Explain each step in plain words, and tell me what I have to do on the phone myself.
 Ask me before you install something, change a setting of Windows, or change what starts with it.
@@ -476,15 +463,16 @@ It can also add a button for a program you use, or find out why something doesn'
 First have a look at what is ready and what is missing. Open the project's folder, click the address bar at the top, type `cmd` and press Enter. A black window opens. Type this and press Enter:
 
 ```powershell
-node tools/check.js
+tools\deck.cmd check
 ```
 
 It changes nothing. Every line says `ready`, `optional` or `missing`, and what to do about it. If your problem isn't in the list below, [an AI can look for it](#let-an-ai-fit-it-to-your-pc) on your PC.
 
 | What you see | What to do |
 |---|---|
-| "Windows protected your PC" | Click **More info**, then **Run anyway**. It appears when step 2.2 was skipped. |
-| "Node.js is missing", but you installed it | Close the window and double-click **Set up** again. If that doesn't help, restart the PC. |
+| "Windows protected your PC" | Click **More info**, then **Run anyway**. It appears when **Unblock** in step 2 was skipped. |
+| "Smart App Control blocked" something | Windows then only allows programs whose maker paid for a certificate, and we have none. Don't switch this protection off only for the deck. [Version 1.3.2](https://github.com/Vu-Chau/every-phones-a-deck/releases/tag/v1.3.2) has no program of its own, so it may still work there. |
+| "This folder holds only the source" | You have the project's code without the ready programs. Use the link in [step 1](#1-download-it). |
 | Set up keeps asking for the phone | Try another cable first; this is the usual reason. Then try another USB port on the PC, and check that USB debugging is still on. |
 | Still nothing with a good cable | Some phones need a driver from their maker. Google has [a list with links](https://developer.android.com/studio/run/oem-usb). |
 | USB debugging can't be turned on (newer Samsung phones) | Turn off **Auto Blocker** in Settings, Security and privacy. It blocks commands over USB. |
@@ -500,11 +488,11 @@ It changes nothing. Every line says `ready`, `optional` or `missing`, and what t
 | A program's button says "isn't open" | A tap only goes to a program that is open. To start it, tap the small triangle or hold the button, or [switch on](#go-to-a-program-or-start-it) that one tap starts it. |
 | "Facebook isn't on this PC" | The button needs Facebook as an app. [How to get it](#go-to-a-program-or-start-it) |
 | "Steam isn't on this PC" | The Dota 2 button starts the game through Steam. Install Steam, or give that button something else to do. |
-| The antivirus program complains about AutoHotkey | Some do, because AutoHotkey can press keys. Allow it only if you got it from autohotkey.com. |
+| The antivirus program complains about the deck | Some are careful with small programs that few people have and that can press keys. Allow it only if you got it with the link in [step 1](#1-download-it). Or [build it yourself](architecture.md#changing-it) from the code that you can read here. |
 
 ## Later
 
-**A new version of this project.** [What is new](../CHANGELOG.md) shows whether you want it. [Download it](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip) and extract it over the same folder: when Windows asks, choose to replace the files. Then double-click **Set up**. Your buttons, your key and your settings stay. If your old version was 1.1.0 or older, also delete the file `CLAUDE.md` in the folder: it has our own working rules, and an AI program could take them for yours. If the new version doesn't start, the last one that worked comes back by itself.
+**A new version of this project.** [What is new](../CHANGELOG.md) shows whether you want it. [Download it](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest/download/phone-deck.zip) and extract it over the same folder: when Windows asks, choose to replace the files. Then double-click **Set up**. Your buttons, your key and your settings stay. If your old version was 1.3.2 or older, the folders `src` and `pc` have no use any more, and you can delete them. Node.js and AutoHotkey too, if nothing else on your PC needs them. If your old version was 1.1.0 or older, also delete the file `CLAUDE.md` in the folder: it has our own working rules, and an AI program could take them for yours. If the new version doesn't start, the last one that worked comes back by itself.
 
 **Another place for the folder.** Click the icon near the clock with the right mouse button and choose **Close until the next sign-in**. Move the folder, then double-click **Set up** in the new place.
 

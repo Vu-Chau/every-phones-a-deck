@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { areasOf, emptySpot, place, resize } from '../public/spans.js';
-import { tilesOf } from '../src/layout.js';
 
 // Written as words: "." is an empty spot, W likes three spots and needs two, and the others one.
 const usualOf = (id) => (id === 'W' ? { wide: 3, least: 2 } : {});
@@ -54,13 +53,6 @@ test('with two columns, a wide button gets two spots and nothing falls outside',
   assert.deepEqual(after('W . c d', 'W', 2, 2), ['c d W .']);
   assert.equal(emptySpot(read('a b . .', 2), 'W', usualOf), 2);
   assert.equal(emptySpot(read('a . . b', 2), 'W', usualOf), -1);
-});
-
-test('the phone gets a wide button once, and only empty spots when it is off', () => {
-  const layout = read('a W . . b');
-  assert.deepEqual(tilesOf(layout, usualOf), [{ id: 'a', span: 1 }, { id: 'W', span: 3 }, { id: 'b', span: 1 }]);
-  layout.buttons[1].on = false;
-  assert.deepEqual(tilesOf(layout, usualOf), [{ id: 'a', span: 1 }, null, null, null, { id: 'b', span: 1 }]);
 });
 
 // The same for other sizes: "a2x2" is two wide and two high. Returns the picture that the phone shows, with
@@ -148,11 +140,4 @@ test('no change ever loses a button, covers another one, or leaves one too small
       if (off.length) place(layout, off[0], pick(columns * rows), usualOf);
     }
   }
-});
-
-test('the phone gets a large button once, and its rows in order', () => {
-  const layout = grid('a2x2 . b . . c', 3);
-  assert.deepEqual(tilesOf(layout, usualOf), [{ id: 'a', span: 2, high: 2 }, { id: 'b', span: 1 }, { id: 'c', span: 1 }]);
-  layout.buttons[0].on = false;
-  assert.deepEqual(tilesOf(layout, usualOf), [null, null, { id: 'b', span: 1 }, null, null, { id: 'c', span: 1 }]);
 });

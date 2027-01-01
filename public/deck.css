@@ -59,7 +59,7 @@ body {
 .player .cover { grid-area: cover; position: relative; display: grid; place-items: center; width: var(--cover); overflow: hidden; }
 .player .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .player .cover .behind { display: none; }
-/* Other ways to fill that space, from FITS in src/actions.js */
+/* Other ways to fill that space, from FITS in rust/src/actions.rs */
 .player[data-fit="stretch"] .cover img { object-fit: fill; }
 .player:is([data-fit="whole"], [data-fit="blur"]) .cover img:not(.behind) { object-fit: contain; }
 .player[data-fit="blur"] .cover .behind { display: block; filter: blur(4cqh) brightness(.8); transform: scale(1.25); }

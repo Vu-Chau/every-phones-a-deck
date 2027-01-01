@@ -3,12 +3,14 @@
 #   -NotWithWindows   everything except starting with Windows
 #   -Remove           takes both away again
 # Settings > Apps > Startup can also switch the first one off.
+# For a trial, DECK_SHORTCUTS names a folder that gets the shortcuts instead, so the deck that runs every day keeps its own.
 param([switch]$Remove, [switch]$NotWithWindows)
 $ErrorActionPreference = 'Stop'
 $places = & "$PSScriptRoot\deck.ps1" places | ConvertFrom-Json
 $folder = $places.deck
-$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Phone deck.lnk'
-$app = Join-Path ([Environment]::GetFolderPath('Programs')) 'Phone deck buttons.lnk'
+$trial = $env:DECK_SHORTCUTS
+$startup = Join-Path $(if ($trial) { $trial } else { [Environment]::GetFolderPath('Startup') }) 'Phone deck.lnk'
+$app = Join-Path $(if ($trial) { $trial } else { [Environment]::GetFolderPath('Programs') }) 'Phone deck buttons.lnk'
 if ($Remove) {
   foreach ($link in $startup, $app) { if (Test-Path $link) { Remove-Item $link } }
   "The phone deck no longer starts with Windows, and its app is out of the Start menu."
@@ -39,6 +41,7 @@ if ($NotWithWindows) { "To start the deck, open 'Start the deck' in $folder." } 
 try { $running = (Invoke-WebRequest "http://127.0.0.1:$($places.port)/version" -UseBasicParsing -TimeoutSec 2).Content } catch { $running = '' }
 if ($running) { "It is already running ($running)." }
 else {
-  Start-Process explorer.exe "`"$deck`""   # opened by Windows itself, so it doesn't end with this window
+  # Opened by Windows itself, so it doesn't end with this window. A trial has to get its own port and folder from here.
+  if ($trial) { Start-Process "$folder\Phone deck.exe" } else { Start-Process explorer.exe "`"$deck`"" }
   'It is starting now.'
 }

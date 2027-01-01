@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 const KEEP: usize = 3;
-const PAGES: [&str; 4] = ["public", "setup", "LICENSE.md", "NOTICE.md"];
+const PAGES: [&str; 5] = ["public", "setup", "LICENSE.md", "NOTICE.md", "THIRD-PARTY.md"];
 pub const STARTER: &str = "Phone deck.exe";
 /// Before version 2, the startup app was a script. It starts itself again when it changes, and then it is this one.
 const OLD_STARTER: &str = "#Requires AutoHotkey v2.0\n; The startup app is \"Phone deck.exe\" now. This only starts it, for a shortcut that still leads here.\nRun '\"' A_ScriptDir '\\Phone deck.exe\"', A_ScriptDir\nExitApp\n";

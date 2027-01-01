@@ -317,6 +317,20 @@ mod tests {
     }
 
     #[test]
+    fn the_phone_gets_each_button_once_and_only_empty_spots_when_it_is_off() {
+        let tiles = |columns: usize, rows: usize, buttons: Value| -> Vec<String> {
+            tiles_of(&check_layout(&layout(columns, rows, buttons), &IDS).unwrap(), usual).into_iter().map(|one| one.map_or(".".into(), |(id, wide, high)| format!("{id}{wide}x{high}"))).collect()
+        };
+        let small = |id: &str| json!({ "id": id, "on": true });
+        let row = |on: bool| json!([small("a"), { "id": "music", "on": on }, null, null, small("b")]);
+        assert_eq!(tiles(5, 1, row(true)), ["a1x1", "music3x1", "b1x1"]);
+        assert_eq!(tiles(5, 1, row(false)), ["a1x1", ".", ".", ".", "b1x1"]);
+        let high = |on: bool| json!([{ "id": "a", "on": on, "wide": 2, "high": 2 }, null, small("b"), null, null, small("c")]);
+        assert_eq!(tiles(3, 2, high(true)), ["a2x2", "b1x1", "c1x1"]);
+        assert_eq!(tiles(3, 2, high(false)), [".", ".", "b1x1", ".", ".", "c1x1"]);
+    }
+
+    #[test]
     fn a_large_button_covers_empty_spots() {
         let on = |id: &str| json!({ "id": id, "on": true });
         let areas = |value: Value| areas_of(&check_layout(&value, &IDS).unwrap(), usual);

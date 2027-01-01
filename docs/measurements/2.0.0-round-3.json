@@ -1,0 +1,45 @@
+{
+ "measured": "2027-01-01T18:46",
+ "version": "2.0.0",
+ "processor": "AMD Ryzen 5 5600X 6-Core Processor",
+ "memory": "32 GB",
+ "windows": "26H2, build 26300.10253",
+ "node": "v20.11.1",
+ "unit": "milliseconds",
+ "results": {
+  "8 start until the page answers": {
+   "result": "33 ms in the middle, 41 slow, 41 at worst (5 of 5)",
+   "every": [ 33.28, 38.82, 29.26, 24.73, 40.58 ]
+  },
+  "9 all page files and the buttons": {
+   "result": "9.3 ms in the middle, 11.5 slow, 13.6 at worst (20 of 20)",
+   "every": [ 13.57, 11.5, 9.55, 9.05, 9.56, 8.96, 9.28, 9.51, 11.5, 9.64, 9.87, 9.63, 8.9, 8.57, 9.15, 9.07, 8.95, 8.81, 8.72, 9.27 ]
+  },
+  "3 tap to answer, nothing to do": {
+   "result": "0.6 ms in the middle, 0.9 slow, 1.6 at worst (50 of 50)",
+   "every": [ 1.64, 0.7, 0.65, 0.51, 1, 0.54, 0.55, 0.63, 0.66, 0.86, 0.82, 0.65, 0.56, 0.49, 0.52, 0.46, 0.5, 0.44, 0.56, 0.52, 0.57, 0.61, 0.63, 0.58, 0.6, 0.58, 0.56, 0.48, 0.47, 0.55, 0.51, 0.55, 0.93, 0.6, 0.56, 0.53, 0.49, 0.45, 0.46, 0.51, 0.52, 0.53, 0.61, 0.64, 0.82, 0.73, 1.39, 0.84, 0.59, 0.56 ]
+  },
+  "4 tap to a changed volume": {
+   "result": "6 ms in the middle, 7 slow, 7 at worst (24 of 24)",
+   "every": [ 7.02, 6.17, 6.05, 6.19, 6.84, 6.29, 6.34, 6.79, 6.41, 6.74, 6.2, 6.22, 6.49, 5.9, 6.29, 6.41, 6.12, 6.52, 6.54, 6.55, 5.75, 5.75, 6.31, 6.57 ]
+  },
+  "5 tap to the new look": {
+   "result": "6 ms in the middle, 7 slow, 7 at worst (24 of 24)",
+   "every": [ 7.13, 6.27, 6.08, 6.3, 7.02, 6.32, 6.46, 6.83, 6.52, 6.78, 5.96, 6.25, 6.56, 5.99, 6.4, 6.44, 6.19, 6.64, 6.62, 6.59, 5.86, 5.84, 6.43, 6.63 ]
+  },
+  "6 change on the PC to the new look": {
+   "result": "5 ms in the middle, 6 slow, 7 at worst (24 of 24)",
+   "every": [ 5.09, 5.04, 5.57, 6.82, 5.23, 5.34, 5.62, 5.55, 5.8, 5.56, 5.07, 5.12, 5.38, 5.7, 4.93, 5.31, 4.92, 5.83, 5.27, 5.67, 5.58, 4.8, 5.15, 5.35 ]
+  },
+  "7 a program opens or closes": {
+   "result": "12 ms in the middle, 14 slow, 14 at worst (12 of 12)",
+   "every": [ 14.42, 8.14, 11.87, 7.67, 12.6, 9.3, 12.2, 7.42, 11.73, 7.36, 14.07, 7.66 ]
+  },
+  "1 memory": {
+   "result": "6.5 MB private, 37.1 MB in use, 1 programs"
+  },
+  "2 processor while nothing happens": {
+   "result": "0.15% of one core"
+  }
+ }
+}

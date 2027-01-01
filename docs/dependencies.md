@@ -2,51 +2,52 @@
 
 Every button leans on something that isn't ours: a program, a part of Windows, or a website. When one of those changes, a button can stop working although nothing changed here. This page says what each one leans on, and where to look then.
 
-The deck uses no packages from other people. Besides the programs below, there is only our own code.
+Two small libraries from other people are inside the program: Microsoft's own one to talk to Windows, and one to read and write JSON. [They are here](#libraries). Everything else is our own code.
 
-**Contents:** [Every button](#what-every-button-needs) · [Each button](#what-each-button-needs) · [YouTube Music](#youtube-music) · [The phone](#the-phone) · [The internet](#the-internet) · [Setting up and building](#setting-up-and-building) · [Icons and pictures](#icons-and-pictures) · [Versions](#versions-that-worked-together) · [What breaks most easily](#what-breaks-most-easily)
+**Contents:** [Every button](#what-every-button-needs) · [Each button](#what-each-button-needs) · [YouTube Music](#youtube-music) · [The phone](#the-phone) · [The internet](#the-internet) · [Setting up and building](#setting-up-and-building) · [Libraries](#libraries) · [Icons and pictures](#icons-and-pictures) · [Versions](#versions-that-worked-together) · [What breaks most easily](#what-breaks-most-easily)
 
 ## What every button needs
 
 | What | What for | Where in the project |
 |---|---|---|
 | **Windows 11** | Everything on the PC. Windows 10 probably works too, but nobody has tried it. | |
-| **Node.js** 20 or newer | Runs the deck | `src/` |
-| **AutoHotkey** version 2 | Does the work on Windows: presses keys, moves windows, and looks how things are. `pc/do.ahk` has the small actions, and `pc/watch-pc.ahk` only looks. | `pc/` |
-| **Google's phone tool** (`adb`) | Brings the page to the phone, over the cable or the Wi-Fi | `src/phone.js`, `src/wifi.js` |
+| **The deck's own program** | Does everything on the PC. It needs nothing else to run: no Node.js and no AutoHotkey, as older versions did. | `rust/` |
+| **Calls from Windows** | Say that something changed: the sound, the screen, a window, what plays | `rust/src/audio.rs`, `rust/src/ui.rs`, `rust/src/deck.rs`, `rust/src/watch_music.rs` |
+| **Windows' own random numbers, checksums and clock** | Pairing with the phone, and the times in the log | `rust/src/util.rs` |
+| **Google's phone tool** (`adb`) | Brings the page to the phone, over the cable or the Wi-Fi | `rust/src/phone.rs`, `rust/src/wifi.rs` |
 | **An Android phone** with our app, or with Chrome | Shows the buttons. Our app needs Android 11 or newer. | `android/`, `public/` |
-| **Edge** | Shows the app on the PC where you choose the buttons | `tools/phone-deck.ahk`, `setup/` |
+| **Edge** | Shows the app on the PC where you choose the buttons | `rust/src/starter.rs`, `setup/` |
 | **The Startup folder** of Windows | Starts the deck after you sign in | `tools/startup.ps1` |
 
 ## What each button needs
 
 "Not official" means that Microsoft or the maker of the program doesn't describe this way, so it can change without a word.
 
-| Button | What has to be on the PC | What it leans on | Script |
+| Button | What has to be on the PC | What it leans on | Where |
 |---|---|---|---|
-| **Microphones** | A microphone | Windows' own sound service. The note at the mouse is ours. | `pc/audio.ahk`, `pc/note.ahk` |
-| **Switch microphone** | Two microphones, with their names in `settings.local.json` | A call of Windows that is **not official** | `pc/switch-microphone.ahk` |
-| **PC screen** | | The message of Windows that turns the screen off and on. Windows itself reports how it is now. To keep it off: two hooks of Windows, for the mouse and for the keyboard. | `pc/screen.ahk`, `pc/keep-off.ahk` |
-| **UniKey** | UniKey, not running as administrator | Its hidden window and its messages, **not official**. To show the language, also a place in its memory that is only known for one version. | `pc/unikey.ahk` |
-| **Power** | For sleep: a PC that can sleep | `shutdown.exe`, and Windows' own call for sleep | `pc/do.ahk`, `pc/notice.ahk` |
-| **Shut down later** | The deck has to run until then | `shutdown.exe` | `pc/do.ahk`, `pc/notice.ahk` |
-| **Lock PC** | | Windows' own call for it | `pc/do.ahk` |
-| **Dota 2** | Steam, with the game | Steam's address `steam://rungameid/570`, and the program's name `dota2.exe` | `pc/programs.ahk`, `pc/open.ahk` |
-| **Remote Desktop** | Comes with Windows | The program's name `mstsc.exe` | the same two |
-| **Edge** | Comes with Windows | The program's name `msedge.exe` | the same two |
-| **Chrome** | Chrome, installed for all users in the Program Files folder | The program's place and name | the same two |
-| **Facebook** | Facebook as an app, from the Store or from a browser | The app's name in the start menu, exactly "Facebook" | the same two |
-| **Files** | Comes with Windows | The program's name `explorer.exe`, and the kind of its windows | the same two |
-| **Music player** | Any player that Windows knows about. For the lists: YouTube Music as an app, see [below](#youtube-music). | Windows' list of what plays, and the media keys | `pc/watch-music.ahk` |
-| **Previous**, **Play or pause**, **Next** | A player that listens to the media keys | The media keys | `pc/do.ahk` |
-| **Quieter**, **Louder**, **Volume**, **Sound** | Speakers | Windows' own sound service. The small bar on the PC also uses two fonts of Windows, Segoe UI and Segoe MDL2 Assets. | `pc/volume.ahk`, `pc/volume-bar.ahk` |
-| **Speakers** | Two or more speakers | The same call as for the microphones, **not official** | `pc/switch-speakers.ahk` |
-| **Weather** | Internet, and a town that you chose | A weather service, see [below](#the-internet) | `src/bom.js`, `src/open-meteo.js` |
+| **Microphones** | A microphone | Windows' own sound service. The note at the mouse is ours. | `rust/src/audio.rs`, `rust/src/notice.rs` |
+| **Switch microphone** | Two microphones, with their names in `settings.local.json` | A call of Windows that is **not official** | `rust/src/audio.rs` |
+| **PC screen** | | The message of Windows that turns the screen off and on. Windows itself reports how it is now. To keep it off: two hooks of Windows, for the mouse and for the keyboard. | `rust/src/screen.rs`, `rust/src/keep_off.rs` |
+| **UniKey** | UniKey, not running as administrator | Its hidden window and its messages, **not official**. To show the language, also a place in its memory that is only known for one version. | `rust/src/unikey.rs` |
+| **Power** | For sleep: a PC that can sleep | `shutdown.exe`, and Windows' own call for sleep | `rust/src/doing.rs`, `rust/src/notice.rs` |
+| **Shut down later** | The deck has to run until then | `shutdown.exe` | `rust/src/timer.rs`, `rust/src/doing.rs`, `rust/src/notice.rs`, `rust/src/clock.rs` |
+| **Lock PC** | | Windows' own call for it | `rust/src/doing.rs` |
+| **Dota 2** | Steam, with the game | Steam's address `steam://rungameid/570`, and the program's name `dota2.exe` | `rust/src/programs.rs` |
+| **Remote Desktop** | Comes with Windows | The program's name `mstsc.exe` | the same |
+| **Edge** | Comes with Windows | The program's name `msedge.exe` | the same |
+| **Chrome** | Chrome, installed for all users in the Program Files folder | The program's place and name | the same |
+| **Facebook** | Facebook as an app, from the Store or from a browser | The app's name in the start menu, exactly "Facebook" | the same |
+| **Files** | Comes with Windows | The program's name `explorer.exe`, and the kind of its windows | the same |
+| **Music player** | Any player that Windows knows about. For the lists: YouTube Music as an app, see [below](#youtube-music). | Windows' list of what plays, and the media keys | `rust/src/watch_music.rs`, `rust/src/music.rs` |
+| **Previous**, **Play or pause**, **Next** | A player that listens to the media keys | The media keys | `rust/src/doing.rs` |
+| **Quieter**, **Louder**, **Volume**, **Sound** | Speakers | Windows' own sound service. The small bar on the PC also uses two fonts of Windows, Segoe UI and Segoe MDL2 Assets. | `rust/src/doing.rs`, `rust/src/audio.rs`, `rust/src/volume_bar.rs` |
+| **Speakers** | Two or more speakers | The same call as for the microphones, **not official** | `rust/src/speakers.rs`, `rust/src/audio.rs` |
+| **Weather** | Internet, and a town that you chose | A weather service, see [below](#the-internet) | `rust/src/bom.rs`, `rust/src/open_meteo.rs` |
 | **Profile** | More than one profile | Nothing | |
-| **Last window**, **Minimize** | | The order of the open windows | `pc/do.ahk` |
-| **All windows** | | Task View, a part of Windows | `pc/do.ahk` |
-| **Show desktop** | | A message of the taskbar that is **not official**. If it does nothing, Windows key + D. | `pc/do.ahk` |
-| **Screenshot** | The Snipping Tool, which comes with Windows | Its address `ms-screenclip:` | `pc/do.ahk` |
+| **Last window**, **Minimize** | | The order of the open windows | `rust/src/doing.rs` |
+| **All windows** | | Task View, a part of Windows | `rust/src/doing.rs` |
+| **Show desktop** | | A message of the taskbar that is **not official**. If it does nothing, Windows key + D. | `rust/src/doing.rs` |
+| **Screenshot** | The Snipping Tool, which comes with Windows | Its address `ms-screenclip:` | `rust/src/doing.rs` |
 
 ## YouTube Music
 
@@ -56,12 +57,12 @@ This all has to stay as it is:
 
 | What for | What it leans on | Where |
 |---|---|---|
-| Finding the app | Its name in the start menu, exactly "YouTube Music". It can come from Edge, Chrome or the Store. | `pc/programs.ahk` |
-| Reading the page | UI Automation, the part of Windows for screen readers, and that the browser describes its page to it | `pc/page.ahk` |
-| Opening one of the last songs | Addresses like `https://music.youtube.com/watch?v=…&list=…`, and the browser's start option `--app-launch-url-for-shortcuts-menu-item`, which is **not official** | `pc/open.ahk` |
-| Noting the last songs | The same address in the window, while it shows the song's page | `pc/watch-music.ahk` |
-| Liked songs | YouTube Music's own name for that list, `LM` | `src/actions.js` |
-| Showing and choosing from lists | The names below, and what `pc/queue.ahk` does with them | `pc/youtube-music.ahk` |
+| Finding the app | Its name in the start menu, exactly "YouTube Music". It can come from Edge, Chrome or the Store. | `rust/src/programs.rs` |
+| Reading the page | UI Automation, the part of Windows for screen readers, and that the browser describes its page to it | `rust/src/page.rs` |
+| Opening one of the last songs | Addresses like `https://music.youtube.com/watch?v=…&list=…`, and the browser's start option `--app-launch-url-for-shortcuts-menu-item`, which is **not official** | `rust/src/youtube.rs` |
+| Noting the last songs | The same address in the window, while it shows the song's page | `rust/src/watch_music.rs` |
+| Liked songs | YouTube Music's own name for that list, `LM` | `rust/src/actions.rs` |
+| Showing and choosing from lists | The names below | `rust/src/youtube.rs`, `rust/src/queue.rs` |
 
 These are the names of the parts on the page. They are the same in every language, but YouTube can change them any day:
 
@@ -83,22 +84,23 @@ These are the names of the parts on the page. They are the same in every languag
 | What | What it leans on | Where |
 |---|---|---|
 | The page itself | The browser inside Android (WebView) for our app, or Chrome | `public/` |
-| Opening it, and the way back to the PC | USB debugging, and Android's commands `am` and `pm` | `src/phone.js` |
-| Without the cable | Android's Wireless debugging, on the same Wi-Fi. Our app switches it on again after a restart of the phone. For that it has a permission that only the PC can give (`WRITE_SECURE_SETTINGS`). | `src/wifi.js`, `WirelessDebugging.java` |
-| The whole screen in Chrome | A tap that the PC sends, because Chrome only allows it after one | `src/phone.js` |
-| The phone's screen going off and on with the PC's | The keys for that, sent by the PC | `src/phone.js` |
-| **Turn on the PC** | Our app, the phone's Wi-Fi, a PC on a network cable, and Wake on LAN in its BIOS and in Windows | `PcSwitch.java`, `src/network-cards.js` |
+| Opening it, and the way back to the PC | USB debugging, and Android's commands `am` and `pm` | `rust/src/phone.rs` |
+| Without the cable | Android's Wireless debugging, on the same Wi-Fi. Our app switches it on again after a restart of the phone. For that it has a permission that only the PC can give (`WRITE_SECURE_SETTINGS`). | `rust/src/wifi.rs`, `WirelessDebugging.java` |
+| The whole screen in Chrome | A tap that the PC sends, because Chrome only allows it after one | `rust/src/phone.rs` |
+| The phone's screen going off and on with the PC's | The keys for that, sent by the PC | `rust/src/phone.rs` |
+| **Turn on the PC** | Our app, the phone's Wi-Fi, a PC on a network cable, and Wake on LAN in its BIOS and in Windows | `PcSwitch.java`, `rust/src/network_cards.rs` |
 
 ## The internet
 
-Of the deck itself, only the weather needs it. No service here needs an account or a key.
+Of the deck itself, only the weather needs it. No service here needs an account or a key. `rust/src/internet.rs` does the asking, with what Windows has for it.
 
 | Address | What for | When |
 |---|---|---|
-| `ftp.bom.gov.au` | The weather in Australia, from the Bureau of Meteorology. The names of its files are in `src/bom.js`. | At most every 15 minutes, while the button is on the phone |
+| `ftp.bom.gov.au` | The weather in Australia, from the Bureau of Meteorology. The names of its files are in `rust/src/bom.rs`. | At most every 15 minutes, while the button is on the phone |
 | `api.open-meteo.com` | The weather everywhere else | The same |
 | `geocoding-api.open-meteo.com` | Finding a town | While you search for one |
 | `dl.google.com` | Google's tools | Once, while setting up, after you agree |
+| `crates.io` | The [libraries](#libraries), when someone builds the program themselves. Rust gets them from there. | Once, and never in a ready copy |
 | `music.youtube.com` | A song. YouTube Music's own app opens it, not the deck. | When you choose one of the last songs |
 
 ## Setting up and building
@@ -106,11 +108,25 @@ Of the deck itself, only the weather needs it. No service here needs an account 
 | What | What for | Needed? |
 |---|---|---|
 | PowerShell 5.1 and `curl.exe` | The setup. Both come with Windows. | Yes |
+| [Rust](https://www.rust-lang.org/tools/install) | Building the deck's own program | Only to change it. The download has it ready. |
+| Node.js | `test/spans.test.js` for the page, and `tools/measure.js` | Only to change how large buttons are placed, or to measure |
 | Java JDK 11 or newer | Building the Android app | Only for our app |
 | Google's build-tools and the Android 11 platform | The same | Only for our app |
 | Git | Keeping versions of your changes | No |
 
-`node tools/check.js` shows which of these are on your PC, and what is missing.
+`tools\deck.cmd check` shows which of these are on your PC, and what is missing.
+
+## Libraries
+
+These are inside `phone-deck.exe`, `Phone deck.exe` and `deck-tool.exe`. `rust/Cargo.lock` has the exact version and checksum of each, so everyone builds with the same ones.
+
+| What | What for | Who makes it | Licence |
+|---|---|---|---|
+| `windows` 0.101, with the smaller ones that belong to it | Calling Windows: sound, screen, windows, what plays, the internet | [Microsoft](https://github.com/microsoft/windows-rs) | MIT or Apache 2.0 |
+| `serde_json` 1, with `serde_core`, `itoa`, `memchr`, `zmij`, `indexmap`, `hashbrown`, `foldhash` and `equivalent` | Reading and writing JSON, which the page and the saved files use | [serde-rs](https://github.com/serde-rs/json) and others | MIT or Apache 2.0, a few with other choices |
+| Rust's own standard library | The basics of every Rust program | [The Rust project](https://www.rust-lang.org) | MIT or Apache 2.0 |
+
+[THIRD-PARTY.md](../THIRD-PARTY.md) has their licences in full.
 
 ## Icons and pictures
 
@@ -141,13 +157,13 @@ The names of the programs in plain text are another matter: Microsoft and Google
 
 ## Versions that worked together
 
-Seen working on 31 December 2026. Newer ones usually work too. When something stopped after an update, compare with this list.
+Seen working on 2 January 2027. Newer ones usually work too. When something stopped after an update, compare with this list.
 
 | What | Version | Where from |
 |---|---|---|
 | Windows | 11 Home, 26H2 (build 26300) | |
-| Node.js | 20.11.1. The tests also pass with 24.24.0. | [nodejs.org](https://nodejs.org/dist/) |
-| AutoHotkey | 2.0.21 | [autohotkey.com](https://www.autohotkey.com/download/2.0/) |
+| Rust, to build the program | 1.101.0, the variant that needs no Visual Studio (`x86_64-pc-windows-gnu`) | [rust-lang.org](https://forge.rust-lang.org/infra/other-installation-methods.html) |
+| Node.js, for the one test of the page | 20.11.1 and 24.24.0 | [nodejs.org](https://nodejs.org/dist/) |
 | Edge | 159 | Comes with Windows |
 | UniKey | 4.3 for 64 bit, of 29 September 2020. Its file has 1,272,216 bytes. | |
 | Phone | Samsung Galaxy A70, Android 11 | |
@@ -159,7 +175,7 @@ Seen working on 31 December 2026. Newer ones usually work too. When something st
 
 Websites have no version. What the deck knows about YouTube Music's page is from the same day.
 
-`tools/download.ps1` holds the exact address and checksum of each Google file, and refuses any other. To use a newer one, change both there. The build-tools version is also in `tools/app.js`.
+`tools/download.ps1` holds the exact address and checksum of each Google file, and refuses any other. To use a newer one, change both there. The build-tools version is also in `rust/src/tools/app.rs`.
 
 ## What breaks most easily
 
@@ -167,11 +183,11 @@ The likeliest first:
 
 | What changes | What you notice | Where to look |
 |---|---|---|
-| YouTube Music's page | "No list for this player", "No playlists found" or "No songs found", or the last songs stop growing. Back, pause and next still work. | The names [above](#youtube-music), in `pc/youtube-music.ahk` |
-| The browser's start option | A last song opens the app, but doesn't play | `PlaySong` in `pc/open.ahk` |
-| UniKey, after an update | The button switches, but doesn't show the language | `UniKeyVersions` in `pc/unikey.ahk` |
-| The Bureau's files | The weather stops, but only in Australia. Until it is fixed, choose Open-Meteo in the app on the PC. | `src/bom.js` |
-| Windows, after a large update | Speakers or Switch microphone "didn't work on the PC" | `SetDefault` in `pc/audio.ahk` |
-| Android, after a large update | The phone doesn't connect without the cable. With the cable it still does. | `src/wifi.js` |
+| YouTube Music's page | "No list for this player", "No playlists found" or "No songs found", or the last songs stop growing. Back, pause and next still work. | The names [above](#youtube-music), in `rust/src/youtube.rs` |
+| The browser's start option | A last song opens the app, but doesn't play | `play_song` in `rust/src/youtube.rs` |
+| UniKey, after an update | The button switches, but doesn't show the language | `VERSIONS` in `rust/src/unikey.rs` |
+| The Bureau's files | The weather stops, but only in Australia. Until it is fixed, choose Open-Meteo in the app on the PC. | `rust/src/bom.rs` |
+| Windows, after a large update | Speakers or Switch microphone "didn't work on the PC" | `use_device` in `rust/src/audio.rs` |
+| Android, after a large update | The phone doesn't connect without the cable. With the cable it still does. | `rust/src/wifi.rs` |
 
-When you add a button or lean on something new, add its line here too. `test/dependencies.test.js` fails when a button, a script, an address or a name from YouTube Music's page is missing.
+When you add a button or lean on something new, add its line here too. `rust/src/tests/whole.rs` fails when a button, a part that asks Windows for something, an address or a name from YouTube Music's page is missing.

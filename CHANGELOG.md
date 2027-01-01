@@ -4,6 +4,19 @@ The newest version is at the top. [Download it here](https://github.com/Vu-Chau/
 
 ## Next
 
+**The deck is new inside.** It was a server in JavaScript with AutoHotkey scripts, and now it is one small program, written in Rust. On the phone and in the app on the PC everything looks and works as before.
+
+- **Buttons react faster.** On our PC, a button shows its new state about 6 milliseconds after the tap reaches the PC, instead of about 250. The phone itself needs as long as before to show it. [All numbers, and how we measured them](docs/performance.md).
+- **It is much lighter.** It uses 7 MB of memory of its own instead of 62, and almost no processor time while nothing happens, instead of one to three percent of one core.
+- **Nothing to install first.** Node.js and AutoHotkey are no longer needed.
+- **If a version can't start and there is no older one,** the deck now tries again every minute, instead of staying off.
+
+**Coming from an older version?** Extract the new one over the same folder and double-click **Set up**, as always. Your buttons, your settings and the app on the phone stay as they are. Afterwards you can delete the folders `src` and `pc`.
+
+The programs have no paid certificate, so Windows or an antivirus program may ask about them. [What to do then](docs/setup.md#when-something-doesnt-work).
+
+Also new:
+
 - **The PC's screen can stay off.** Normally Windows turns it on for every key and every small move of the mouse. Click **PC screen** in the app on the PC and switch on **Only the phone or Esc turns it on again**. Until then, the mouse and the keyboard do nothing. [How it works](docs/setup.md#pc-screen-keep-it-off).
 
 ## 1.3.2 (31 December 2026)

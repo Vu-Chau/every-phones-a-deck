@@ -3,6 +3,7 @@
 // what they like: that may not stop the setup.
 use super::project;
 use crate::actions::{standard, ACTIONS, COLOURS, FITS, NAMES, REST};
+use crate::pictures::LOGOS;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
@@ -10,7 +11,7 @@ use std::process::Command;
 
 const CODE: [&str; 5] = ["android", "public", "setup", "rust", "tools"];
 const TEXT: [&str; 13] = ["cmd", "css", "html", "java", "js", "json", "lock", "md", "ps1", "rs", "svg", "toml", "xml"];
-const DOCUMENTS: [&str; 7] = ["README.md", "NOTICE.md", "CHANGELOG.md", "docs/setup.md", "docs/architecture.md", "docs/dependencies.md", "docs/performance.md"];
+const DOCUMENTS: [&str; 8] = ["README.md", "NOTICE.md", "THIRD-PARTY.md", "CHANGELOG.md", "docs/setup.md", "docs/architecture.md", "docs/dependencies.md", "docs/performance.md"];
 
 fn read(name: &str) -> String {
     fs::read_to_string(project().join(name)).unwrap_or_else(|problem| panic!("{name}: {problem}")).replace("\r\n", "\n")
@@ -218,6 +219,20 @@ fn every_button_is_complete_and_the_pages_know_its_looks() {
 }
 
 #[test]
+fn every_example_logo_is_there_and_gets_nothing_from_elsewhere() {
+    let folder = project().join("public").join("logos");
+    let there: BTreeSet<String> = fs::read_dir(&folder).unwrap().flatten().map(|one| one.file_name().into_string().unwrap()).collect();
+    assert_eq!(there, LOGOS.iter().map(|(id, _)| format!("{}.svg", id.strip_prefix("logo-").unwrap())).collect());
+    for name in there {
+        let text = fs::read_to_string(folder.join(&name)).unwrap();
+        assert!(text.trim_start().starts_with("<svg ") && text.contains("viewBox=\"0 0 "), "{name}");
+        for word in ["<script", "<style", "href", "url(http", "<image", "<foreignObject", "onload", "style="] {
+            assert!(!text.contains(word), "{name}: {word}");
+        }
+    }
+}
+
+#[test]
 fn the_volume_bar_has_the_colours_of_the_buttons() {
     let (tiles, bar) = (read("public/tiles.css"), read("rust/src/volume_bar.rs"));
     let code = bar.split("BAR_COLOURS").nth(1).unwrap().split("];").next().unwrap();
@@ -253,7 +268,7 @@ fn a_shutdown_never_throws_unsaved_work_away_and_no_key_is_kept() {
 /// has Node.js. Nobody needs it to use or build the deck.
 #[test]
 fn the_pages_use_the_same_sizes() {
-    match Command::new("node").args(["--test", "test/"]).current_dir(project()).output() {
+    match Command::new("node").args(["--test", "test/spans.test.js"]).current_dir(project()).output() {
         Ok(done) => assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stdout)),
         Err(_) => println!("Skipped, because there is no Node.js here"),
     }

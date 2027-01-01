@@ -15,4 +15,6 @@ You keep the copyright in your contribution. You won't be paid if the owner lice
 
 Write "I agree to CONTRIBUTING.md" in your pull request. Without that, it can't be merged.
 
+`cargo test --lib --manifest-path rust/Cargo.toml --target-dir build/rust` has to pass. [Changing it](docs/architecture.md#changing-it) says more.
+
 This repository and its history are public, so leave out personal details, keys and passwords.

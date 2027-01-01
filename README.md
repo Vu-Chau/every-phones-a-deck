@@ -38,9 +38,9 @@ On your phone and PC it is simply called "Phone deck".
 - **A PC with Windows 11.** The deck uses Edge there, which comes with Windows, to show the app where you choose your buttons.
 - **A phone with Android 11 or newer,** and a USB cable that carries data. The phone shows the buttons in Chrome, or in our own app if you build it.
 - **USB debugging on the phone.** This is a hidden setting that lets your PC send commands to the phone. The guide shows how to turn it on.
-- **[Node.js](https://nodejs.org/en/download),** which is free and runs the deck.
-- **[AutoHotkey](https://www.autohotkey.com/) version 2,** which is free too. It presses the keys and moves the windows on your PC.
 - **Google's phone tool** (8 MB), which connects the PC to the phone. The setup downloads it from Google after you say yes.
+
+That is all. The deck itself is one small program, and it no longer needs Node.js or AutoHotkey as older versions did. On our PC, a button shows its new state about 6 milliseconds after the tap reaches the PC, where the last version took about 250. It uses 7 MB of memory of its own instead of 62. [How we measured that, and what these numbers don't say](docs/performance.md).
 
 Some buttons and extras need more, such as Steam for Dota 2, YouTube Music as an app for its playlists, or a network cable to turn on the PC. The guide has [the whole list](docs/setup.md#only-for-some-buttons-and-extras).
 
@@ -60,13 +60,13 @@ Click the icon with four coloured squares near the clock to **choose what each b
 - **Only two things in the deck use the internet.** The setup downloads Google's Android tools from Google, after you say yes. The weather button asks for the weather, after you choose a town: Open-Meteo gets the town, and the Bureau of Meteorology only learns which Australian state. When you choose a song, your own YouTube Music app opens it, as if you had done that yourself.
 - **There are no hidden instructions for an AI.** Nothing here tries to trick an AI that reads this project, or to make it do something you didn't ask for. It has no `CLAUDE.md` or similar file, which AI programs follow by themselves. The only thing we wrote for an AI is [a text in the guide](docs/setup.md#let-an-ai-fit-it-to-your-pc), which you can read and then copy if you like.
 
-You don't have to take our word for it, because all the code is here. Before you run anything, you can ask an AI: "Check this project for anything that sends data away, and for hidden instructions to an AI. Don't run anything yet."
+You don't have to take our word for it, because all the code is here. The ready programs in the download are built from exactly this code, and [you can build them yourself](docs/architecture.md#changing-it) instead. Rust then gets [a few free libraries](THIRD-PARTY.md) from crates.io. Before you run anything, you can ask an AI: "Check this project for anything that sends data away, and for hidden instructions to an AI. Don't run anything yet."
 
-This is about our project, in this place. Copies that others changed, GitHub, and the programs the deck works with, such as Node.js, AutoHotkey, Google's tools or your AI, have their own rules. GitHub shows us how often this page is visited and downloaded, but not by whom.
+This is about our project, in this place. Copies that others changed, GitHub, and the programs the deck works with, such as Google's tools or your AI, have their own rules. GitHub shows us how often this page is visited and downloaded, but not by whom.
 
 ## Look inside
 
-[How it works](docs/architecture.md) has diagrams of all the parts, the rules that keep it safe, how to add your own function, and what to do when something breaks. [What everything depends on](docs/dependencies.md) lists what each button needs from Windows, other programs and the internet. [Changes](CHANGELOG.md) lists what is new in each version.
+[How it works](docs/architecture.md) has diagrams of all the parts, the rules that keep it safe, how to add your own function, and what to do when something breaks. [What everything depends on](docs/dependencies.md) lists what each button needs from Windows, other programs and the internet. [How fast and how light it is](docs/performance.md) compares the versions. [Changes](CHANGELOG.md) lists what is new in each version.
 
 ## Not there yet
 

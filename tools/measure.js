@@ -1,10 +1,11 @@
 // Measures how fast and how light a version of the deck is, for the list in docs/performance.md. It starts a
 // preview with data of its own, next to the deck that runs, and stops it again. Nothing is heard, because it
 // only changes the volume of speakers that nobody uses. The small volume bar shows for a moment.
-//   node tools/measure.js js              the version in JavaScript and AutoHotkey, in this folder
-//   node tools/measure.js <phone-deck.exe>   the one in Rust
-// Takes about two and a half minutes. It needs rust/src/bin/measure-helper.rs, built, as the second word or in
-// DECK_HELPER.
+//   node tools/measure.js <phone-deck.exe>        this version
+//   node tools/measure.js <folder>                1.3.2 or older, in JavaScript and AutoHotkey: a folder with its files
+// The second word is measure-helper.exe, built from rust/src/bin/measure-helper.rs. With a third one, it also saves
+// every single number there, and on what PC that was.
+// Takes about two and a half minutes.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -14,14 +15,16 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const [, , which = 'js', helperFile = process.env.DECK_HELPER, only = ''] = process.argv;
+const [, , which, helperFile, saveAs] = process.argv;
 const PORT = 8485;
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const now = () => performance.now();
+if (!which || !helperFile) throw new Error('What should be measured? See the top of this file.');
+const js = fs.statSync(which).isDirectory();
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'deck-measure-'));
 const agent = new http.Agent({ keepAlive: true });
 const results = {};
-const say = (name, value) => { results[name] = value; console.log(name.padEnd(46), value); };
+const say = (name, value, every) => { results[name] = { result: value, every: every?.map((one) => Number(one.toFixed(2))) }; console.log(name.padEnd(46), value); };
 const spread = (all, digits = 0) => {
   const list = all.filter(Number.isFinite).sort((a, b) => a - b);
   if (!list.length) return 'nothing came';
@@ -47,7 +50,7 @@ const env = { ...process.env, DECK_DATA: data, DECK_TEST_SPEAKERS: speakers };
 // The old scripts can only use the normal speakers. So this is a copy in which they look at the unused ones.
 function oldCopy() {
   const folder = path.join(work, 'js');
-  for (const name of ['src', 'pc', 'public', 'setup', 'package.json']) fs.cpSync(path.join(ROOT, name), path.join(folder, name), { recursive: true });
+  for (const name of ['src', 'pc', 'public', 'setup', 'package.json']) fs.cpSync(path.join(which, name), path.join(folder, name), { recursive: true });
   const change = (name, edit) => { const file = path.join(folder, 'pc', name); fs.writeFileSync(file, edit(fs.readFileSync(file, 'utf8'))); };
   const swap = (text) => text.replaceAll('SoundGetVolume()', 'TestLevel()').replaceAll('SoundGetMute()', 'IsMuted(TestSpeakers())')
     .replace('SoundSetVolume level', 'TestSet(level)').replace('SoundSetMute muted', 'SetMuted(TestSpeakers(), muted)').replace('SoundSetMute -1', 'SetMuted(TestSpeakers(), !IsMuted(TestSpeakers()))');
@@ -68,7 +71,6 @@ TestSet(level) => ComCall(7, VolumeOf(TestSpeakers()), "Float", level / 100, "Pt
 `);
   return folder;
 }
-const js = which === 'js';
 const [file, args, cwd] = js ? [process.execPath, ['src/start.js', '--preview'], oldCopy()] : [path.resolve(which), ['deck', '--preview'], ROOT];
 
 function request(method, url, { body, headers = {} } = {}) {
@@ -107,8 +109,8 @@ const family = (pid) => execFileSync('powershell.exe', ['-NoProfile', '-Command'
 
 try {
   const starts = [];
-  for (let i = 0; i < (only ? 0 : 5); i += 1) { const one = await begin(); starts.push(one.took); await end(one); }
-  if (!only) say('8 start until the page answers', spread(starts));
+  for (let i = 0; i < 5; i += 1) { const one = await begin(); starts.push(one.took); await end(one); }
+  say('8 start until the page answers', spread(starts), starts);
 
   const deck = await begin();
   const cookie = (await request('GET', `/pair?code=${deck.code}`)).headers['set-cookie'][0].split(';')[0];
@@ -143,11 +145,11 @@ try {
     await request('GET', '/api/deck', { headers });
     pages.push(now() - from);
   }
-  say('9 all page files and the buttons', spread(pages, 1));
+  say('9 all page files and the buttons', spread(pages, 1), pages);
 
   const plain = [];
   for (let i = 0; i < 50; i += 1) { const from = now(); await press({ id: 'weather' }); plain.push(now() - from); }
-  say('3 tap to answer, nothing to do', spread(plain, 1));
+  say('3 tap to answer, nothing to do', spread(plain, 1), plain);
 
   const [answered, looked, outside] = [[], [], []];
   const level = (i) => Math.max(5, Math.min(90, levelBefore)) + (i % 2 ? 1 : 3);
@@ -159,8 +161,8 @@ try {
     answered.push(now() - from);
     looked.push(await look);
   }
-  say('4 tap to a changed volume', spread(answered));
-  say('5 tap to the new look', spread(looked));
+  say('4 tap to a changed volume', spread(answered), answered);
+  say('5 tap to the new look', spread(looked), looked);
   for (let i = 0; i < 24; i += 1) {
     await wait(300 + Math.random() * 400);
     const from = now();
@@ -168,7 +170,7 @@ try {
     await ask(`volume ${level(i) + 5}`);
     outside.push(await look);
   }
-  say('6 change on the PC to the new look', spread(outside));
+  say('6 change on the PC to the new look', spread(outside), outside);
 
   // A small window with the name of Remote Desktop's program. Not while the real one is open.
   const isOpen = () => request('GET', '/api/deck', { headers }).then(({ text }) => JSON.parse(text).buttons.find((one) => one?.id === 'remote').state !== 'closed');
@@ -187,7 +189,7 @@ try {
       programs.push(await look);
     }
     other.kill();
-    say('7 a program opens or closes', spread(programs));
+    say('7 a program opens or closes', spread(programs), programs);
   }
 
   await wait(4000);
@@ -200,6 +202,11 @@ try {
   say('1 memory', `${(sum(last, 'memory') / 1048576).toFixed(1)} MB private, ${(sum(last, 'inUse') / 1048576).toFixed(1)} MB in use, ${last.length} programs`);
   say('2 processor while nothing happens', `${((sum(last, 'cpu') - sum(first, 'cpu')) / seconds / 10).toFixed(2)}% of one core`);
   await end(deck);
+  if (saveAs) {
+    const windows = execFileSync('powershell.exe', ['-NoProfile', '-Command', "$w = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'; \"$($w.DisplayVersion), build $($w.CurrentBuild).$($w.UBR)\""], { encoding: 'utf8', windowsHide: true }).trim();
+    const about = { measured: new Date().toISOString().slice(0, 16), version: process.env.DECK_MEASURES || path.basename(which), processor: os.cpus()[0].model.trim(), memory: `${Math.round(os.totalmem() / 2 ** 30)} GB`, windows, node: process.version, unit: 'milliseconds', results };
+    fs.writeFileSync(saveAs, `${JSON.stringify(about, null, 1).replace(/\[[^[\]{}]*\]/g, (list) => list.replace(/\s+/g, ' '))}\n`);
+  }
 } finally {
   await ask(`volume ${levelBefore}`);
   say('volume of the unused speakers put back', Number(await ask('level')) === levelBefore);
