@@ -41,6 +41,9 @@ mod web;
 mod wifi;
 mod youtube;
 
+#[cfg(test)]
+mod tests;
+
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
     match words.first().map(String::as_str) {

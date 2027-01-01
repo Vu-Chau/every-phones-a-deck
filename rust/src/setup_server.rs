@@ -29,7 +29,7 @@ pub struct Setup {
 }
 
 impl Setup {
-    pub fn listen(self, port: u16) -> std::io::Result<()> {
+    pub fn listen(self, port: u16) -> std::io::Result<u16> {
         let files = files_of(
             &[(&self.setup, &["index.html", "setup.js", "setup.css"]), (&self.public, &["tile.js", "line.js", "spans.js", "tiles.css", "icons.js", "icon.svg"])],
             pictures_of(self.actions), &self.pictures.0, &self.public,

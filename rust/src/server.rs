@@ -100,15 +100,15 @@ impl Deck {
         Arc::new(Deck { version: version.into(), actions, layout, pairing, files, pictures, listeners: Mutex::default(), numbers: AtomicU64::new(0), busy: Mutex::default(), looks: Mutex::default(), screen_on: AtomicBool::new(true) })
     }
 
-    pub fn listen(self: &Arc<Deck>, port: u16, work: Arc<dyn Work>) -> std::io::Result<()> {
+    pub fn listen(self: &Arc<Deck>, port: u16, work: Arc<dyn Work>) -> std::io::Result<u16> {
         let deck = self.clone();
-        listen(port, move |request| deck.answer(request, &*work))?;
+        let port = listen(port, move |request| deck.answer(request, &*work))?;
         let deck = self.clone();
         spawn("heartbeat", move || loop {
             std::thread::sleep(Duration::from_secs(5));
             deck.tell("alive", &json!({}));
         });
-        Ok(())
+        Ok(port)
     }
 
     fn action(&self, id: &str) -> Option<&'static Action> {

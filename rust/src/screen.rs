@@ -138,6 +138,7 @@ impl Screen {
         let state = self.state.hold();
         let (state, late) = self.bell.wait_timeout_while(state, self.waits, |state| state.off() != Some(wanted)).unwrap_or_else(|broken| broken.into_inner());
         drop(state);
+        drop(self.telling.hold()); // until everyone has heard it
         if late.timed_out() {
             self.stop(); // or the mouse and the keyboard would do nothing
             return Err(format!("the screen didn't go {}", if wanted { "off" } else { "on" }));

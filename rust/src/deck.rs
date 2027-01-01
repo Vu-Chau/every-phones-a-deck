@@ -93,6 +93,9 @@ pub fn run(preview: bool) -> ! {
     if preview {
         log(format!("Open this once to look at the page: http://localhost:{port}/pair?code={}\nChange the buttons: http://localhost:{setup_port}", pairing.new_code()));
         follow_changes(&public, &deck);
+        loop {
+            std::thread::park(); // the phone belongs to the running deck
+        }
     }
     let around = Wireless(deck.clone());
     spawn("wifi", move || Search::new(config.secret("wifi.json"), around).follow());

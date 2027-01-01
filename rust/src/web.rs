@@ -5,7 +5,7 @@ use crate::util::spawn;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, TcpListener, TcpStream};
+use std::net::{Ipv4Addr, Shutdown, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::sync::Arc;
@@ -13,6 +13,7 @@ use std::time::Duration;
 
 const MOST_CONNECTIONS: usize = 64;
 const MOST_HEAD: u64 = 16 * 1024; // bytes, for the first line and the headers
+const MOST_IGNORED: u64 = 2_000_000; // bytes that someone sends although they are too many
 /// A connection stays open for so long. The phone can then use it for the next tap, without the way there and back
 /// that a new one needs.
 const IDLE: Duration = Duration::from_secs(15 * 60);
@@ -188,6 +189,10 @@ fn serve(stream: TcpStream, port: u16, work: &dyn Fn(&mut Request) -> Done) -> O
                 all.extend(body); // in one go, or the other side would wait for the second part
                 output.write_all(&all).ok()?;
                 if !goes_on {
+                    // While something still comes in, closing would throw the answer away. So this listens to its end.
+                    output.shutdown(Shutdown::Write).ok()?;
+                    output.set_read_timeout(Some(Duration::from_secs(2))).ok()?;
+                    std::io::copy(&mut request.input.take(MOST_IGNORED), &mut std::io::sink()).ok()?;
                     return None;
                 }
             }
@@ -196,10 +201,11 @@ fn serve(stream: TcpStream, port: u16, work: &dyn Fn(&mut Request) -> Done) -> O
     }
 }
 
-/// Starts to listen. 127.0.0.1 means: only this PC, and a phone connected through the phone tool, over the
+/// Starts to listen, and returns the port. 127.0.0.1 means: only this PC, and a phone connected through the phone tool, over the
 /// cable or over Wi-Fi. Nothing else on the network can reach it.
-pub fn listen(port: u16, work: impl Fn(&mut Request) -> Done + Send + Sync + 'static) -> std::io::Result<()> {
+pub fn listen(port: u16, work: impl Fn(&mut Request) -> Done + Send + Sync + 'static) -> std::io::Result<u16> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port))?;
+    let port = listener.local_addr()?.port();
     let work = Arc::new(work);
     let open = Arc::new(AtomicUsize::new(0));
     spawn("listener", move || {
@@ -221,7 +227,7 @@ pub fn listen(port: u16, work: impl Fn(&mut Request) -> Done + Send + Sync + 'st
             });
         }
     });
-    Ok(())
+    Ok(port)
 }
 
 /// The files that a page may have, by their address.
