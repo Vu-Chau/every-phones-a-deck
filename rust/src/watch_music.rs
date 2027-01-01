@@ -1,8 +1,10 @@
 // Finds out what Windows says is playing, the same that Windows shows with its volume. It works for every player that
 // tells Windows, such as YouTube Music in a browser or Spotify. Windows says when something changes, so this sleeps
-// until then. It only runs while the player is on the phone.
+// until then. It only runs while the player is on the phone. Someone can choose that it follows only YouTube Music.
 use crate::music::{Music, Playing, Time};
+use crate::programs::program_of;
 use crate::recent::Cover;
+use crate::server::Says;
 use crate::util::{clean, now, spawn};
 use crate::youtube::link_of;
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
@@ -26,6 +28,11 @@ pub struct Watching {
     stopped: Arc<AtomicBool>,
     bell: Sender<()>,
 }
+impl Watching {
+    pub fn look_again(&self) {
+        let _ = self.bell.send(());
+    }
+}
 impl Drop for Watching {
     fn drop(&mut self) {
         self.stopped.store(true, SeqCst);
@@ -48,7 +55,37 @@ pub fn watch(music: Arc<Music>) -> Watching {
     watching
 }
 
-/// The player that Windows talks about, and what it tells us.
+fn from(session: &Session) -> Option<&'static str> {
+    session.SourceAppUserModelId().ok().and_then(|app| program_of(&app.to_string_lossy()))
+}
+fn runs(session: &Session) -> Result<bool> {
+    Ok(session.GetPlaybackInfo()?.PlaybackStatus()? == Status::Playing)
+}
+/// The one that Windows would show, usually what began last. Or only YouTube Music, whatever else plays. That can be
+/// there twice, from two profiles of the browser, and then it is the one that plays.
+fn session_of(manager: &Manager, only: bool) -> Option<Session> {
+    if !only {
+        return manager.GetCurrentSession().ok();
+    }
+    let all: Vec<Session> = manager.GetSessions().ok()?.into_iter().filter(|session| from(session) == Some("youtube-music")).collect();
+    all.iter().find(|session| runs(session).unwrap_or(false)).or(all.first()).cloned()
+}
+fn tell(session: &Session, what: &str) -> Result<bool> {
+    match what {
+        "previous" => session.TrySkipPreviousAsync()?.join(),
+        "next" => session.TrySkipNextAsync()?.join(),
+        _ if runs(session)? => session.TryPauseAsync()?.join(),
+        _ => session.TryPlayAsync()?.join(),
+    }
+}
+/// 'previous', 'play' or 'next' for YouTube Music alone. A key for music would reach whatever began last.
+pub fn press(what: &str) -> Says {
+    crate::audio::use_com();
+    let done = Manager::RequestAsync().and_then(|manager| manager.join()).and_then(|manager| session_of(&manager, true).map_or(Ok(false), |session| tell(&session, what)));
+    Ok(if done.unwrap_or(false) { "" } else { "The player doesn't answer" }.into())
+}
+
+/// The player that it follows, and what it tells us.
 struct Player {
     session: Session,
     told: [i64; 3],
@@ -82,13 +119,14 @@ struct Seen {
 
 fn follow(music: &Arc<Music>, bell: &Sender<()>, rings: &Receiver<()>, stopped: &AtomicBool) -> Result<()> {
     let manager = Manager::RequestAsync()?.join()?;
-    let ring = bell.clone();
-    let told = manager.CurrentSessionChanged(&TypedEventHandler::new(move |_, _| { let _ = ring.send(()); Ok(()) }))?;
+    let (one, two) = (bell.clone(), bell.clone());
+    let told = manager.CurrentSessionChanged(&TypedEventHandler::new(move |_, _| { let _ = one.send(()); Ok(()) }))?;
+    let came = manager.SessionsChanged(&TypedEventHandler::new(move |_, _| { let _ = two.send(()); Ok(()) }))?;
     let mut player: Option<Player> = None;
     let mut seen = Seen::default();
     let mut link = Link::default();
     loop {
-        let session = manager.GetCurrentSession().ok();
+        let session = session_of(&manager, music.follows_only());
         if session.as_ref() != player.as_ref().map(|player| &player.session) {
             player = session.and_then(|session| Player::new(session, bell).ok());
         }
@@ -111,17 +149,18 @@ fn follow(music: &Arc<Music>, bell: &Sender<()>, rings: &Receiver<()>, stopped: 
         }
     }
     let _ = manager.RemoveCurrentSessionChanged(told);
+    let _ = manager.RemoveSessionsChanged(came);
     Ok(())
 }
 
 fn look(music: &Music, session: Option<&Session>, seen: &mut Seen) -> Result<()> {
     let (mut playing, mut time, mut about) = (None, None, None);
     if let Some(session) = session {
-        let runs = session.GetPlaybackInfo()?.PlaybackStatus()? == Status::Playing;
+        let runs = runs(session)?;
         let song = session.TryGetMediaPropertiesAsync()?.join()?;
         let title = clean(&song.Title()?.display().to_string());
         if !title.is_empty() {
-            playing = Some(Playing { runs, title, artist: clean(&song.Artist()?.display().to_string()) });
+            playing = Some(Playing { runs, title, artist: clean(&song.Artist()?.display().to_string()), from: from(session) });
             time = time_of(session, runs).unwrap_or(None);
         }
         about = Some(song);

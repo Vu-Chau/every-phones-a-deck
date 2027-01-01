@@ -415,6 +415,7 @@ function drawChosen() {
   $('#bar').hidden = !usual?.bar;
   $('#program').hidden = !usual?.program;
   $('#stay').hidden = !usual?.canStay;
+  $('#follow').hidden = !usual?.player || !(logos.has(usual.logo) || button.only); // it needs the app on this PC
   $('#weather').hidden = !usual?.town;
   $('#long').hidden = !usual?.long;
   $('#which').textContent = usual?.long || '';
@@ -441,8 +442,8 @@ function drawChosen() {
   for (const [group, wanted] of [['#fits', button.fit || fits[0].id], ['#names', button.names || names[0].id], ['#rest', button.rest || rest[0].id]]) {
     for (const element of $(group).children) element.setAttribute('aria-pressed', element.value === wanted);
   }
-  $('#logo').parentElement.hidden = !logos.has(usual.logo) && !button.picture;
   $('#logo').checked = button.logo !== false;
+  $('#only').checked = Boolean(button.only);
   $('#starts').checked = Boolean(button.starts);
   $('#starts').nextElementSibling.textContent = `${usual.player ? 'Open YouTube Music' : 'Start it'} with one tap when it is closed`;
   $('#stays').checked = Boolean(button.stays);
@@ -730,6 +731,10 @@ $('#starts').addEventListener('change', ({ target }) => change(sayStarts(picked(
 $('#stays').addEventListener('change', ({ target }) => change(target.checked ? 'While the screen is off, the mouse and the keyboard do nothing. Esc or the phone turns it on.' : 'The mouse and the keyboard turn the screen on again.', ({ buttons }) => {
   if (target.checked) picked(buttons).stays = true;
   else delete picked(buttons).stays;
+}));
+$('#only').addEventListener('change', ({ target }) => change(target.checked ? 'The player now follows only the YouTube Music app. It ignores everything else that plays.' : 'The player shows whatever plays on the PC again.', ({ buttons }) => {
+  if (target.checked) picked(buttons).only = true;
+  else delete picked(buttons).only;
 }));
 $('#liked').addEventListener('change', ({ target }) => change(`Liked songs are ${target.checked ? 'in' : 'no longer in'} the list.`, ({ buttons }) => {
   if (target.checked) delete picked(buttons).liked;

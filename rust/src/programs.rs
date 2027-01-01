@@ -155,6 +155,18 @@ pub fn window_of(id: &str) -> Option<Window> {
 pub fn windows_of(website: &str) -> Vec<Window> {
     windows().into_iter().filter(|&one| class_of(handle(one)) == BROWSER && is_called(&name_of(&app_of(handle(one))), website)).collect()
 }
+/// Which program it is that plays something, by the id that Windows has for it. What plays in a normal tab can be any
+/// website, so that counts as its browser. Nothing when it is none of ours.
+pub fn program_of(app: &str) -> Option<&'static str> {
+    let name = name_of(app);
+    let website = PROGRAMS.iter().find(|(_, how)| matches!(how, Website(wanted, address) if is_called(&name, wanted) || is_window_for(app, address)));
+    website.map(|(id, _)| *id).or(match app.split('.').next() {
+        _ if is_web_app(app) => None,
+        Some("MSEdge") => Some("edge"),
+        Some("Chrome") => Some("chrome"),
+        _ => None,
+    })
+}
 /// "open" or "closed" for each program, or "missing" for an app that isn't on this PC.
 pub fn states() -> Vec<(&'static str, &'static str, Option<Window>)> {
     let open = open_programs();
@@ -423,6 +435,12 @@ mod tests {
             assert!(is_called(name, "ABC News"), "{name}");
         }
         assert!(is_window_for("MSEdge.www.youtube.com_/", "https://www.youtube.com/") && is_window_for("Chrome.www.abc.net.au_/news.Profile2", "https://www.abc.net.au/news"));
+        for (app, program) in [
+            ("MSEdge.www.twitch.tv_/", Some("twitch")), ("MSEdge.www.youtube.com_/", Some("youtube")), ("MSEdge", Some("edge")), ("Chrome.UserData.Profile2", Some("chrome")),
+            ("Spotify.exe", None), ("Chrome._crx_nothing", None), ("", None),
+        ] {
+            assert_eq!(program_of(app), program, "{app}");
+        }
         for (app, address) in [("MSEdge", "https://www.youtube.com/"), ("MSEdge.www.youtube.com_/", ""), ("MSEdge.www.youtube.com_/", "https://www.twitch.tv/"), ("", "")] {
             assert!(!is_window_for(app, address), "{app}");
         }

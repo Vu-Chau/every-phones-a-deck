@@ -126,7 +126,7 @@ There are eight example logos to try: a sword, two screens, a boat, a planet, tw
 - **To go back,** click the first one in the row, or **Undo**. If a program's own logo is on your PC, that is the first one, and our simple icon comes second.
 - **Some icons change,** such as the microphone, which is crossed out when you mute it. A logo of yours stays the same. The button still gets darker, or the second colour that you chose, and its name says **Mics muted**. Only the weather button shows less then: the temperature and the rain, but no sun or clouds.
 - **In the Volume button,** the logo is on the bar to slide. Its two small buttons keep their icons.
-- **In the music player,** the logo is on the corner of the cover. The switch **Logo on the cover** takes it off.
+- **In the music player,** the logo is on the corner of the cover. Without one of your own, it changes with what plays. The switch **Logo on the cover** takes it off.
 
 Your own picture stays in the row while a button uses it. When none does, it is gone after the deck starts again, and you can choose the file once more.
 
@@ -191,7 +191,7 @@ A tap on a program's button brings its window to the front. Usually it doesn't s
 
 ### The music player
 
-The wide button shows what is playing on your PC: the song, the artist, the cover, and how far it is, such as 1:23/4:05. A thin line above the three buttons shows that too. It works with YouTube Music, YouTube and other websites in your browser, with Spotify, and with every other player that tells Windows what it plays. You don't have to sign in or set up anything.
+The wide button shows what is playing on your PC: the song, the artist, the cover, and how far it is, such as 1:23/4:05. A thin line above the three buttons shows that too. It works with YouTube Music, YouTube and other websites in your browser, with Spotify, and with every other player that tells Windows what it plays. You don't have to sign in or set up anything. When two things play, it shows the one that Windows names, usually the one that began last.
 
 - **Tap the arrows** to go back or to the next song.
 - **Tap pause, the cover or the name of the song** to pause. Another tap plays it again.
@@ -242,7 +242,9 @@ These are the playlists in the menu on the left side of YouTube Music. Right aft
 
 It takes three spots next to each other. In the app on the PC you can drag it around like any other button. When you put it where other buttons are, they trade places with it, or go back to the list if it comes from there. You can also make it [larger or smaller](#5-choose-your-buttons). It needs a width of two, and then leaves out the cover. When it is two high, the cover is back, and larger.
 
-It starts in the red of YouTube Music, and you can give it another colour like any button. If you have YouTube Music as an app on your PC, its logo is on the corner of the cover. To take it off, click the player in the app on the PC and switch off **Logo on the cover**. You can also [change it](#change-a-logo).
+It starts in the red of YouTube Music, and you can give it another colour like any button. The corner of the cover shows the logo of what plays: YouTube Music, YouTube, Twitch or another website that has a button on the deck, when it runs in a window of its own. For a normal tab, it is the logo of Edge or Chrome, because Windows doesn't say which website that is. For everything else, such as Spotify, it is a small note. To take it off, click the player in the app on the PC and switch off **Logo on the cover**. You can also [choose one](#change-a-logo), which then stays.
+
+**Only YouTube Music.** Would you rather have the player for your music alone? Click it in the app on the PC and switch on **Follow only YouTube Music, and nothing else that plays**. It then ignores videos, streams and every other player, and its three buttons reach only YouTube Music. While YouTube Music plays nothing, it shows your songs to choose from, also while a video plays. This needs YouTube Music as an app on your PC, and the switch is only there when you have it. For a video you can still use the buttons **Previous**, **Play or pause** and **Next**.
 
 The cover fills a space as big as one button. In the app on the PC, click the player and choose how:
 

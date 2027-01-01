@@ -206,7 +206,7 @@ stateDiagram-v2
 
 ## The music player
 
-Windows keeps a list of everything that plays, for its own controls next to the volume. The player reads that list, so it needs no account and doesn't care which program plays.
+Windows keeps a list of everything that plays, for its own controls next to the volume. The player reads that list, so it needs no account and doesn't care which program plays. Someone can choose that it [follows only YouTube Music](#only-youtube-music).
 
 It has one gap: YouTube Music isn't on that list until someone chooses a song, and until then the play key does nothing. So while the list is empty, the player offers [songs to start](#starting-a-song) instead of its buttons.
 
@@ -232,7 +232,7 @@ sequenceDiagram
   Page->>Server: GET /api/cover
   Server-->>Page: the picture, straight from memory
   Page->>Server: POST /api/press with id "music" and choice "next"
-  Note over Server: doing.rs presses the media key
+  Note over Server: doing.rs presses the media key,<br/>or press in watch_music.rs for YouTube Music only
 ```
 
 - **The cover comes later than the name** in many players, sometimes seconds later. That is why the deck looks for it again for a while after each new song.
@@ -240,6 +240,15 @@ sequenceDiagram
 - **The thin line above the buttons** is the same time, as `--at` from 0 to 1. It isn't there when a player doesn't say how long the song is.
 - **The page shows a pause right away** and takes it back after 2.5 seconds if Windows doesn't agree.
 - **A player can forget to say something.** So the deck also looks every 30 seconds.
+- **The logo on the cover belongs to what plays.** Windows gives an id for each player, and `program_of` in `programs.rs` finds our program for it, as it does for windows. `server.rs` turns that into `logo`, and `logoIcon` for when this PC doesn't have the picture. A tab only has the id of its browser. What the deck doesn't know gets `logo: null`, and the page draws a note. A logo that someone chose stays.
+
+### Only YouTube Music
+
+With `only: true` on the player's button in `layout.json`, `session_of` in `watch_music.rs` doesn't take the player that Windows names, but looks through all of them for the YouTube Music app. Nothing else counts then.
+
+- **The three buttons go to that player directly,** with `press` in `watch_music.rs`. A media key would reach whatever began last, such as a video.
+- **The window for the volume** on the PC's screen shows the same song as the player on the phone.
+- **It was tried with the app from Edge.** In Chrome, the app has an id of its own in the start menu too, but whether Chrome also names it for what plays was not tried.
 
 ### Starting a song
 

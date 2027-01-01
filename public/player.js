@@ -1,7 +1,7 @@
 // The music player: what is playing on the PC, with its picture, and buttons for back, pause and next.
 // As everywhere on the deck there is little to miss: a tap next to the three buttons pauses or plays.
 const { drawIcon } = await import(`/icons.js${new URL(import.meta.url).search}`);
-const { addressOf, iconOf, startsNow } = await import(`/tile.js${new URL(import.meta.url).search}`);
+const { iconOf, startsNow } = await import(`/tile.js${new URL(import.meta.url).search}`);
 const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
@@ -89,12 +89,14 @@ export function makePlayer({ id, span: cells, high = 1, onPress }) {
     if (wider) artistLine.fit(); // it has another space now
   }
   function drawLogo() {
-    if (now.logo === shownLogo) return;
-    shownLogo = now.logo;
+    const shows = hasSong() && now.logo !== undefined && (now.logo || now.cover); // without a cover, there is a note already
+    const wanted = shows ? `${now.logo} ${now.logoIcon}` : '';
+    if (wanted === shownLogo) return;
+    shownLogo = wanted;
     element.querySelector('.logo')?.remove();
-    if (!shownLogo) return;
-    const logo = Object.assign(new Image(), { className: 'logo', alt: '', draggable: false, src: addressOf(shownLogo) });
-    logo.onerror = () => logo.remove(); // the program isn't on this PC
+    if (!wanted) return;
+    const logo = make('span', 'logo'); // of the program that plays, or our drawing when this PC doesn't have that
+    logo.append(iconOf({ picture: now.logo, icon: now.logoIcon || 'music' }));
     element.append(logo);
   }
   const ticking = setInterval(() => {

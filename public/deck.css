@@ -74,6 +74,9 @@ body {
 .player .artist { grid-area: artist; font-size: calc(clamp(.75rem, 13cqh, max(1.5rem, min(4.2cqw, 2.5rem))) * var(--artist-size, 1) * var(--shrink, 1)); }
 .player .time { grid-area: time; font-size: calc(clamp(.75rem, 13cqh, max(1.5rem, min(4.2cqw, 2.5rem))) * min(1, var(--artist-size, 1))); font-variant-numeric: tabular-nums; }
 .player .logo { grid-area: cover; place-self: end; width: calc(min(.28 * var(--icon, 1), .42) * min(100cqh, var(--cover))); margin: 4cqh; background: none; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); pointer-events: none; }
+.player .logo img { display: block; width: 100%; }
+.player .logo:where(:has(svg)) { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--night); color: var(--paper); }
+.player .logo svg { width: 62%; height: 62%; }
 .player button { display: grid; place-items: center; padding: 0; border: 0; color: inherit; touch-action: manipulation; }
 .player button svg { --size: calc(min(30cqh, 9rem) * var(--icon, 1)); width: var(--size); max-width: 90%; height: var(--size); pointer-events: none; }
 .player .play svg { fill: currentColor; }
@@ -95,7 +98,7 @@ body {
 .player.on-top { grid-template: "cover cover cover" 4.6fr "words words words" 2.5fr "previous play next" 2.4fr / 1fr 1fr 1fr; }
 .player.on-top[data-span="1"] { grid-template: "cover" 4.6fr "words" 2.5fr "play" 2.4fr / 1fr; }
 .player.on-top .cover { display: grid; width: auto; }
-.player.on-top[data-fit] .logo { display: block; grid-area: cover; place-self: end; width: calc(min(.28 * var(--icon, 1), .42) * min(50cqh, 100cqw)); margin: .6rem; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); }
+.player.on-top[data-fit] .logo { display: grid; grid-area: cover; place-self: end; width: calc(min(.28 * var(--icon, 1), .42) * min(50cqh, 100cqw)); margin: .6rem; filter: drop-shadow(0 0 .15rem rgb(15 23 28 / .8)); }
 .player.on-top:has(.logo) .words { padding-right: .75rem; }
 .player.on-top button:not(.song, .back) svg { --size: calc(min(18cqh, 9rem) * min(var(--icon, 1), 1.3)); }
 

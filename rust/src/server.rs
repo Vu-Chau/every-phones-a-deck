@@ -147,6 +147,14 @@ impl Deck {
                 live(&mut look);
             }
         }
+        // What plays brings its own logo, unless someone chose one or wants none. What we don't know gets a note.
+        if let Some(from) = look.shift_remove("from") {
+            if look.contains_key("logo") && other.is_none() {
+                let program = self.actions.iter().find(|one| one.picture.or(one.logo).is_some_and(|logo| from == logo));
+                look.insert("logo".into(), program.map(|_| from).into());
+                look.insert("logoIcon".into(), program.map_or("music", |one| one.icon).into());
+            }
+        }
         look
     }
 

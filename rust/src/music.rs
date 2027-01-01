@@ -11,6 +11,7 @@ pub struct Playing {
     pub runs: bool, // and not only paused
     pub title: String,
     pub artist: String,
+    pub from: Option<&'static str>, // the program, when the deck knows it
 }
 /// How far the song was at a moment of this PC's clock. Lengths are in seconds.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -34,6 +35,7 @@ struct State {
     number: u32, // a new one for each picture, so that the phone asks for it
     link: Option<(String, String)>, // the song and its list in YouTube Music, once known
     no_liked: bool,
+    only: bool, // the program, and nothing else that plays
     program: Option<String>, // "open", "closed" or "missing", once known
 }
 impl State {
@@ -75,11 +77,11 @@ impl Music {
             }
             return crate::fields! { "songs": songs, "state": closed.then_some("closed"), "playlists": (!closed).then_some(true) }.into();
         }
-        let Some(Playing { runs, title, artist }) = state.playing.clone() else { return Look::default() };
+        let Some(Playing { runs, title, artist, from }) = state.playing.clone() else { return Look::default() };
         let time = state.time;
         let fields = crate::fields! {
             "state": if runs { "playing" } else { "paused" }, "label": title, "artist": artist, "cover": state.picture.as_ref().map(|_| state.number),
-            "length": time.map(|time| time.length), "rate": time.map(|time| time.rate),
+            "length": time.map(|time| time.length), "rate": time.map(|time| time.rate), "from": from.unwrap_or_default(),
         };
         let live = time.map(|time| -> Arc<dyn Fn(&mut Fields) + Send + Sync> {
             Arc::new(move |look| { look.insert("position".into(), time.position_at(runs, now()).into()); })
@@ -140,6 +142,13 @@ impl Music {
     pub fn offer_liked(&self, wanted: bool) {
         self.state.hold().no_liked = !wanted;
     }
+    /// Whether the player ignores everything but the program, which someone can switch on.
+    pub fn follow_only(&self, wanted: bool) {
+        self.state.hold().only = wanted;
+    }
+    pub fn follows_only(&self) -> bool {
+        self.state.hold().only
+    }
     /// Whether the program is open.
     pub fn program_is(&self, program: &str) {
         self.change(|state| state.program = Some(program.into()));
@@ -158,7 +167,7 @@ mod tests {
         (Music::new("YouTube Music", Recent::new(file), move |look| *shown.hold() = look), last)
     }
     fn plays(runs: bool, title: &str) -> Option<Playing> {
-        Some(Playing { runs, title: title.into(), artist: "Someone".into() })
+        Some(Playing { runs, title: title.into(), artist: "Someone".into(), from: Some("youtube-music") })
     }
     fn live(look: &Look) -> Fields {
         let mut fields = look.fields.clone();

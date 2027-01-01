@@ -39,7 +39,7 @@ Two small libraries from other people are inside the program: Microsoft's own on
 | **Facebook**, **YouTube**, **Twitch**, **ABC News**, **Gemini** | Edge, Chrome, Brave or Vivaldi | The website's [address](#the-internet), the browser's start option `--app`, and the id that the browser gives such a window, **not official**. When the site is installed as an app: its name in the start menu, exactly as on the button. | the same |
 | **Claude** | Claude's program for Windows | Its name in the start menu, exactly "Claude", and the program's name `claude.exe` | the same |
 | **Files** | Comes with Windows | The program's name `explorer.exe`, and the kind of its windows | the same |
-| **Music player** | Any player that Windows knows about. For the lists: YouTube Music as an app, see [below](#youtube-music). | Windows' list of what plays, and the media keys | `rust/src/watch_music.rs`, `rust/src/music.rs` |
+| **Music player** | Any player that Windows knows about. For the lists: YouTube Music as an app, see [below](#youtube-music). | Windows' list of what plays, and the media keys. To follow only YouTube Music: the id that Windows has for that app, and Windows' own way to control one player. | `rust/src/watch_music.rs`, `rust/src/music.rs` |
 | **Previous**, **Play or pause**, **Next** | A player that listens to the media keys | The media keys | `rust/src/doing.rs` |
 | **Quieter**, **Louder**, **Volume**, **Sound** | Speakers | Windows' own sound service. The small bar on the PC also uses two fonts of Windows, Segoe UI and Segoe MDL2 Assets. | `rust/src/doing.rs`, `rust/src/audio.rs`, `rust/src/volume_bar.rs` |
 | **Speakers** | Two or more speakers | The same call as for the microphones, **not official** | `rust/src/speakers.rs`, `rust/src/audio.rs` |

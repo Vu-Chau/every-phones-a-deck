@@ -12,6 +12,7 @@
 // - `starts: true` for a program that one tap starts when it is closed
 // - `stays: true` for a screen that the mouse and the keyboard don't turn on
 // - `liked: false` and `recent: false` for a player that doesn't offer the liked or the last songs
+// - `only: true` for a player that follows YouTube Music and nothing else
 // - `names` and `rest` for names that are too long
 //
 // A profile can also have a `default`: a layout that someone saved, to come back to it later.
@@ -120,7 +121,7 @@ fn clean(button: &Button) -> Button {
         keep(name, icon_size(button.get(name)).map(Value::from));
     }
     keep("picture", button.get("picture").and_then(Value::as_str).filter(|picture| is_picture(picture)).map(Value::from));
-    for (name, only) in [("starts", true), ("stays", true), ("logo", false), ("liked", false), ("recent", false)] {
+    for (name, only) in [("starts", true), ("stays", true), ("only", true), ("logo", false), ("liked", false), ("recent", false)] {
         keep(name, button.get(name).filter(|value| **value == only).cloned());
     }
     all
@@ -351,9 +352,9 @@ mod tests {
     #[test]
     fn only_a_right_layout_gets_in() {
         let on = |id: &str| json!({ "id": id, "on": true });
-        let good = check_layout(&layout(5, 3, json!([on("a"), null, { "id": "b", "on": false, "wide": 2, "high": 9, "colour": "amber", "fit": "<b>", "iconSize": 120, "songSize": 20, "stays": true, "starts": "yes", "logo": false, "liked": true, "extra": 1 }])), &IDS).unwrap();
+        let good = check_layout(&layout(5, 3, json!([on("a"), null, { "id": "b", "on": false, "wide": 2, "high": 9, "colour": "amber", "fit": "<b>", "iconSize": 120, "songSize": 20, "stays": true, "only": true, "starts": "yes", "logo": false, "liked": true, "extra": 1 }])), &IDS).unwrap();
         assert_eq!(good.buttons.len(), 24);
-        assert_eq!(Value::from(good.buttons[2].clone().unwrap()), json!({ "id": "b", "on": false, "wide": 2, "colour": "amber", "iconSize": 120, "stays": true, "logo": false }));
+        assert_eq!(Value::from(good.buttons[2].clone().unwrap()), json!({ "id": "b", "on": false, "wide": 2, "colour": "amber", "iconSize": 120, "stays": true, "only": true, "logo": false }));
         for wrong in [
             layout(5, 5, json!([])), layout(5, 3, json!([on("x")])), layout(5, 3, json!([on("a"), on("a")])), layout(5, 3, json!([{ "id": "a", "on": 1 }])),
             layout(5, 3, json!("a")), layout(5, 3, json!(["a"])), layout(5, 3, json!(vec![Value::Null; 25])), json!(null), json!(3),

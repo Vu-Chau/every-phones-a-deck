@@ -341,6 +341,7 @@ impl Buttons {
         if layout.button("music").is_some() {
             self.music.recent.keep(layout.switch("music", "recent", true));
             self.music.offer_liked(layout.switch("music", "liked", true));
+            self.music.follow_only(layout.switch("music", "only", false));
         }
         let mut watching = self.watching.hold();
         match (layout.shows("music"), watching.is_some()) {
@@ -349,6 +350,7 @@ impl Buttons {
                 *watching = None;
                 self.music.forget();
             }
+            (true, true) => watching.iter().for_each(Watching::look_again), // it may have to follow another one now
             _ => {}
         }
         self.music.tell();
@@ -388,7 +390,9 @@ impl Buttons {
     // 'playlists' in the app's menu. While the app is open and nothing plays, holding asks for the playlists at once.
     fn play_music(&self, what: &str) -> Says {
         match what {
-            "previous" | "play" | "next" => if self.music.can_choose() { Ok("Choose a song".into()) } else { doing::media(what) },
+            "previous" | "play" | "next" if self.music.can_choose() => Ok("Choose a song".into()),
+            "previous" | "play" | "next" if self.music.follows_only() => watch_music::press(what),
+            "previous" | "play" | "next" => doing::media(what),
             "queue" => self.lists.queue(self.music.now()),
             "playlists" => self.lists.playlists(),
             "open" => self.open_music(|| open("youtube-music", true)),

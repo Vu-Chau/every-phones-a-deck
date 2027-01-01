@@ -341,6 +341,21 @@ fn every_button_can_have_another_logo_and_one_tap_starts_only_a_program() {
 }
 
 #[test]
+fn what_plays_brings_its_own_logo() {
+    let place = Place::new();
+    let cookie = place.pair();
+    let logo = || { let one = place.button(&cookie, "player"); assert!(one.get("from").is_none()); (one.get("logo").cloned(), one.get("logoIcon").cloned()) };
+    for (from, shown) in [("edge", json!("edge")), ("youtube-music", json!("youtube-music")), ("", Value::Null)] {
+        place.deck.show("player", fields! { "label": "Song", "from": from });
+        assert_eq!(logo(), (Some(shown), Some(json!(if from.is_empty() { "music" } else { "mic" }))), "{from}");
+    }
+    place.choose("player", json!({ "picture": "logo-boat" }));
+    assert_eq!(logo(), (Some(json!("logo-boat")), None), "a chosen one stays");
+    place.choose("player", json!({ "logo": false }));
+    assert_eq!(logo(), (None, None));
+}
+
+#[test]
 fn only_a_paired_device_gets_the_picture_of_what_is_playing() {
     let place = Place::new();
     let cookie = place.pair();

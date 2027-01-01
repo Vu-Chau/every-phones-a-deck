@@ -134,7 +134,7 @@ mod tests {
         }
     }
     fn now(title: &str, runs: bool) -> Option<Playing> {
-        Some(Playing { runs, title: title.into(), artist: String::new() })
+        Some(Playing { runs, title: title.into(), artist: String::new(), from: None })
     }
 
     #[test]
