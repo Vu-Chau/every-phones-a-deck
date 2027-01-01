@@ -134,7 +134,7 @@ Your own picture stays in the row while a button uses it. When none does, it is 
 
 ### Folders: several buttons in one
 
-A folder is a button that holds other buttons, as on a phone. You could put everything to watch and read in one, and it only takes one spot. Small pictures on it show what is inside. Tap it, and it opens:
+A folder is a button that holds other buttons, as on a phone. You could put everything to watch and read in one, and it only takes one spot. Small pictures on it show what is inside, in the same places as when it is open. Tap it, and it opens:
 
 ![The buttons on the phone. A folder with the name Watch and read is open and shows YouTube, Twitch, ABC News, Gemini and Claude](folder.png)
 

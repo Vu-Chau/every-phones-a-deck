@@ -44,7 +44,7 @@ function lookOf(id) {
   const { colour, iconSize, logo, starts, picture, inside, names: size, rest: then } = find(layout.buttons, id) || {};
   const usual = functions.get(id);
   const onCover = logo !== false && ((picture !== DRAWN && picture) || (logos.has(usual.logo) && usual.logo));
-  const folder = usual.folder && { label: nameOf(id), names: size, rest: then, inside: (inside || []).filter(({ on }) => on).map((one) => ({ ...lookOf(one.id), id: one.id, logo: undefined })) };
+  const folder = usual.folder && { label: nameOf(id), names: size, rest: then, inside: (inside || []).filter(({ on }) => on).map((one) => ({ ...lookOf(one.id), id: one.id, span: functions.get(one.id).wide || 1, logo: undefined })) };
   return { ...usual, ...folder, ...(starts && { about: usual.about.replace('. The triangle starts it', ', or starts it') }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: usual.logo ? onCover : (picture === DRAWN ? undefined : picture || usual.picture) };
 }
 // What a default keeps: everything but the name.

@@ -60,11 +60,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 @keyframes run { 0%, 20% { transform: none; } 100% { transform: translateX(var(--way)); } }
 /* A folder: small pictures of the buttons in it, each in its colour, and dark while it is off. */
 .button.folder .icon { --size: calc(min(50cqh, 44cqw) * var(--icon, 1)); }
-.folder .small { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 3px; height: 100%; padding: 3px; background: var(--night); }
-.folder .small.nine { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+/* The small pictures have the same columns and rows as the open folder. */
+.button.folder .icon:has(.small) { --each: min(var(--size) / var(--rows), 84cqw / var(--columns), var(--size) * .6); width: auto; height: calc(var(--each) * var(--rows)); }
+.folder .small { display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr)); grid-auto-flow: dense; gap: 2px; height: 100%; aspect-ratio: var(--columns) / var(--rows); padding: 2px; background: var(--night); }
 .folder .small > span { display: grid; place-items: center; min-width: 0; min-height: 0; }
-.folder .small :is(svg, img) { width: 72%; height: 72%; }
-.folder .small.nine :is(svg, img) { width: 80%; height: 80%; }
+.folder .small :is(svg, img) { width: 78%; height: 78%; }
 /* A closed program: a small triangle in the corner. The place to tap is a little larger
    than what you see. */
 .button { position: relative; isolation: isolate; } /* nothing in a button comes above what covers it */

@@ -4,7 +4,7 @@ const { makeLine } = await import(`/line.js${new URL(import.meta.url).search}`);
 
 const ANSWER_MS = 2500;
 const READ_MS = 90; // for each letter of a long answer
-const MOST_SMALL = 9; // pictures on a folder
+const COLUMNS = [1, 1, 2, 3, 2, 3, 3, 4, 4, 5, 5, 4, 4]; // in a folder with 0 to 12 spots, so that no row is almost empty
 
 // Where a logo is: one of our examples, or a picture on this PC.
 export const addressOf = (picture) => (picture.startsWith('logo-') ? `/logos/${picture.slice('logo-'.length)}.svg` : `/pictures/${picture}.png`);
@@ -90,6 +90,20 @@ export function makeTile(drawsIcon = makeIcon) {
   };
 }
 
+// How the buttons in a folder are arranged, the same when it is open and in the small pictures on it. Most take one spot,
+// and some more, side by side. Each goes to the first row that has room for it, as `dense` in the style sheets does.
+export function arrange(inside) {
+  const spots = inside.reduce((sum, { span }) => sum + span, 0);
+  const columns = Math.max(COLUMNS[spots] || 5, ...inside.map(({ span }) => span));
+  const room = []; // what is left in each row
+  for (const { span } of inside) {
+    const row = room.findIndex((left) => left >= span);
+    if (row < 0) room.push(columns - span);
+    else room[row] -= span;
+  }
+  return { columns, rows: Math.max(1, room.length) };
+}
+
 // A folder, with small pictures of the buttons in it, as on a phone. Its look has `inside`: how each of them looks.
 // `inner` changes one of those.
 export function makeFolder() {
@@ -112,10 +126,13 @@ export function makeFolder() {
       small = new Map();
       if (now.picture || !now.inside?.length) return usual(now);
       const plate = Object.assign(document.createElement('span'), { className: 'small' });
-      const list = now.inside.slice(0, MOST_SMALL);
-      plate.classList.toggle('nine', list.length > 4);
-      for (const one of list) {
-        small.set(one.id, { element: document.createElement('span') });
+      const { columns, rows } = arrange(now.inside);
+      icon.style.setProperty('--columns', columns);
+      icon.style.setProperty('--rows', rows);
+      for (const one of now.inside) {
+        const element = document.createElement('span');
+        element.style.gridColumn = `span ${one.span}`;
+        small.set(one.id, { element });
         draw(one);
       }
       plate.append(...[...small.values()].map(({ element }) => element));

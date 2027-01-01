@@ -350,7 +350,7 @@ A folder is a button with other buttons in it. `ACTIONS` has four, `folder-1` to
 { "id": "folder-1", "on": true, "name": "Watch and read", "inside": [{ "id": "youtube", "on": true }, { "id": "twitch", "on": true }] }
 ```
 
-- **Opening it is the page's work.** `server.rs` sends the looks of the buttons in it with the look of the folder, as `inside`. `public/folder.js` opens them over the deck, and `public/tile.js` draws the small pictures. The deck on the PC never learns that a folder is open, and refuses a press on the folder itself.
+- **Opening it is the page's work.** `server.rs` sends the looks of the buttons in it with the look of the folder, as `inside`. `public/folder.js` opens them over the deck, and `public/tile.js` draws the small pictures. `arrange` there decides the rows and columns for both, so they always look the same. The deck on the PC never learns that a folder is open, and refuses a press on the folder itself.
 - **A button in a folder is pressed like any other.** So `Profile` in `layout.rs` looks into the folders too, when it checks that a button is on the phone.
 - **Each function is on the phone only once,** in a folder or beside it. `layout.rs` refuses anything else, also a folder in a folder, and more than `MOST_INSIDE` buttons.
 - **After a tap the folder closes,** but not for a function with `quick` in `actions.rs`, such as Louder. When the button has something to say, such as that a program isn't open, it waits 2.5 seconds first.
@@ -705,6 +705,7 @@ Some things to keep to:
 | How small and large the icons can be | `ICON_SIZES` in `layout.rs` |
 | How many profiles there can be, and how long a name | `PROFILES` and `NAME_LENGTH` in `layout.rs`, and the same two numbers in `setup/` |
 | How many buttons fit in a folder, and how many folders there are | `MOST_INSIDE` in `layout.rs`, and the lines with `folder(…)` in `actions.rs` |
+| How many columns a folder has, for each number of buttons | `COLUMNS` in `public/tile.js` |
 | How large an open folder is, and how long it stays | `LARGEST` and `CLOSES_AFTER_MS` in `public/folder.js` |
 | A button with a list to choose from | `choose` in `actions.rs`, and `choices` in its look. The buttons Profile and Speakers are the examples. |
 | How wide a button usually is, and the least it needs | `wide` and `least` in `actions.rs`. The rules for large ones are in `public/spans.js`. |
