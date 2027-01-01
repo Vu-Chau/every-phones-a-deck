@@ -321,7 +321,7 @@ After a tap on **PC screen**, the screen then stays off until you tap it again o
 - **If the phone is lost or its battery is empty,** press Esc. If the deck stops, the mouse and the keyboard work as usual again.
 - **On the lock screen it doesn't work.** Windows doesn't let other programs see the keys there, so the mouse and the keyboard turn the screen on.
 - **It is only for this button.** When Windows turns the screen off by itself, because nobody used the PC for a while, the mouse and the keyboard turn it on as always.
-- **A screen can light up for a moment** when something else on the PC turns it on. It goes off again right away.
+- **Some screens may light up for a moment** when you move the mouse. Windows still turns them on, and the deck turns them off again within about a second. The three screens this was tried on need longer than that to wake, so they stayed dark.
 
 ### UniKey: Vietnamese or English
 

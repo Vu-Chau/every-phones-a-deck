@@ -167,14 +167,14 @@ Windows turns the screen on for every key and every move of the mouse, and has n
 ```mermaid
 stateDiagram-v2
   [*] --> Dark: a tap on PC screen starts pc/keep-off.ahk
-  Dark --> Dark: mouse and keys go nowhere
-  Dark --> Lit: Windows turns the screen on anyway
+  Dark --> Lit: a key or the mouse, and Windows turns the screen on
   Lit --> Dark: off again right away
   Dark --> [*]: Esc, or PC screen on the phone
   Lit --> [*]: the PC is locked, or it stays on for three seconds
 ```
 
-- **Two hooks take all input from the mouse and the keyboard,** except what programs send, such as the deck's own media keys. The script compares a key with Esc and keeps nothing.
+- **Turning it off again is what keeps it dark.** Windows turns the screen on for a move of the mouse even when a hook takes that move away. Windows then reported the screen as on for up to 1.1 seconds at a time. The three monitors this was tried on need longer to light up, so nothing was seen. A faster one may flash.
+- **Two hooks take all input from the mouse and the keyboard,** so nobody types or clicks without seeing it. What programs send still gets through, such as the deck's own media keys. The script compares a key with Esc and keeps nothing.
 - **Nobody is ever left without a mouse and a keyboard.** The script stops when the deck is gone, when the screen doesn't go dark within three seconds, when the PC sleeps or wakes, and when the screen comes on while the PC is locked. There, no other program sees the keys, so Esc couldn't work.
 - **Esc is there twice:** in the hook, and as a hotkey of Windows. Windows hides the keys from the hook while a program that runs as administrator is in front.
 - **A moment of light isn't reported.** While the script runs, `src/screen.js` says "off" to the button and the phone. Otherwise the phone would light up each time too.

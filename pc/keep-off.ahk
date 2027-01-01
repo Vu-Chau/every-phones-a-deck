@@ -4,9 +4,10 @@
 #Include screen.ahk
 ; Turns the PC's screen off and keeps it off, until the deck ends this script or someone presses Esc.
 ; Windows has no setting for that, so it takes two things:
-; - Nothing from the mouse and the keyboard gets through. So nobody types or clicks by accident either.
-;   What programs send still works, such as the deck's own media keys.
-; - When Windows turns the screen on anyway, it goes off again right away.
+; - Each time Windows turns the screen on, it goes off again right away. Windows does that for the mouse and
+;   the keyboard even when nothing of them gets through. Most screens need longer than that to light up.
+; - Nothing from the mouse and the keyboard gets through, so nobody types or clicks by accident. What programs
+;   send still works, such as the deck's own media keys.
 ; It looks at a key only to see whether it is Esc, and keeps or writes down nothing about it.
 ; It never leaves someone without a mouse and a keyboard: it stops when the deck (its process id is the first
 ; argument) is gone, when the screen stays on for three seconds, and when the PC sleeps.
