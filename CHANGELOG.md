@@ -18,6 +18,7 @@ The programs have no paid certificate, so Windows or an antivirus program may as
 Also new:
 
 - **Folders.** Put several buttons into one, as on a phone: a tap opens it, and it closes by itself. You give it a name, and fill it by dragging buttons onto it in the app on the PC. [How to make one](docs/setup.md#folders-several-buttons-in-one).
+- **Save as default.** Keep the buttons of a profile as they are now. After trying something else, **Back to default** brings them back.
 - **Buttons for YouTube, Twitch, ABC News, Gemini and Claude.** A tap goes to the window that is open. The websites need nothing installed: they open in a window of their own in your browser, where you are signed in already. Facebook works like that now too.
 - **The deck is there much sooner after you sign in.** Windows started it last, after all your other programs, and on our PC that took four minutes or more. Now it has a place of its own and no longer waits for them. **Set up** changes that for you.
 - **The PC's screen can stay off.** Normally Windows turns it on for every key and every small move of the mouse. Click **PC screen** in the app on the PC and switch on **Only the phone or Esc turns it on again**. Until then, the mouse and the keyboard do nothing. [How it works](docs/setup.md#pc-screen-keep-it-off).

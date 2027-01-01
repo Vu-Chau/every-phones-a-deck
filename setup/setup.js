@@ -9,7 +9,7 @@ const past = []; // how it was before each change, for Undo
 let profiles; // [{ id, name, columns, rows, buttons: [{ id, on } or null] }], the same as in the file
 let layout; // the one of them that is on the phone, and in this app
 let changes = 0;
-let standard;
+let standard; // the layout that the deck came with. A profile can have a `default` of its own instead.
 let iconSizes; // { least, most, usual }, in percent
 let mostInside; // how many buttons fit in a folder
 let colours; // [{ id, name }]
@@ -47,6 +47,12 @@ function lookOf(id) {
   const folder = usual.folder && { label: nameOf(id), names: size, rest: then, inside: (inside || []).filter(({ on }) => on).map((one) => ({ ...lookOf(one.id), id: one.id, logo: undefined })) };
   return { ...usual, ...folder, ...(starts && { about: usual.about.replace('. The triangle starts it', ', or starts it') }), iconSize: iconSize || layout.iconSize, colour: colour || usual.colour, picture: usual.logo ? onCover : (picture === DRAWN ? undefined : picture || usual.picture) };
 }
+// What a default keeps: everything but the name.
+const KEPT = ['columns', 'rows', 'iconSize', 'barColour', 'buttons'];
+const kept = (profile) => Object.fromEntries(KEPT.filter((key) => profile[key] !== undefined).map((key) => [key, structuredClone(profile[key])]));
+// Whether two of them look the same, in whatever order their parts are.
+const inOrder = (key, value) => (value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value);
+const isSame = (one, other) => JSON.stringify(kept(one), inOrder) === JSON.stringify(kept(other), inOrder);
 const inWords = (names) => new Intl.ListFormat('en').format(names);
 
 function say(text, problem = false) {
@@ -115,6 +121,21 @@ function removeProfile() {
     const at = list.findIndex((profile) => profile.id === id);
     list.splice(at, 1);
     return list[Math.max(0, at - 1)].id;
+  });
+}
+
+// Keeps the profile as it is now, to come back to. The layout that the deck came with needs no copy.
+function saveDefault() {
+  change(`This is the default for ${layout.name} now. Back to default brings it back.`, (now) => {
+    delete now.default;
+    if (!isSame(now, standard)) now.default = kept(now);
+  }, true);
+}
+
+function goBackTo(look, what) {
+  change(what, (now) => {
+    for (const key of KEPT) delete now[key];
+    Object.assign(now, kept(look));
   });
 }
 
@@ -678,6 +699,10 @@ function draw() {
   $('#no-way-back').hidden = profiles.length < 2 || onPhone.has('profile');
   $('#size').value = `${layout.columns}x${layout.rows}`;
   drawSize('#icon-sizes', layout.iconSize);
+  $('#save-default').disabled = isSame(layout, layout.default || standard); // it is the default already
+  $('#default').disabled = $('#save-default').disabled;
+  $('#original').hidden = !layout.default;
+  $('#original').disabled = isSame(layout, standard);
   $('#undo').disabled = !past.length;
   drawFolder();
   drawChosen();
@@ -749,11 +774,9 @@ for (const [field, before] of [['#name', () => layout.name], ['#folder-name', ()
     if (key === 'Enter' || key === 'Escape') target.blur();
   });
 }
-$('#standard').addEventListener('click', () => change('Back to the standard layout.', (next) => {
-  delete next.iconSize;
-  delete next.barColour;
-  Object.assign(next, structuredClone(standard));
-}));
+$('#save-default').addEventListener('click', saveDefault);
+$('#default').addEventListener('click', () => goBackTo(layout.default || standard, `${layout.name} is back to its default.`));
+$('#original').addEventListener('click', () => goBackTo(standard, 'Your default is still there. This is the layout that the deck came with.'));
 $('#size').addEventListener('change', ({ target }) => {
   const [columns, rows] = target.value.split('x').map(Number);
   change(`Now ${columns * rows} buttons.`, (next) => { Object.assign(next, { columns, rows }); });

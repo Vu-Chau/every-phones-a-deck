@@ -490,6 +490,7 @@ sequenceDiagram
 
 - **The phone can only choose a profile that exists.** Making, naming, changing and deleting them works only in the app on the PC.
 - **`layout.json`** is `{ active, profiles }`, and each profile is `{ id, name, columns, rows, buttons }`. A file from before there were profiles holds a single layout. It becomes the profile Main when it is read, and is written in the new form at the first change.
+- **A profile can have a `default`:** a layout without a name, which someone saved to come back to. It is a part of the profile, so Undo, copying and deleting need nothing of their own. Only the app on the PC uses it, and `pictures.rs` keeps the logos in it. Without one, `standard` in `actions.rs` is the default. A default that can't be read is left out, and the buttons stay.
 - **A version from before there were profiles can't read the new file.** If someone goes back to one, the standard buttons show, but the file stays as it is until they change a button.
 
 ## The phone connects
@@ -720,6 +721,7 @@ Some things to keep to:
 | How large a step of Quieter and Louder is | `change_volume` in `doing.rs` |
 | Another version of UniKey | `VERSIONS` in `unikey.rs` |
 | The buttons someone starts with | `standard` in `actions.rs` |
+| What Save as default keeps | `KEPT` in `setup/setup.js`, and `check_layout` in `layout.rs` |
 | The Android app | `android/`, then `tools\deck.cmd app`. It is only a frame around the page, so this is rare. |
 
 ### An example: a button that opens the calculator

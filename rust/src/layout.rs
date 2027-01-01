@@ -14,6 +14,8 @@
 // - `liked: false` and `recent: false` for a player that doesn't offer the liked or the last songs
 // - `names` and `rest` for names that are too long
 //
+// A profile can also have a `default`: a layout that someone saved, to come back to it later.
+//
 // A folder is a button that holds others: `inside` has them in their order, and `name` is what someone calls it. They are
 // like any other button, but have no size of their own. A function is only once in a layout, so either in a folder or not.
 use crate::pictures::is_picture;
@@ -50,6 +52,8 @@ pub struct Profile {
     pub icon_size: Option<i64>,
     pub bar_colour: Option<String>,
     pub buttons: Vec<Option<Button>>,
+    /// How someone saved it, to come back to. Without one, that is the standard layout.
+    pub default: Option<Box<Profile>>,
 }
 impl Profile {
     /// All buttons, also the ones in folders.
@@ -75,6 +79,9 @@ impl Profile {
     pub fn to_json(&self) -> Value {
         let mut all = crate::fields! { "id": self.id.as_str(), "name": self.name.as_str() };
         all.extend(self.plain());
+        if let Some(default) = &self.default {
+            all.insert("default".into(), default.plain().into());
+        }
         all.into()
     }
     fn plain(&self) -> Fields {
@@ -156,7 +163,7 @@ pub fn check_layout(layout: &Value, ids: &[&str]) -> Option<Profile> {
         all.push(if button.is_null() { None } else { Some(check_button(button, ids, &mut used)?) });
     }
     all.resize(SPOTS, None);
-    Some(Profile { id: String::new(), name: String::new(), columns, rows, icon_size: icon_size(layout.get("iconSize")), bar_colour: word(layout.get("barColour")).map(String::from), buttons: all })
+    Some(Profile { id: String::new(), name: String::new(), columns, rows, icon_size: icon_size(layout.get("iconSize")), bar_colour: word(layout.get("barColour")).map(String::from), buttons: all, default: None })
 }
 
 /// A profile is a layout with an id and a name. The same goes for these: clean copies, or nothing.
@@ -171,7 +178,8 @@ pub fn check_profiles(profiles: &Value, ids: &[&str]) -> Option<Vec<Profile>> {
             if !right || !used.insert(id) {
                 return None;
             }
-            Some(Profile { id: id.into(), name: name.into(), ..check_layout(profile, ids)? })
+            let default = profile.get("default").and_then(|default| check_layout(default, ids)).map(Box::new);
+            Some(Profile { id: id.into(), name: name.into(), default, ..check_layout(profile, ids)? })
         })
         .collect()
 }
@@ -290,6 +298,19 @@ impl Layout {
     }
 }
 
+/// A function that no longer exists leaves an empty spot, and in a folder none.
+fn forget_unknown(layout: &mut Value, ids: &[&str]) -> Option<()> {
+    let known = |button: &Value| button.get("id").and_then(Value::as_str).is_some_and(|id| ids.contains(&id));
+    for button in layout.get_mut("buttons")?.as_array_mut()? {
+        if !known(button) {
+            *button = Value::Null;
+        } else if let Some(inside) = button.get_mut("inside").and_then(Value::as_array_mut) {
+            inside.retain(known);
+        }
+    }
+    Some(())
+}
+
 fn restore(text: &str, ids: &[&str]) -> Result<Option<(Vec<Profile>, usize)>, String> {
     let saved: Value = serde_json::from_str(text).map_err(|error| error.to_string())?;
     let mut list = match saved.get("profiles") {
@@ -303,15 +324,9 @@ fn restore(text: &str, ids: &[&str]) -> Result<Option<(Vec<Profile>, usize)>, St
         }
     };
     for profile in &mut list {
-        // A function that no longer exists leaves an empty spot, and in a folder none.
-        let known = |button: &Value| button.get("id").and_then(Value::as_str).is_some_and(|id| ids.contains(&id));
-        let buttons = profile.get_mut("buttons").and_then(Value::as_array_mut).ok_or("a profile has no buttons")?;
-        for button in buttons {
-            if !known(button) {
-                *button = Value::Null;
-            } else if let Some(inside) = button.get_mut("inside").and_then(Value::as_array_mut) {
-                inside.retain(known);
-            }
+        forget_unknown(profile, ids).ok_or("a profile has no buttons")?;
+        if let Some(default) = profile.get_mut("default") {
+            forget_unknown(default, ids);
         }
     }
     let Some(profiles) = check_profiles(&list.into(), ids) else { return Ok(None) };
@@ -416,6 +431,22 @@ mod tests {
         let value = layout(5, 1, json!([{ "id": "music", "on": true }, null, null, { "id": "volume", "on": false }, null]));
         let tiles = tiles_of(&check_layout(&value, &IDS).unwrap(), usual);
         assert_eq!(tiles, [Some(("music".into(), 3, 1)), None, None]);
+    }
+
+    #[test]
+    fn a_profile_keeps_its_own_default() {
+        let profile = |default: Value| json!([{ "id": "p1", "name": "One", "columns": 2, "rows": 1, "buttons": [{ "id": "b", "on": true }], "default": default }]);
+        let saved = layout(5, 3, json!([{ "id": "a", "on": true, "colour": "moss", "extra": 1 }, { "id": "gone", "on": true }]));
+        let text = json!({ "active": "p1", "profiles": profile(saved.clone()) }).to_string();
+        let one = restore(&text, &IDS).unwrap().unwrap().0.remove(0);
+        let default = one.to_json()["default"].clone();
+        assert_eq!((&default["columns"], &default["buttons"][0], &default["buttons"][1]), (&json!(5), &json!({ "id": "a", "on": true, "colour": "moss" }), &Value::Null));
+        assert!(default.get("name").is_none() && one.shows("b") && !one.shows("a"), "it is only kept");
+        // One that isn't right is left out, and never costs the buttons.
+        for wrong in [saved, json!(3), Value::Null, json!({})] {
+            let one = check_profiles(&profile(wrong), &IDS).unwrap().remove(0);
+            assert!(one.default.is_none() && one.to_json().get("default").is_none() && one.shows("b"));
+        }
     }
 
     #[test]

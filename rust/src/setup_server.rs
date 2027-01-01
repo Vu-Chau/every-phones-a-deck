@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-const MAX_BODY: usize = 131_072;
+const MAX_BODY: usize = 262_144;
 const MAX_PICTURE: usize = 400_000; // as text, which is a third longer than the picture
 
 pub struct Setup {

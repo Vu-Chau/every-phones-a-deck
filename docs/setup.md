@@ -100,6 +100,13 @@ Click the icon with four coloured squares near the clock on your PC. You may hav
 
 The phone changes right away. There is nothing to save.
 
+**Do you like it as it is?** Click **Save as default** at the bottom. Then you can try something else, and **Back to default** brings back all of it: the buttons, folders, colours, logos and sizes.
+
+- Each profile has its own default. A new profile takes over the one of the profile it was copied from.
+- To change your default, arrange the buttons anew and click **Save as default** again. **Undo** works here too.
+- As long as you haven't saved one, **Back to default** brings back the buttons that the deck came with. After that, **Original layout** does.
+- A grey button means that your buttons already are like that.
+
 Does a button do nothing? A few of them need a program of their own. [Here is what each one needs](#only-for-some-buttons-and-extras).
 
 **You have a working deck now.** Everything below is optional.
