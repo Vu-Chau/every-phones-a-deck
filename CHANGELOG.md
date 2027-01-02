@@ -2,7 +2,7 @@
 
 The newest version is at the top. [Download it here](https://github.com/Vu-Chau/every-phones-a-deck/releases/latest).
 
-## Next
+## 2.0.0 (2 January 2027)
 
 **The deck is new inside.** It was a server in JavaScript with AutoHotkey scripts, and now it is one small program, written in Rust. On the phone and in the app on the PC everything looks and works as before.
 
