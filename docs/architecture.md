@@ -535,6 +535,13 @@ sequenceDiagram
 
 This is the same over Wi-Fi, but without a code: the phone has to be paired already.
 
+### The page stays connected
+
+The page keeps one connection open, `/api/events`, and hears every change on it. The PC also says "alive" there every 5 seconds. After 12 seconds without a word, the page says "Waiting for the PC" until it hears something again. When the connection ends, the page makes a new one after about three seconds.
+
+- **The PC never ends that connection by itself.** It closes the others after 15 quiet minutes (`IDLE` in `web.rs`), and this one only ever listens, so it always looks quiet.
+- **On Windows, a copy of a connection has a patience of its own.** It starts with the one that the first had, and a later change to one doesn't reach the other. So `web.rs` changes it on the one that reads. Before, it changed the copy, and the phone said "Waiting for the PC" for about three seconds every 15 minutes. The test `a_page_that_only_listens_stays_connected` watches over that.
+
 ### The phone sleeps
 
 The page and our app keep the phone awake. A page can't turn the screen off, so the PC does it, with `adb`:

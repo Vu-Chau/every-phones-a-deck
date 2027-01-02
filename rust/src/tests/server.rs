@@ -476,6 +476,25 @@ fn an_open_page_hears_what_changes_and_one_connection_carries_many_taps() {
 }
 
 #[test]
+fn a_page_that_only_listens_stays_connected() {
+    let place = Place::new();
+    let cookie = place.pair();
+    let mut stream = TcpStream::connect(("127.0.0.1", place.port)).unwrap();
+    stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    stream.write_all(format!("GET /api/events HTTP/1.1\r\nHost: localhost:{}\r\nCookie: {cookie}\r\nUser-Agent: Android PhoneDeckApp\r\n\r\n", place.port).as_bytes()).unwrap();
+    std::thread::sleep(crate::web::IDLE + Duration::from_secs(1)); // longer than a quiet connection may stay
+    assert!(place.deck.phone_is_watching(true), "the deck hung up on the page");
+    place.deck.layout_changed();
+    let mut text = String::new();
+    while !text.contains("event: layout") {
+        let mut part = [0; 2048];
+        let got = stream.read(&mut part).unwrap();
+        assert!(got > 0, "the deck hung up on the page");
+        text += &String::from_utf8_lossy(&part[..got]);
+    }
+}
+
+#[test]
 fn a_folder_brings_its_buttons_and_only_those_that_are_on_can_be_pressed() {
     let place = Place::new();
     let cookie = place.pair();

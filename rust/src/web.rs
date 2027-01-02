@@ -15,8 +15,8 @@ const MOST_CONNECTIONS: usize = 64;
 const MOST_HEAD: u64 = 16 * 1024; // bytes, for the first line and the headers
 const MOST_IGNORED: u64 = 2_000_000; // bytes that someone sends although they are too many
 /// A connection stays open for so long. The phone can then use it for the next tap, without the way there and back
-/// that a new one needs.
-const IDLE: Duration = Duration::from_secs(15 * 60);
+/// that a new one needs. The tests don't wait that long.
+pub const IDLE: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 15 * 60 });
 
 pub struct Request {
     pub method: String,
@@ -171,8 +171,9 @@ fn serve(stream: TcpStream, port: u16, work: &dyn Fn(&mut Request) -> Done) -> O
         match done {
             Done::Stream(begin) => {
                 output.write_all(format!("HTTP/1.1 200 OK\r\n{RULES}Content-Type: text/event-stream\r\nConnection: close\r\n\r\n: connected\n\n").as_bytes()).ok()?;
+                // On Windows, `output` has a patience of its own, so this has to change the one that reads.
+                request.input.get_ref().set_read_timeout(None).ok()?;
                 let end = begin(output.try_clone().ok()?);
-                output.set_read_timeout(None).ok();
                 let _ = request.input.read(&mut [0; 16]); // it comes back when the other side closes it
                 end();
                 return None;
@@ -191,7 +192,7 @@ fn serve(stream: TcpStream, port: u16, work: &dyn Fn(&mut Request) -> Done) -> O
                 if !goes_on {
                     // While something still comes in, closing would throw the answer away. So this listens to its end.
                     output.shutdown(Shutdown::Write).ok()?;
-                    output.set_read_timeout(Some(Duration::from_secs(2))).ok()?;
+                    request.input.get_ref().set_read_timeout(Some(Duration::from_secs(2))).ok()?;
                     std::io::copy(&mut request.input.take(MOST_IGNORED), &mut std::io::sink()).ok()?;
                     return None;
                 }
