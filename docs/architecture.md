@@ -697,6 +697,7 @@ Some things to keep to:
 - A text that can be too long, such as a name from outside, gets the choices under [Long names](#long-names).
 - A new button gets a line in [dependencies.md](dependencies.md), and so does anything new that isn't ours. A test checks most of it. If people have to install something or have something for it, it also goes under [What you need](setup.md#what-you-need) in the guide, and on the front page when nothing works without it.
 - Change the documents together with the code, and take a picture again when its screen changed.
+- The video on the front page isn't a file in the project. GitHub plays one there only when it was uploaded to an issue, so it belongs to the closed issue [Launch video](https://github.com/Vu-Chau/every-phones-a-deck/issues/1): don't delete that. It shows a price and the most buttons a phone can have, so look at it again when one of them changes.
 - Leave passwords, pairing codes, network names and device ids out of the project.
 
 `tools\deck.cmd release` only brings a version to your own deck. To publish one for everybody, see [below](#publishing-a-version).

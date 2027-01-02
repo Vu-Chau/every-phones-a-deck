@@ -2,11 +2,15 @@
 
 Turn an old Android phone into a control panel for your Windows PC: a touchscreen full of your own buttons.
 
+https://github.com/user-attachments/assets/201857fa-09f8-468f-a000-e60f5ceb6d50
+
+*22 seconds, with sound. The songs, the call and the weather in it are made up.*
+
 It started as a way to recycle an old Samsung Galaxy A70 instead of buying something new. A stream controller such as the Elgato Stream Deck is pretty pricey, and its keys stay where they are. An old phone already has everything this needs: a touchscreen, a USB port and a small processor. So give yours a second life. No old phone? A cheap one will do, because all the real work happens on the PC.
 
 ![The old Samsung Galaxy A70 on a stand in front of the PC's screen, with fifteen buttons on it](docs/photo.jpg)
 
-*The colourful logos on it are our own examples. On yours, every button can have [any picture you like](docs/setup.md#change-a-logo).*
+*The colourful logos on it and in the video are our own examples. On yours, every button can have [any picture you like](docs/setup.md#change-a-logo).*
 
 - **Thirty-five functions so far:** mute your microphones, turn the screen off, shut the PC down now or later, let it sleep, change the volume with buttons or a bar to slide, switch to other speakers, see the temperature and the chance of rain, take a screenshot, go to a program or a website such as Edge, Claude, YouTube or Twitch, or start it, and switch UniKey between Vietnamese and English.
 - **A music player:** the song, the artist, the cover and the time of what is playing on the PC, with buttons for back, pause and next. It works with YouTube Music, Spotify and most other players, without signing in anywhere. With YouTube Music, holding it shows the current playlist. While nothing plays, it lists your last songs, and holding it lists your playlists, to start one at any song.
